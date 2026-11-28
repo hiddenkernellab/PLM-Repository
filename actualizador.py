@@ -1,757 +1,328 @@
 #!/usr/bin/env python3
-"""HiddenKernelLab PLM — actualizador del catálogo (28-11-2026).
-Python 3.10+. Sustituye actualizador.py en la raíz; no hace push ni toca la PS5.
+"""HiddenKernelLab PLM — actualización acumulativa 2026-11-28.
+
+Sustituir actualizador.py en la raíz del repositorio. Conserva íntegra la
+lógica del main comprobado, fijada por commit y hash Git, y añade PrefBar
+más las cinco variantes Fan Target. No hace push ni modifica autoload.
 Uso: python actualizador.py [--offline] [--dry-run]
-Actualiza únicamente los metadatos del catálogo, nunca el autoload de una consola.
-Limpieza aprobada: 31 entradas; auditoría informativa de antigüedad sin bajas automáticas.
+Python 3.10+. El checkout del workflow incluye el historial (fetch-depth: 0).
 """
 from __future__ import annotations
 
 import argparse
-import base64
-import copy
+import hashlib
+import io
 import json
-import os
 import re
+import subprocess
 import sys
-import tempfile
-from datetime import date
 import urllib.request
-from pathlib import Path
-from urllib.parse import urlsplit
+import zipfile
+from datetime import date
+from pathlib import Path, PurePosixPath
 
 ROOT = Path(__file__).resolve().parent
-CATALOG = ROOT / 'payloads.json'
-ICONS = ROOT / 'icons.json'
-SHA = re.compile(r'^[0-9a-f]{64}$')
-TAG = re.compile(r'^[A-Za-z0-9][A-Za-z0-9._-]*$')
-REPO = re.compile(r'^https://github\.com/([A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+)/releases/?$')
-CATEGORIES = ('ESENCIALES', 'HEN / AIO', 'SISTEMA', 'ARCHIVOS / RED',
-              'PKG / INSTALACION', 'JUEGOS / COMPATIBILIDAD', 'DESCARGAS / TIENDAS',
-              'EMULADORES', 'MULTIMEDIA', 'MANDOS / AUDIO', 'TRUCOS / PARTIDAS',
-              'PERSONALIZACION', 'UTILIDADES', 'DESARROLLO / AVANZADO')
-# Exclusiones aprobadas por el mantenedor el 26-11-2026.
-# Se aplican en cada ejecución; no se eliminan archivos de las consolas.
-# np-fake-signin se conserva: migró a Forgejo, no está abandonado.
-RETIRED = {
-    'airpsx', 'jailbreak-store', 'ps5-file-explorer', 'zftpd-zhttp',
-    # Personalización (6)
-    'liveshell', 'ps5-signal', 'ps5-syslang', 'ps5-tabshifter',
-    'ps5-theme', 'ps5-wallpaper-modder',
-    # Solapamientos y herramientas prescindibles (13)
-    'fgg-unpack', 'unrar-ps5', 'bfpilot', 'ps5-web-file-manager',
-    'zftpd', 'pkg-receiver', 'singledpi', 'ps5lm',
-    'ps5library-agent-rdiol12', 'fgg-xsense', 'puckbridgeps5',
-    'nuvio-ps5', 'ps-play',
-    # Alternativas y herramientas específicas (9)
-    'pizza-hen', 'etahen-13.60', 'pegasus-dl', 'ps5-aria2',
-    'spectrum-library', 'legacyjb', 'romm-sync', 'kura-loader',
-    'ps5-fan-control',
-    # Segunda limpieza aprobada tras comparar el catálogo de Juan.
-    'ps5-linux-loader', 'kylin-core', 'ps5-hardware-overlay',
-}
-# La auditoría sólo informa: nunca incorpora IDs a RETIRED por antigüedad.
-REVIEW_DAYS = 90
-CANDIDATE_DAYS = 180
-# Conservar las decisiones anteriores para ramas especiales. No confundir
-# instaladores y helpers, builds PS4/PS5, forks o releases de nomenclatura distinta.
-MANUAL = {'ps5sx2-helper', 'ps5sx2-installer',
-          'pldmgr-install-update', 'ps5-hardware-overlay', 'ps5-linux-loader',
-          'hiddenkernel-4stores', 'kstuff-fpkg', 'kstuff-lite-110',
-          'kstuff-dr-experimental', 'kstuff-dr-test8-rest', 'etahen', 'onionhen', 'np-fake-signin'}
-# SHA-256 publicados por los respectivos autores en los assets oficiales.
-# El catálogo previo de itsPLK coincide con los hashes de Lite y ShadowMountPlus.
-# No hay garantía de estabilidad por el mero hecho de tener un SHA-256.
-PINS = {
-    'hyperhen': ('HyperHEN (EXPERIMENTAL)', 'Michele-M-Media/HYPERHEN',
-        'HYPERHEN_V0_9_5', 'HyperHEN-v0.9.5.elf', 'dbdecc6187bd43a1f3e84c47874c50c8546673accc969918340c7522a3bb299e',
-        '2026-11-03', 'HEN / AIO'),
-    'davinci-core': ('DaVinci Core (EXPERIMENTAL)', 'B4ckd0orl/davinci-core',
-        'v1.0.0', 'Davinci-Core-v1.0.elf', 'af874418fefbde9ba7269566e05f71309c7d6273511a07f57eac11a1a174fa99',
-        '2026-11-21', 'HEN / AIO'),
-    'gtavi-fps-unlocker': ('GTA VI FPS Unlocker (HSgod)', 'HSgod/ps5-fpsunlocker-gta6',
-        'v1.13', 'GTAVI.UnlockFPS_v1.13.elf', 'fd62a56fb170b071a97f93f1c39023b53647d791e5b14769ef674b98d217afe4',
-        '2026-11-26', 'JUEGOS / COMPATIBILIDAD'),
-    'elfldr': ('elfldr (cargador de payloads)', 'ps5-payload-dev/elfldr',
-        'v0.28', 'elfldr-ps5.elf', '66968bae6159d8fb06125fcd43fb99cf64d6bfdf730c70f37a6f5d056ff63458',
-        '2026-11-19', 'SISTEMA'),
-    'kstuff-lite': ('KStuff Lite (EchoStretch)', 'EchoStretch/kstuff-lite',
-        'v1.11', 'kstuff.elf', 'ab9a6cb4d3b1daf139d4d646e402b1cf569071acd64599c936d7a3a6164dc779',
-        '2026-09-20', 'ESENCIALES'),
-    'kstuff-lite-110': ('KStuff Lite 1.10 (alternativa)', 'EchoStretch/kstuff-lite',
-        'v1.10', 'kstuff.elf', '82cbb1e70f8a562317d6b65269cf6aa0d7d94e22df4f1ac89a260ca0ec261252',
-        '2026-08-12', 'ESENCIALES'),
-    'shadowmountplus': ('ShadowMountPlus', 'drakmor/ShadowMountPlus',
-        '1.7beta12', 'shadowmountplus.elf', '8755172ec9bef1bff5453ea75606e0caf7c41b5963f94f5a1087e7e8c6d9b1bd',
-        '2026-11-08', 'ESENCIALES'),
-    'kraken-mount': ('Kraken Mount', 'quer3q/kraken-mount',
-        'v0.4.0', 'kraken-mount.elf', '6c778613b796039230f6690a16e4c04a76069a6b7b6c8030e292f54e904cc401',
-        '2026-11-25', 'JUEGOS / COMPATIBILIDAD'),
-}
-# 1.15 Test3: el ELF aportado por el usuario coincide byte a byte (SHA-256)
-# con el hash documentado por Wamphyre. No es una release oficial de Drakmor.
-# Se conserva como entrada experimental separada, nunca como sustituto de Lite.
-# El nombre stable del binario no acredita estabilidad. Test8 se verifica por separado.
-EXPERIMENTAL = {
-    'id': 'kstuff-dr-experimental', 'icon_key': 'kstuff-dr-experimental',
-    'name': 'KStuff 1.15 DR Test3 (EXPERIMENTAL)',
-    'filename': 'kstuff-1.15-dr-test3-stable.elf',
-    'version': '1.15-dr-test3-stable', 'category': 'DESARROLLO / AVANZADO',
-    'url': 'https://raw.githubusercontent.com/Wamphyre/wamphyre-autoloader/b1f1f286ad468efa3d30d7c83b158e30aa02fe61/payloads/default/kstuff-1.15-dr-test3-stable.elf',
-    'source_direct': 'https://raw.githubusercontent.com/Wamphyre/wamphyre-autoloader/b1f1f286ad468efa3d30d7c83b158e30aa02fe61/payloads/default/kstuff-1.15-dr-test3-stable.elf',
-    'source': 'https://github.com/Wamphyre/wamphyre-autoloader/blob/b1f1f286ad468efa3d30d7c83b158e30aa02fe61/payloads/default/kstuff-VENDOR.md',
-    'checksum': '6c3758c2cc84e3aa7e3c41952371fd04e641647d46d03f8d4bea2ab77c16ecf5',
-    'last_update': '2026-11-26',
-}
+BASE_COMMIT = '6b574f3615f38f5c922f27a533ac69b338851c53'
+BASE_BLOB = '253742244e7e684190fee4825c82d1da06d35e5d'
+BASE_URL = f'https://raw.githubusercontent.com/hiddenkernellab/PLM-Repository/{BASE_COMMIT}/actualizador.py'
+REPO_URL = 'https://raw.githubusercontent.com/hiddenkernellab/PLM-Repository/main/'
+PREF_REPO = 'X1NONs/PrefBar'
+FAN_REPO = 'drakmor/fan_target'
+FAN_TEMPS = (85, 80, 75, 70, 65)
+MAX_ELF = 32 * 1024 * 1024
+MAX_ZIP = 32 * 1024 * 1024
+SHA = re.compile(r'[0-9a-f]{64}')
+STABLE_TAG = re.compile(r'v?\d+(?:\.\d+){1,3}')
+# Releases oficiales comprobadas el 28-11-2026. Los bytes se comprueban
+# antes de incorporar las entradas; estos pins permiten operar si la API falla.
+PREF_PIN = {'tag_name': 'v0.3.1', 'published_at': '2026-11-24', 'assets': [{
+    'name': 'Prefbar_V0.3.1.elf', 'state': 'uploaded', 'size': 1099552,
+    'digest': 'sha256:b876836d4597e28e519ae6bc80df0eeceefde2e8648491c66d4983a779dff134',
+    'browser_download_url': 'https://github.com/X1NONs/PrefBar/releases/download/v0.3.1/Prefbar_V0.3.1.elf'}]}
+FAN_PIN = {'tag_name': '0.1', 'published_at': '2026-08-04', 'assets': [{
+    'name': 'fan-target.zip', 'state': 'uploaded', 'size': 140728,
+    'digest': 'sha256:6006a16f6862829d2c0a6dcf686e593c717fe3792d838ad79d298aa58d4b3c75',
+    'browser_download_url': 'https://github.com/drakmor/fan_target/releases/download/0.1/fan-target.zip'}]}
 
-# Fuente comunitaria fijada al commit comprobado en GitHub; no es una release
-# oficial de Drakmor. La entrada se incorpora únicamente tras comprobar bytes.
-TEST8 = {
-    'id': 'kstuff-dr-test8-rest', 'icon_key': 'kstuff-dr-test8-rest',
-    'name': 'KStuff 1.13 DR Test8 REST (EXPERIMENTAL)',
-    'filename': 'kstuff1.13-fpkg-dr-test8-rest.elf',
-    'version': '1.13-fpkg-dr-test8-rest', 'category': 'DESARROLLO / AVANZADO',
-    'url': 'https://raw.githubusercontent.com/cacharrearconjuan/mis-payloads-ps5/089b89bf767bc27eed81f4a01fdb995ebc246e9d/hosted/kstuff_fpkg/kstuff1.13-fpkg-dr-test8-rest.elf',
-    'source': 'https://github.com/cacharrearconjuan/mis-payloads-ps5/tree/089b89bf767bc27eed81f4a01fdb995ebc246e9d/hosted/kstuff_fpkg',
-    'checksum': '127332652374157b8ee0f5eb1128976f9055b88df5da89c0c54183e9c326fc7f',
-    'last_update': '2026-11-04',
-}
-TEST8['source_direct'] = TEST8['url']
-# Forgejo: sólo repositorios y nombres de activos explícitamente autorizados.
-FORGEJO = {'garlic-savemgr': ('earthonion/garlic-savemgr', 'garlic-savemgr.elf'),
-           'np-fake-signin': ('earthonion/np-fake-signin', 'np-fake-signin-ps5.elf')}
-# Hash de Garlic publicado por Juan (no es digest del autor). Verificar bytes
-# del origen oficial antes de migrar. No inventar hash para NP Fake Signin.
-FORGEJO_CROSSCHECK = {('garlic-savemgr', 'v2.0'): '805902a1ef3d54854850518b11602e0ab973192e0338fc30b28a3a9e4aae5be6'}
 
-def read_public(url, limit):
-    req = urllib.request.Request(url, headers={'User-Agent':'HiddenKernelLab-PLM/2026-11-26'})
-    with urllib.request.urlopen(req, timeout=15) as response:
-        if urlsplit(response.geturl()).scheme != 'https':
-            raise ValueError('Redirección no HTTPS')
-        data = response.read(limit+1)
-    if len(data) > limit:
-        raise ValueError('Descarga supera el límite')
-    return data
+def git_blob(data):
+    return hashlib.sha1(b'blob ' + str(len(data)).encode('ascii') + b'\0' + data).hexdigest()
 
-def verified_elf(url, expected):
-    import hashlib
-    if not SHA.fullmatch(expected):
-        raise ValueError('SHA-256 ausente o inválido')
-    data = read_public(url, 32*1024*1024)
-    if len(data) < 64 or data[:6] != b'\x7fELF\x02\x01':
-        raise ValueError('El archivo no es un ELF 64-bit little endian')
-    if hashlib.sha256(data).hexdigest() != expected:
-        raise ValueError('SHA-256 no coincide')
 
-def forgejo_refresh(item, cache):
-    ident = item['id']; repo, asset_name = FORGEJO[ident]
-    origin = f'https://git.etawen.dev/{repo}'
+def load_base(offline):
+    """Carga exactamente el actualizador aprobado, no el main mutable."""
     try:
-        if repo not in cache:
-            try:
-                result = json.loads(read_public(f'https://git.etawen.dev/api/v1/repos/{repo}/releases?limit=15', 2*1024*1024))
-                if not isinstance(result, list):
-                    raise ValueError('Respuesta Forgejo no es una lista')
-                cache[repo] = result
-            except (OSError, ValueError) as exc:
-                print(f'AVISO {repo}: API no accesible: {exc}; sólo comprobar pins conocidos')
-                cache[repo] = []
-        options = []
-        for rel in cache[repo]:
-            tag = str(rel.get('tag_name','')); key = version_key(tag)
-            if (not TAG.fullmatch(tag) or not key or key[4] != 3 or rel.get('draft') or rel.get('prerelease')
-                    or not newer(tag, item.get('version'))):
-                continue
-            assets = rel.get('assets', [])
-            url = f'{origin}/releases/download/{tag}/{asset_name}'
-            matches = [a for a in assets if a.get('name') == asset_name and a.get('browser_download_url') == url]
-            if len(matches) != 1:
-                continue
-            digest = str(matches[0].get('digest','')).removeprefix('sha256:').lower()
-            if not SHA.fullmatch(digest):
-                # Un checksum del propio release es preferible al catálogo de terceros.
-                for manifest in assets:
-                    n = str(manifest.get('name',''))
-                    if n.lower() not in {'sha256sums','sha256sums.txt',asset_name.lower()+'.sha256'}:
-                        continue
-                    mu = f'{origin}/releases/download/{tag}/{n}'
-                    if manifest.get('browser_download_url') != mu:
-                        continue
-                    raw = read_public(mu, 128*1024).decode('utf-8')
-                    found = [m[1].lower() for line in raw.splitlines()
-                             if (m := re.fullmatch(r'([0-9a-fA-F]{64})\s+\*?'+re.escape(asset_name),line.strip()))]
-                    if len(found) == 1:
-                        digest = found[0]; break
-                    if n.lower()==asset_name.lower()+'.sha256' and SHA.fullmatch(raw.strip().lower()):
-                        digest=raw.strip().lower(); break
-            if not SHA.fullmatch(digest):
-                digest = FORGEJO_CROSSCHECK.get((ident, tag), '')
-            if not SHA.fullmatch(digest):
-                print(f'REVISAR {ident} {tag}: sin SHA-256 de referencia; no publicar')
-                continue
-            day = str(rel.get('published_at') or rel.get('created_at') or '')[:10]
-            if not re.fullmatch(r'\d{4}-\d{2}-\d{2}',day):
-                continue
-            options.append((key,tag,day,url,digest))
-        if not options:
-            # Garlic v2.0 dispone de URL y hash concretos publicados por Juan,
-            # incluso si Forgejo no enumera esa release en su primera página.
-            if ident == 'garlic-savemgr' and newer('v2.0', item.get('version')):
-                tag='v2.0'; digest=FORGEJO_CROSSCHECK[(ident,tag)]
-                options.append((version_key(tag),tag,'2026-11-20',f'{origin}/releases/download/{tag}/{asset_name}',digest))
-            else:
-                return item
-        _, tag, day, url, digest = max(options,key=lambda x:x[0])
-        verified_elf(url,digest)
-        print(f'ACTUALIZADO {ident}: {item["version"]} -> {tag} (ELF y SHA-256 comprobados)')
-        return dict(item,version=tag,filename=asset_name,url=url,source_direct=url,
-                    source=origin+'/releases',checksum=digest,last_update=day)
-    except (OSError, ValueError, TypeError, KeyError) as exc:
-        print(f'AVISO {ident}: Forgejo no verificable: {exc}; se conserva la versión actual')
-        return item
+        data = subprocess.check_output(
+            ['git', 'show', f'{BASE_COMMIT}:actualizador.py'], cwd=ROOT,
+            stderr=subprocess.DEVNULL, timeout=15)
+    except (OSError, subprocess.SubprocessError):
+        if offline:
+            raise RuntimeError('Modo offline requiere el commit base en el historial Git local.')
+        req = urllib.request.Request(BASE_URL, headers={'User-Agent': 'HiddenKernelLab-PLM'})
+        with urllib.request.urlopen(req, timeout=20) as response:
+            data = response.read(1024 * 1024 + 1)
+    if len(data) > 1024 * 1024 or git_blob(data) != BASE_BLOB:
+        raise ValueError('El actualizador base no coincide con el blob Git aprobado; se aborta.')
+    ns = {'__name__': '_hkl_base_20261128', '__file__': str(ROOT / 'actualizador.py')}
+    exec(compile(data, str(ROOT / 'actualizador.py') + ' (base fijada)', 'exec'), ns)
+    return ns
 
-def refresh_own_installer(item, cache):
-    # No publicar automáticamente builds nuevas sin haber autorizado el tag.
-    repo='hiddenkernellab/PLDMGR-install-update'; tag='v0.2.0-beta'
-    if item.get('version') not in {'v0.1.1-beta', 'v0.2.0-beta'} or item.get('version') == tag:
-        return item
+
+def release_options(base, repo, pin, matcher, maximum):
     try:
-        if repo not in cache: cache[repo]=release_json(repo)
-        rels=[r for r in cache[repo] if r.get('tag_name')==tag and not r.get('draft')]
-        if len(rels)!=1: return item
-        rel=rels[0]; name='HK-PLDMGR-Install-Update.elf'
-        url=f'https://github.com/{repo}/releases/download/{tag}/{name}'
-        assets=[a for a in rel.get('assets',[]) if a.get('name')==name and a.get('browser_download_url')==url and a.get('state')=='uploaded' and a.get('size',0)>0]
-        if len(assets)!=1: return item
-        digest=str(assets[0].get('digest',''))
-        day=str(rel.get('published_at') or '')[:10]
-        if not digest.startswith('sha256:') or not SHA.fullmatch(digest[7:]) or not re.fullmatch(r'\d{4}-\d{2}-\d{2}',day): return item
-        verified_elf(url,digest[7:])
-        return dict(item,version=tag,filename=name,url=url,source_direct=url,checksum=digest[7:],last_update=day)
-    except (OSError,ValueError,KeyError,TypeError) as exc:
-        print(f'AVISO instalador propio: {exc}; se conserva la versión anterior')
-        return item
-
-# Fuentes de revisión manual:
-# https://github.com/drakmor/kstuff-lite/releases
-# https://github.com/Wamphyre/wamphyre-autoloader/blob/b1f1f286ad468efa3d30d7c83b158e30aa02fe61/payloads/default/kstuff-VENDOR.md
-# https://github.com/itsPLK/ps5-payloads-mirror/blob/main/payloads.json
-
-# El aviso antiguo se acumulaba porque el patrón del actualizador anterior
-# no coincidía con el texto que él mismo añadía.
-OLD_NOTICE = re.compile(r'\s*AVISO: version \S+ (?:nueva detectada y SHA-256 verificado; consultar los cambios del desarrollador antes de autocargar\.|detectada automaticamente; revisar cambios upstream\.)', re.I)
-NOTICE = 'Consultar las notas de la version actual antes de autocargar.'
-
-def version_key(value):
-    """Sólo para series convencionales; beta8 < beta12 < estable 1.7."""
-    s = str(value).strip().lower()
-    hyper = re.fullmatch(r'hyperhen_v(\d+(?:_\d+){1,3})', s)
-    if hyper:
-        s = 'v' + hyper[1].replace('_', '.')
-    m = re.fullmatch(r'v?\.?(\d+(?:\.\d+){0,3})(?:[-.]?(alpha|beta|rc)(\d+))?', s)
-    if not m:
-        return None
-    core = tuple((list(map(int, m[1].split('.'))) + [0]*4)[:4])
-    return core + ({'alpha': 0, 'beta': 1, 'rc': 2, None: 3}[m[2]], int(m[3] or 0))
-
-def newer(a, b):
-    x, y = version_key(a), version_key(b)
-    return x is not None and y is not None and x > y
-
-def pin_entry(ident, spec, old=None):
-    name, repo, tag, asset, digest, date, category = spec
-    url = f'https://github.com/{repo}/releases/download/{tag}/{asset}'
-    out = dict(old or {})
-    # Versionar el nombre local de las alternativas KStuff para que no colisionen.
-    filename = f'kstuff-lite-{tag.lstrip("v")}.elf' if ident.startswith('kstuff-lite') else asset
-    out.update(id=ident, icon_key=out.get('icon_key') or ident, name=name,
-               version=tag, filename=filename, url=url, source_direct=url,
-               source=f'https://github.com/{repo}/releases', checksum=digest,
-               last_update=date, category=category)
-    return out
-
-def release_json(repo):
-    headers = {'Accept': 'application/vnd.github+json', 'User-Agent': 'HiddenKernelLab-PLM/2026-11-26',
-               'X-GitHub-Api-Version': '2022-11-28'}
-    token = os.getenv('GITHUB_TOKEN', '').strip()
-    if token:
-        headers['Authorization'] = 'Bearer ' + token
-    req = urllib.request.Request(f'https://api.github.com/repos/{repo}/releases?per_page=10', headers=headers)
-    with urllib.request.urlopen(req, timeout=9) as response:
-        result = json.load(response)
-    if not isinstance(result, list):
-        raise ValueError('Respuesta inesperada de GitHub')
-    return result
-
-def candidate_names(item, tag):
-    oldurl = str(item.get('url', ''))
-    name = urlsplit(oldurl).path.rsplit('/', 1)[-1]
-    oldtag = str(item.get('version', ''))
-    if '/releases/download/' in oldurl:
-        oldtag = oldurl.split('/releases/download/', 1)[1].split('/', 1)[0]
-    names = {name}
-    for old, new in ((oldtag, tag), (oldtag.lstrip('v'), tag.lstrip('v'))):
-        if old and old in name:
-            names.add(name.replace(old, new, 1))
-    special = {'payload-manager': f'pldmgr_{tag}.elf', 'ps5upload': f'ps5upload-{tag.lstrip("v")}.elf',
-               'patchdl': f'patchdl_{tag.lstrip("v")}.elf', 'shadowmountplus': 'shadowmountplus.elf',
-               'kstuff-lite': 'kstuff.elf', 'kraken-mount': 'kraken-mount.elf'}
-    if item['id'] == 'hyperhen':
-        match = re.fullmatch(r'HYPERHEN_V(\d+(?:_\d+){1,3})', tag)
-        return {'HyperHEN-v' + match[1].replace('_', '.') + '.elf'} if match else set()
-    if item['id'] == 'davinci-core':
-        parts = tag.lstrip('v').split('.')
-        if len(parts) == 3 and parts[-1] == '0':
-            names.add('Davinci-Core-v' + '.'.join(parts[:2]) + '.elf')
-        names.add('Davinci-Core-' + tag + '.elf')
-    if item['id'] in special:
-        names.add(special[item['id']])
-    return {n for n in names if n.lower().endswith('.elf')}
-
-def refresh(item, cache):
-    ident = item['id']
-    if ident in FORGEJO:
-        return forgejo_refresh(item, cache)
-    if ident == 'pldmgr-install-update':
-        return refresh_own_installer(item, cache)
-    # KStuff se revisa manualmente por compatibilidad: no promocionar una
-    # beta nueva automáticamente aunque GitHub la etiquete como estable.
-    if ident in MANUAL or ident == 'kstuff-lite':
-        return item
-    m = REPO.fullmatch(str(item.get('source', '')))
-    if not m:
-        return item
-    repo = m[1]
-    oldurl = str(item.get('url', ''))
-    # Un espejo no se convierte genéricamente en otro binario. ShadowMount
-    # ya se migra al origen oficial mediante su pin; otras excepciones se conservan.
-    if not oldurl.startswith(f'https://github.com/{repo}/releases/download/'):
-        return item
-    if repo not in cache:
-        try:
-            cache[repo] = release_json(repo)
-        except (OSError, ValueError) as exc:
-            print(f'AVISO: {repo}: {exc}; se conserva la versión actual')
-            cache[repo] = []
-    choices = []
-    for rel in cache[repo]:
+        releases = base['release_json'](repo)
+    except (OSError, ValueError, TypeError) as exc:
+        print(f'AVISO {repo}: API no disponible ({exc}); se comprueba el pin oficial.')
+        releases = []
+    options = []
+    seen = set()
+    for rel in [*releases, pin]:
         tag = str(rel.get('tag_name', ''))
-        if not TAG.fullmatch(tag) or rel.get('draft') or not newer(tag, item.get('version')):
+        if not STABLE_TAG.fullmatch(tag) or rel.get('draft') or rel.get('prerelease'):
             continue
-        key = version_key(tag)
-        if key is None:
+        key = base['version_key'](tag)
+        if key is None or key < base['version_key'](pin['tag_name']):
             continue
-        # Sólo ShadowMountPlus puede avanzar automáticamente entre betas
-        # oficiales; no significa que sus betas sean estables.
-        if ident == 'shadowmountplus':
-            if key[4] == 0:
-                continue
-        elif rel.get('prerelease') or key[4] != 3:
+        published = str(rel.get('published_at') or '')[:10]
+        try:
+            date.fromisoformat(published)
+        except ValueError:
             continue
-        names = candidate_names(item, tag)
         matches = []
         for asset in rel.get('assets', []):
             name = str(asset.get('name', ''))
-            digest = str(asset.get('digest', ''))
             url = str(asset.get('browser_download_url', ''))
-            if (name in names and asset.get('state') == 'uploaded' and asset.get('size', 0) > 0
-                    and digest.startswith('sha256:') and SHA.fullmatch(digest[7:])
-                    and url == f'https://github.com/{repo}/releases/download/{tag}/{name}'):
-                matches.append((name, digest[7:], url))
+            digest = str(asset.get('digest', ''))
+            size = asset.get('size')
+            if (matcher(name, tag) and asset.get('state') == 'uploaded'
+                    and isinstance(size, int) and 64 <= size <= maximum
+                    and url == f'https://github.com/{repo}/releases/download/{tag}/{name}'
+                    and digest.startswith('sha256:') and SHA.fullmatch(digest[7:])):
+                matches.append((name, url, digest[7:], size))
         if len(matches) == 1:
-            date = str(rel.get('published_at') or '')[:10]
-            if re.fullmatch(r'\d{4}-\d{2}-\d{2}', date):
-                choices.append((key, tag, date, matches[0]))
-    if not choices:
-        return item
-    _, tag, date, (name, digest, url) = max(choices, key=lambda x: x[0])
-    out = dict(item, version=tag, filename=name, url=url, source_direct=url,
-               checksum=digest, last_update=date)
-    if NOTICE not in str(out.get('description', '')):
-        out['description'] = str(out.get('description', '')).strip() + ' ' + NOTICE
-    print(f'ACTUALIZADO {ident}: {item["version"]} -> {tag} (digest publicado por GitHub)')
+            name, url, digest, size = matches[0]
+            # El pin conocido no se sustituye si se modifica el asset del mismo tag.
+            if key == base['version_key'](pin['tag_name']):
+                a = pin['assets'][0]
+                if (url, digest, size) != (a['browser_download_url'], a['digest'][7:], a['size']):
+                    print(f'AVISO {repo} {tag}: asset publicado distinto del pin aprobado.')
+                    continue
+            if (tag, digest) not in seen:
+                options.append((key, tag, published, name, url, digest, size))
+                seen.add((tag, digest))
+    return sorted(options, reverse=True)
+
+
+def elf_hash(data):
+    if (not 64 <= len(data) <= MAX_ELF or data[:6] != b'\x7fELF\x02\x01'
+            or int.from_bytes(data[18:20], 'little') != 62):
+        raise ValueError('No es un ELF x86-64 little endian válido')
+    return hashlib.sha256(data).hexdigest()
+
+
+def fetch_asset(base, url, digest, size, maximum):
+    data = base['read_public'](url, maximum)
+    if len(data) != size or hashlib.sha256(data).hexdigest() != digest:
+        raise ValueError('Tamaño o SHA-256 oficial no coinciden')
+    return data
+
+
+def entry(old, ident, name, filename, version, category, source, url, digest, day, description):
+    out = dict(old or {})
+    out.update(id=ident, icon_key=out.get('icon_key') or ident, name=name,
+               filename=filename, version=version, category=category, source=source,
+               url=url, source_direct=url, checksum=digest, last_update=day,
+               description=description)
     return out
 
-def clean_description(item):
-    ident, version = item['id'], str(item.get('version', ''))
-    d = OLD_NOTICE.sub('', str(item.get('description', ''))).strip()
-    if ident == 'hyperhen':
-        d = ('EXPERIMENTAL, NO AUTOCARGAR. HEN/AIO con HyperCore, Toolbox, automontaje, HyperDPI y HyperDeck. '
-             'v0.9.5 integra ShadowMountPlus 1.7 beta11 y declara 67 perfiles exactos, no todos probados. '
-             'Requiere jailbreak y elfldr; 9.40, 12.70, 13.00, 13.20 y 13.60 requieren Bypervisor específico '
-             'y su secuencia de reposo/reanudación según documentación oficial. 11.60-12.60: perfiles exactos sin PPR; '
-             '13.40/13.42: modo Lite restringido. No combinar con otros HEN, KStuff ni montadores independientes. '
-             'Desactivar Hyper (asistente IA) antes de juegos exigentes; consumo de RAM y latencia experimental. '
-             'Revisar notas de cada release y firmware; sin prueba propia en PS5.')
-    elif ident == 'davinci-core':
-        d = ('EXPERIMENTAL, NO AUTOCARGAR. AIO con motor nativo de FPKG de depuración compatibles, '
-             'biblioteca, montajes, instalador desde USB/disco externo y panel web 8097. '
-             'v1.0.0 integra y arranca KStuff Lite 1.11 y ShadowMountPlus 1.7beta10. '
-             'Requiere jailbreak y elfldr; no cargar junto a KStuff, ShadowMountPlus, Kraken u otro HEN/montador equivalente. '
-             'Comenzar en sesión limpia. No garantiza compatibilidad universal de firmware, firmas ni juegos. '
-             'No admite de forma general PKG comerciales cifrados ni fusión de actualizaciones/DLC. '
-             'No se ha probado en nuestra PS5. Revisar notas de cada nueva versión antes de usar.')
-    elif ident == 'gtavi-fps-unlocker':
-        d = ('EXPERIMENTAL: parche en memoria de GTA VI de HSgod. '
-             'v1.13 documenta PPSA01547, PPSA29660 y PPSA38500, juego v01.002.001. '
-             'Configura objetivo de 30-120 FPS y resolución interna (25-100%; 0 original), '
-             'corrige delta-time y ofrece modo daemon opcional. No garantiza 60 FPS constantes. '
-             'Usar antes de iniciar el juego, con daemon=0 y reflexiones RT activadas inicialmente. '
-             'Desactivar RT es experimental y puede producir errores visuales. '
-             'No autocargar ni combinar con otros parches FPS del mismo juego. '
-             'Verificar versión del juego, compatibilidad y notas de cada release; sin prueba propia en PS5.')
-    elif ident == 'elfldr':
-        d = ('Cargador ELF oficial de ps5-payload-dev (puerto 9021). No es necesario si ya está activo. No relanzar ni autocargar sin comprobar la configuración.')
-    elif ident == 'kstuff-dr-test8-rest':
-        d = ('EXPERIMENTAL, NO AUTOCARGAR. Copia comunitaria de Juan fijada por commit y contrastada con su SHA-256. Compatibilidad hasta 11.60 según el catálogo de Juan; no verificada en consola. No duplicar KStuff ni mezclar con un HEN que lo incluya; detener pruebas si hay KP. No es una release oficial de Drakmor.')
-    elif ident == 'garlic-savemgr':
-        d = ('Gestor de partidas guardadas con interfaz web. Fuente Forgejo del autor; hacer copia de seguridad antes de modificar o restaurar partidas. Consultar notas de la versión actual.')
-    elif ident == 'np-fake-signin':
-        d = ('Simula localmente el estado de inicio de sesión para una cuenta activada offline; no conecta realmente a PSN. Proyecto trasladado a Forgejo: https://git.etawen.dev/earthonion/np-fake-signin/. Reinicio necesario según documentación del autor; usar sólo si se necesita. No autocargar.')
-    elif ident == 'pldmgr-install-update':
-        d = ('Instalador experimental propio de Payload Manager. La v0.1.1-beta puede sustituir autoload.txt: guardar copia antes de usar.' if version == 'v0.1.1-beta' else 'Instalador propio de Payload Manager: SHA-256 oficial, conserva autoload y diagnostica errores de conexión. Beta pendiente de validación física; no autocargar.')
-    elif ident == 'kstuff-lite':
-        d = ('KStuff Lite de EchoStretch. v1.11: firmware 1.00-13.60 declarado por el autor; '
-             'no equivale a compatibilidad universal de aplicaciones. BETA. '
-             'No ejecutar dos versiones de KStuff ni combinar con un HEN que ya lo cargue. '
-             'Para diagnosticar fallos, probar por separado en una sesión limpia, sin autoload. '
-             'No sustituye a un gestor de montaje. Rama Drakmor 1.15 Test3 NO recomendada: '
-             'reportes de kernel panic y corrupción de almacenamiento; sin validación propia.')
-    elif ident == 'kstuff-lite-110':
-        d = ('Alternativa oficial anterior de EchoStretch; v1.10 Beta, firmware 3.00-12.70 '
-             'declarado por el autor. Sólo alternativa de diagnóstico si 1.11 resulta inestable. '
-             'No garantiza compatibilidad de aplicaciones. No ejecutar junto a otro KStuff '
-             'ni a un HEN que lo incorpore. No autocargar sin prueba.')
-    elif ident == 'kstuff-dr-experimental':
-        d = ('EXPERIMENTAL, NO AUTOCARGAR. Binario de pruebas de Drakmor distribuido fuera de sus releases; '
-             'copia de Wamphyre fijada por commit. SHA-256 coincidente con el ELF aportado por el usuario. '
-             'El nombre stable no implica estabilidad. Reportes de KP en FW 12.20 y de corrupción '
-             'de almacenamiento; no recomendado para uso habitual. No duplicar KStuff ni usar junto '
-             'con un HEN que ya lo cargue. Para diagnóstico, aislar otros payloads y gestores de montaje; '
-             'no está demostrada una incompatibilidad universal con ShadowMountPlus o Kraken. '
-             'Detener las pruebas si aparece KP. No sustituye a un gestor de montaje. '
-             'Compatibilidad y autenticidad del autor no verificadas de forma independiente.')
-    elif ident == 'shadowmountplus':
-        d = (f'ShadowMountPlus {version}, gestor de montaje y biblioteca para PS5. '
-             'Desde 1.7beta12: migración de configuración a v2, perfiles separados, '
-             'recuperación de montaje y mejoras de escaneo y M.2. '
-             'Fuente oficial de Drakmor. Beta: no confundir publicación con estabilidad. '
-             'No ejecutar a la vez que Kraken Mount u otro gestor equivalente sin validación. '
-             'No se ha demostrado incompatibilidad universal con KStuff; si hay KP, '
-             'evitar repetir pruebas y no activar autoload. API LAN: sólo red de confianza. '
-             'Hacer copia de seguridad antes de cambiar de versión.')
-    elif ident == 'kraken-mount':
-        d = (f'Kraken Mount {version}, gestor de biblioteca y montaje. Desde v0.4.0: '
-             'biblioteca de aplicaciones instaladas, mejoras de interfaz y gestión de compatibilidad. '
-             'No ejecutar simultáneamente con ShadowMountPlus u otro gestor equivalente '
-             'sin validación. Requiere entorno homebrew y elfldr. No autocargar sin prueba.')
-    elif ident == 'onionhen':
-        d = ('OnionHEN: HEN con Toolbox, overlay y servicios. La v0.9.0 incorpora KStuff Lite '
-             '1.11 y declara compatibilidad ampliada hasta 13.60. No cargar otro KStuff '
-             'si el integrado está activo. No combinar con otros HEN o inyectores de atajos. '
-             'No relanzar en la misma sesión. Verificar compatibilidad de la versión actual.')
-    elif ident == 'np-fake-signin':
-        d = ('Simula localmente el estado de sesión de PSN para el usuario activo; '
-             'requiere una cuenta previamente activada offline y modifica datos locales. '
-             'No inicia sesión real en PSN ni sustituye la activación. No autocargar. '
-             'El repositorio GitHub fue archivado por traslado del proyecto a Forgejo '
-             '(https://git.etawen.dev/earthonion/np-fake-signin/). '
-             'Se conserva el ELF anterior hasta verificar la integridad de una versión posterior. '
-             'No es necesario para todas las aplicaciones; usar sólo si se necesita.')
-    elif ident == 'ps5-webkit-autoloader':
-        d = ('Autoloader WebKit oficial de itsPLK; consultar los firmwares y exploits admitidos '
-             'por la release actual. No trasladar automáticamente compatibilidad de ramas '
-             'anteriores ni autocargar payloads experimentales.')
-    elif ident == 'payload-manager':
-        d = ('Gestor oficial de payloads con tienda, búsqueda, detalles, favoritos y autoload. '
-             'Distinto de HK-PLDMGR-Install-Update. Revisar la configuración de autoload '
-             'local al cambiar de versión; actualizar el catálogo no elimina archivos instalados.')
-    elif ident == 'ps5-library':
-        d = ('Biblioteca y gestor de descargas/descompresión para PS5. Las notas de v0.7.32 '
-             'documentaban resolución DNS alternativa (puede eludir bloqueos DNS intencionados) '
-             'y modo reposo sólo con SSD interno, no USB/exFAT. En el catálogo anterior '
-             'requería KStuff y ShadowMountPlus; verificar dependencias actuales. '
-             'No confundir con el agente de rdiol12.')
-    elif ident == 'hearbridge':
-        d = ('Puente de audio PS5 a auriculares Bluetooth A2DP, panel web y perfiles. '
-             'Posibles conflictos de reconexión con mandos y cortes de audio; no autocargar '
-             'hasta confirmar estabilidad. Alternativa a FGG PlayPods.')
-    elif ident == 'fbneo-ps5':
-        d = ('Emulador arcade nativo PS5. Desde v1.9, ID PPSA99924; conserva datos en '
-             '/data/fbneo. Si existe el antiguo PPSA99012, identificarlo antes de borrar. '
-             'El catálogo anterior requiere elfldr y ShadowMountPlus; verificar dependencias '
-             'y compatibilidad de la release actual.')
-    elif ident == 'genesis-plus-gx-ps5':
-        d = ('Emulador nativo Mega Drive, Sega CD, Master System y Game Gear. '
-             'Incluye instalador y helper. El catálogo anterior requiere KStuff y ShadowMountPlus; '
-             'verificar dependencias actuales. No autocargar sin prueba.')
-    elif ident == 'ps5upload':
-        d = ('Servidor de transferencias y gestión remota: reanudación, extracción RAR '
-             'y gestión de payloads. Usar versiones compatibles de cliente y helper. '
-             'Desde v7.0.34 corrige problemas de mayúsculas/minúsculas; desde v7.1.13 '
-             'incluye envío de ELF con confirmación explícita y mejoras SMB. Revisar cambios upstream.')
-    elif ident == 'ps5-dump-forge':
-        d = ('Gestor de archivos e imágenes para copias de seguridad propias en PS5. '
-             'Ediciones o conversiones pueden ser irreversibles; verificar respaldos '
-             'y espacio libre. No autocargar.')
-    else:
-        # No eliminar advertencias de seguridad ni inventar changelogs.
-        # Eliminar sólo el aviso automático repetitivo, conservando el resto.
-        d = re.sub(r'(?:\s*' + re.escape(NOTICE) + r')+', '', d).strip()
-        if OLD_NOTICE.search(str(item.get('description', ''))) or NOTICE in str(item.get('description', '')):
-            d = (d + ' ' + NOTICE).strip()
-    item['description'] = d
 
-def icon_fallback():
-    svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><rect width="128" height="128" rx="22" fill="#253d68"/><rect x="31" y="31" width="66" height="66" rx="10" fill="none" stroke="white" stroke-width="6"/><path d="M49 64h30M64 49v30" stroke="white" stroke-width="7" stroke-linecap="round"/></svg>'
-    return 'data:image/svg+xml;base64,' + base64.b64encode(svg.encode()).decode()
+def update_prefbar(base, entries):
+    ident = 'prefbar'
+    old = entries.get(ident)
+    for key, tag, day, name, url, digest, size in release_options(
+            base, PREF_REPO, PREF_PIN,
+            lambda n, t: n.lower() == f'prefbar_v{t.lstrip("v")}.elf', MAX_ELF):
+        if old:
+            previous = base['version_key'](old.get('version'))
+            if previous is None or previous >= key:
+                return
+        try:
+            if elf_hash(fetch_asset(base, url, digest, size, MAX_ELF)) != digest:
+                raise ValueError('SHA-256 del ELF no coincide')
+            entries[ident] = entry(old, ident, 'PrefBar (monitor de rendimiento)', name,
+                tag, 'UTILIDADES', f'https://github.com/{PREF_REPO}/releases', url, digest, day,
+                'NO AUTOCARGAR hasta probar. Monitor de FPS, frametime, 1% lows, temperaturas, '
+                'frecuencias, ventilador, consumo y memoria. Desde v0.3.1 incluye configuración '
+                'web en puerto 8998 sin autenticación; utilizar sólo en LAN de confianza. '
+                'El autor declara compatibilidad prevista FW 4.xx–13.xx para v0.3.1. '
+                'No combinar con otro overlay sin comprobar estabilidad. Sin prueba física propia.')
+            print(f'PREFBAR {tag}: ELF y SHA-256 comprobados')
+            return
+        except (OSError, ValueError, TypeError, KeyError) as exc:
+            print(f'AVISO PrefBar {tag}: {exc}; no se incorpora esa versión.')
 
-def validate(catalog, icons):
-    items = catalog.get('payloads')
-    if not isinstance(items, list) or not items:
-        raise ValueError('Catálogo vacío')
-    ids, keys = set(), set()
-    for x in items:
-        ident, key = x.get('id'), x.get('icon_key')
-        if not isinstance(ident, str) or not ident or ident in ids:
-            raise ValueError(f'ID inválido/duplicado: {ident}')
-        if not isinstance(key, str) or not key or key in keys:
-            raise ValueError(f'icon_key inválido/duplicado: {key}')
-        ids.add(ident); keys.add(key)
-        if x.get('category') not in CATEGORIES or not SHA.fullmatch(str(x.get('checksum', ''))):
-            raise ValueError(f'Categoría o SHA-256 inválidos: {ident}')
-        for field in ('url', 'source_direct'):
-            u = urlsplit(str(x.get(field, '')))
-            if u.scheme != 'https' or not u.hostname or u.username or u.password:
-                raise ValueError(f'URL inválida: {ident}/{field}')
-        if not x.get('name') or not x.get('filename') or not x.get('version'):
-            raise ValueError(f'Metadatos incompletos: {ident}')
-        if key not in icons['icons']:
-            raise ValueError(f'Icono ausente: {ident}')
-    required = {'nanodns', 'payload-manager', 'apr-emu-updater', 'ftpsrv', 'hiddenkernel-4stores', 'np-fake-signin', *PINS, EXPERIMENTAL['id']}
-    if not required.issubset(ids) or RETIRED & ids:
-        raise ValueError(f'Entradas esenciales ausentes o retiradas presentes: {required-ids}')
-    if len(json.dumps(icons, ensure_ascii=False).encode()) > 4*1024*1024:
-        raise ValueError('icons.json supera 4 MiB')
 
-# HKL VI-PATCH — integración 2026-11-28
-# Sólo releases oficiales; comprobar los bytes antes de registrar el ELF.
-def refresh_vi_patch(item, cache):
-    import hashlib
-    ident = 'vi-patch'
-    repo = 'ZiZc3/VI-Patch'
-    asset_name = 'vi-patch.elf'
-    origin = f'https://github.com/{repo}/releases'
-    try:
-        if repo not in cache:
-            cache[repo] = release_json(repo)
-        options = []
-        for rel in cache[repo]:
-            tag = str(rel.get('tag_name', ''))
-            key = version_key(tag)
-            if (not TAG.fullmatch(tag) or not key or key[4] != 3
-                    or rel.get('draft') or rel.get('prerelease')
-                    or not (tag == 'v1.5' or newer(tag, 'v1.5'))
-                    or (item is not None and not newer(tag, item.get('version')))):
+def extract_fan(data):
+    """Sólo extrae en memoria los cinco ELF previstos; nunca usa extractall."""
+    expected = {f'fan_target_{t}c.elf' for t in FAN_TEMPS}
+    members = {}
+    manifest = None
+    with zipfile.ZipFile(io.BytesIO(data)) as z:
+        if len(z.infolist()) > 128:
+            raise ValueError('Demasiados miembros en el ZIP')
+        for info in z.infolist():
+            path = PurePosixPath(info.filename)
+            if (path.is_absolute() or '..' in path.parts or '\\' in info.filename):
+                raise ValueError('Ruta ZIP insegura')
+            if info.is_dir():
                 continue
-            url = f'{origin}/download/{tag}/{asset_name}'
-            matches = [a for a in rel.get('assets', [])
-                       if a.get('name') == asset_name
-                       and a.get('state') == 'uploaded'
-                       and 64 <= a.get('size', 0) <= 32*1024*1024
-                       and a.get('browser_download_url') == url]
-            if len(matches) != 1:
-                continue
-            a = matches[0]
-            digest = str(a.get('digest', ''))
-            if not digest.startswith('sha256:') or not SHA.fullmatch(digest[7:]):
-                print(f'AVISO VI-Patch {tag}: digest oficial no disponible; no se registra')
-                continue
-            published = str(rel.get('published_at') or '')[:10]
-            date.fromisoformat(published)
-            options.append((key, tag, published, digest[7:], url, a['size']))
-        for _, tag, published, expected, url, size in sorted(options, reverse=True):
+            if path.name in expected:
+                if path.name in members or not 64 <= info.file_size <= MAX_ELF:
+                    raise ValueError('Variante ELF duplicada o de tamaño inválido')
+                members[path.name] = z.read(info)
+            elif path.name.lower() == 'sha256sums.txt':
+                if manifest is not None or info.file_size > 64 * 1024:
+                    raise ValueError('Manifiesto duplicado o demasiado grande')
+                manifest = z.read(info).decode('utf-8-sig')
+        if set(members) != expected:
+            raise ValueError('No están las cinco variantes ELF oficiales')
+    hashes = {name: elf_hash(raw) for name, raw in members.items()}
+    if manifest is not None:
+        reported = {}
+        for line in manifest.splitlines():
+            m = re.fullmatch(r'([0-9a-fA-F]{64})\s+\*?(.+)', line.strip())
+            if m:
+                name = PurePosixPath(m[2]).name
+                if name in expected:
+                    if name in reported:
+                        raise ValueError('Checksum duplicado en manifiesto')
+                    reported[name] = m[1].lower()
+        if reported != hashes:
+            raise ValueError('SHA-256 internos del ZIP no coinciden')
+    # Si no hay manifiesto, el SHA-256 oficial del ZIP ya autentica sus bytes.
+    return members, hashes
+
+
+def fan_relpath(tag, name):
+    return Path('payloads') / 'fan-target' / tag / name
+
+
+def fan_id(temp):
+    return f'fan-target-{temp}c'
+
+
+def update_fan(base, entries, staged):
+    olds = [entries.get(fan_id(t)) for t in FAN_TEMPS]
+    for key, tag, day, _, url, digest, size in release_options(
+            base, FAN_REPO, FAN_PIN, lambda n, t: n == 'fan-target.zip', MAX_ZIP):
+        previous = [base['version_key'](x.get('version')) for x in olds if x]
+        if any(p is None or p > key for p in previous):
+            return
+        if all(olds) and all(p == key for p in previous):
             try:
-                data = read_public(url, 32*1024*1024)
-                if (len(data) != size or len(data) < 64
-                        or data[:6] != b'\x7fELF\x02\x01'
-                        or int.from_bytes(data[18:20], 'little') != 62
-                        or hashlib.sha256(data).hexdigest() != expected):
-                    raise ValueError('ELF x86-64, tamaño o SHA-256 no coinciden')
-            except (OSError, ValueError) as exc:
-                print(f'AVISO VI-Patch {tag}: {exc}; no se registra esta release')
-                continue
-            desc = ('EXPERIMENTAL, NO AUTOCARGAR. Parches de GTA VI de ZiZc3. '
-                    'v1.5 documenta 40/60 FPS, 1080p, primera persona, clima y correcciones gráficas; '
-                    'PPSA38500, juego 01.002.001. Para 40 FPS requiere salida a 120 Hz. '
-                    'No garantiza FPS constantes. No combinar con XML de VI-Patch, HSgod ni '
-                    'otros parches equivalentes. Revisar compatibilidad del juego y notas de '
-                    'la release instalada. Sin prueba física en PS5.')
-            out = dict(item or {})
-            out.update(id=ident, icon_key=out.get('icon_key') or ident,
-                       name='VI-Patch (GTA VI)', filename=asset_name, version=tag,
-                       source=origin, url=url, source_direct=url, checksum=expected,
-                       last_update=published, category='TRUCOS / PARTIDAS', description=desc)
-            print(f'VI-Patch: {tag} — ELF y SHA-256 comprobados')
-            return out
-    except (OSError, ValueError, TypeError, KeyError) as exc:
-        print(f'AVISO VI-Patch: {exc}; se conserva la versión anterior si existe')
-    return item
-
-
-def transform(catalog, icon_data, offline=False):
-    out = copy.deepcopy(catalog); icon_out = copy.deepcopy(icon_data)
-    items = out.get('payloads'); images = icon_out.get('icons')
-    if not isinstance(items, list) or not items or not isinstance(images, dict):
-        raise ValueError('Formato de catálogo o iconos inesperado')
-    entries = {}
-    for x in items:
-        ident = x.get('id')
-        if not isinstance(ident, str) or not ident or ident in entries:
-            raise ValueError(f'ID vacío o duplicado: {ident}')
-        entries[ident] = x
-    retired_keys = set(RETIRED)
-    for ident in sorted(RETIRED):
-        removed = entries.pop(ident, None)
-        if removed is not None:
-            retired_keys.add(removed.get('icon_key') or ident)
-            print(f'RETIRADO (aprobado): {ident}')
-    old = entries.get('kstuff-fpkg')
-    old_icon = images.get(old.get('icon_key', 'kstuff-fpkg')) if old else None
-    if old and str(old.get('version', '')).lower() in {'1.13-dr-test5', '1.13-fpkg-dr-test5'}:
-        # Retirar una build antigua con discrepancia test3/test5 en el espejo.
-        # Nuevo ID para evitar que los favoritos/autoload la sustituyan en silencio.
-        del entries['kstuff-fpkg']
-        print('RETIRADO: KStuff FPKG 1.13 Test5 del catálogo principal')
-    # Si alguien añadió manualmente una rama posterior, no sustituirla por otra.
-    elif old:
-        warning = (' EXPERIMENTAL: no autocargar; no duplicar KStuff. '
-                   'No se garantiza compatibilidad ni estabilidad; detener pruebas si hay KP.')
-        if warning not in str(old.get('description', '')):
-            old['description'] = str(old.get('description', '')).strip() + warning
-    for ident, spec in PINS.items():
-        previous = entries.get(ident)
-        if previous:
-            tag = str(previous.get('version', ''))
-            if tag != spec[2] and (newer(tag, spec[2]) or version_key(tag) is None):
-                continue  # No retroceder ni reemplazar una rama desconocida.
-        entries[ident] = pin_entry(ident, spec, previous)
-    # Entrada separada: no reutilizar el ID de un KStuff previamente autocargado.
-    exp_id = EXPERIMENTAL['id']
-    if exp_id not in entries:
-        entries[exp_id] = dict(EXPERIMENTAL)
-    elif entries[exp_id].get('version') == EXPERIMENTAL['version']:
-        entries[exp_id].update(EXPERIMENTAL)
-    if not offline and TEST8['id'] not in entries:
+                if all(elf_hash((ROOT / fan_relpath(tag, f'fan_target_{t}c.elf')).read_bytes())
+                       == entries[fan_id(t)].get('checksum') for t in FAN_TEMPS):
+                    return
+            except (OSError, ValueError):
+                pass
         try:
-            verified_elf(TEST8['url'], TEST8['checksum'])
-            entries[TEST8['id']] = dict(TEST8)
-            print('AÑADIDO Test8 REST: bytes coinciden con el SHA-256 publicado por Juan')
-        except (OSError, ValueError) as exc:
-            print(f'AVISO Test8 REST: no se incorpora hasta verificar los bytes: {exc}')
-    cache = {}
-    if not offline:
-        vi = refresh_vi_patch(entries.get('vi-patch'), cache)
-        if vi is not None:
-            entries['vi-patch'] = vi
-    for ident, x in list(entries.items()):
-        if not offline and ident != 'vi-patch':
-            x = refresh(x, cache)
-        x.setdefault('icon_key', ident)
-        clean_description(x)
-        entries[ident] = x
-    order = {c:i for i,c in enumerate(CATEGORIES)}
-    out['payloads'] = sorted(entries.values(), key=lambda x:(order.get(x.get('category'),999), str(x.get('name','')).casefold()))
-    out['icons_url'] = 'icons.json'
-    # Preservar iconos existentes; sólo quitar los que correspondan a entradas
-    # retiradas, no eliminar metadatos ajenos al catálogo ni imágenes sin identificar.
-    for x in out['payloads']:
-        key = x['icon_key']
-        if not images.get(key):
-            images[key] = (old_icon if x['id'].startswith('kstuff-lite') and old_icon else icon_fallback())
-    if old and 'kstuff-fpkg' not in entries:
-        old_key = old.get('icon_key', 'kstuff-fpkg')
-        if not any(x['icon_key'] == old_key for x in out['payloads']):
-            images.pop(old_key, None)
-    # Sólo retirar iconos de IDs aprobados y que ninguna entrada activa utiliza.
-    active_keys = {x['icon_key'] for x in out['payloads']}
-    for key in retired_keys - active_keys:
-        images.pop(key, None)
-    validate(out, icon_out)
-    return out, icon_out
+            members, hashes = extract_fan(fetch_asset(base, url, digest, size, MAX_ZIP))
+            additions, files = {}, {}
+            for t in FAN_TEMPS:
+                ident = fan_id(t)
+                name = f'fan_target_{t}c.elf'
+                relpath = fan_relpath(tag, name)
+                direct = REPO_URL + relpath.as_posix()
+                old = entries.get(ident)
+                if (old and base['version_key'](old.get('version')) == key
+                        and old.get('checksum') != hashes[name]):
+                    raise ValueError(f'La variante existente {ident} tiene otro hash para el mismo tag')
+                additions[ident] = entry(old, ident, f'Fan Target {t} °C (Drakmor)', name,
+                    tag, 'SISTEMA', f'https://github.com/{FAN_REPO}/releases', direct,
+                    hashes[name], day,
+                    f'NO AUTOCARGAR hasta probar. Temperatura objetivo {t} °C; conserva el control '
+                    'automático del ventilador y comprueba el objetivo cada dos segundos. '
+                    'El autor recomienda empezar por 85 °C. Usar una sola variante y no combinar '
+                    'con otros controladores de ventilador. ELF extraído del ZIP oficial verificado '
+                    'y alojado en HiddenKernel. Compatibilidad no comprobada físicamente.')
+                path = ROOT / relpath
+                if not path.exists() or path.read_bytes() != members[name]:
+                    files[path] = members[name]
+            entries.update(additions)
+            staged.update(files)
+            print(f'FAN TARGET {tag}: cinco ELF x86-64 verificados; SHA-256 del ZIP oficial comprobado.')
+            return
+        except (OSError, ValueError, TypeError, KeyError, zipfile.BadZipFile, RuntimeError) as exc:
+            print(f'AVISO Fan Target {tag}: {exc}; se conserva el catálogo anterior.')
 
-def audit_catalog(catalog, today=None):
-    """Revisión informativa de antigüedad de la versión catalogada.
 
-    No mide actividad del repositorio ni uso real. Antes de retirar hay que
-    comprobar commits, nuevas releases, traslados, dependencias y aprobación.
-    Se ejecuta también offline; no altera el catálogo ni los iconos.
-    """
-    today = today or date.today()
-    candidates = []
-    for item in catalog['payloads']:
-        try:
-            age = (today - date.fromisoformat(str(item.get('last_update', ''))[:10])).days
-        except ValueError:
-            print(f'REVISAR: {item["id"]}: fecha de versión ausente o inválida')
-            continue
-        if age >= REVIEW_DAYS:
-            level = 'CANDIDATO A REVISIÓN' if age >= CANDIDATE_DAYS else 'REVISAR'
-            candidates.append((age, item['id'], level, item.get('source', '')))
-    print('AUDITORÍA (sólo informativa; ninguna retirada automática):')
-    for age, ident, level, source in sorted(candidates, reverse=True):
-        print(f'  {level}: {ident}, {age} días desde versión catalogada; {source}')
-    if not candidates:
-        print('  Ninguna versión catalogada supera el umbral de revisión.')
-    print('  Comprobar actividad real y dependencias; solicitar aprobación antes de retirar.')
-
-def rendered(data):
-    return (json.dumps(data, ensure_ascii=False, indent=2) + '\n').encode('utf-8')
-
-def atomic_bytes(path, data):
-    with tempfile.NamedTemporaryFile(dir=path.parent, prefix='.'+path.name+'.', delete=False) as f:
-        temp = Path(f.name)
-        try:
-            f.write(data); f.flush(); os.fsync(f.fileno())
-        except BaseException:
-            temp.unlink(missing_ok=True); raise
+def transform(base, catalog, icons, offline):
+    # Evita que la rutina genérica actualice estos IDs antes de nuestra validación
+    # estricta. La totalidad de los restantes payloads utiliza el main original.
+    original_refresh = base['refresh']
+    base['refresh'] = lambda item, cache: (item if item['id'] == 'prefbar'
+        or item['id'] in {fan_id(t) for t in FAN_TEMPS} else original_refresh(item, cache))
     try:
-        os.replace(temp, path)
+        newcat, newicons = base['transform'](catalog, icons, offline)
     finally:
-        temp.unlink(missing_ok=True)
+        base['refresh'] = original_refresh
+    entries = {x['id']: x for x in newcat['payloads']}
+    staged = {}
+    if not offline:
+        update_prefbar(base, entries)
+        update_fan(base, entries, staged)
+    order = {c: i for i, c in enumerate(base['CATEGORIES'])}
+    newcat['payloads'] = sorted(entries.values(), key=lambda x: (
+        order.get(x.get('category'), 999), str(x.get('name', '')).casefold()))
+    for item in newcat['payloads']:
+        k = item['icon_key']
+        if not newicons['icons'].get(k):
+            newicons['icons'][k] = base['icon_fallback']()
+    base['validate'](newcat, newicons)
+    return newcat, newicons, staged
+
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument('--offline', action='store_true', help='Aplicar migraciones verificadas sin API')
-    ap.add_argument('--dry-run', action='store_true', help='Validar y mostrar cambios sin escribir')
+    ap.add_argument('--offline', action='store_true', help='Sin API; conserva los payloads nuevos ya catalogados')
+    ap.add_argument('--dry-run', action='store_true', help='Verifica y muestra los cambios sin escribir archivos')
     args = ap.parse_args()
     try:
-        oldcat = CATALOG.read_bytes(); oldicons = ICONS.read_bytes()
+        base = load_base(args.offline)
+        cat_path, icon_path = ROOT / 'payloads.json', ROOT / 'icons.json'
+        oldcat, oldicons = cat_path.read_bytes(), icon_path.read_bytes()
         cat, icons = json.loads(oldcat), json.loads(oldicons)
-        newcat, newicons = transform(cat, icons, args.offline)
-        audit_catalog(newcat)
-        changes = [(p, old, rendered(new)) for p, old, new in ((CATALOG, oldcat, newcat), (ICONS, oldicons, newicons))
-                   if json.loads(old) != new]
-        print(f'HiddenKernel: {len(cat["payloads"])} -> {len(newcat["payloads"])} entradas; archivos a modificar: '+
-              (', '.join(p.name for p,_,_ in changes) or 'ninguno'))
+        newcat, newicons, staged = transform(base, cat, icons, args.offline)
+        base['audit_catalog'](newcat)
+        changes = [(p, p.read_bytes() if p.exists() else None, data) for p, data in staged.items()]
+        for p, old, new in ((cat_path, oldcat, newcat), (icon_path, oldicons, newicons)):
+            if json.loads(old) != new:
+                changes.append((p, old, base['rendered'](new)))
+        print(f'HiddenKernel: {len(cat["payloads"])} -> {len(newcat["payloads"])} entradas; archivos a modificar: '
+              + (', '.join(str(p.relative_to(ROOT)) for p, _, _ in changes) or 'ninguno'))
         if args.dry_run:
             return 0
         done = []
         try:
-            for path, old, new in changes:
-                if path.read_bytes() != old:
-                    raise RuntimeError(f'{path.name} cambió durante la ejecución')
-                atomic_bytes(path, new); done.append((path, old, new))
+            for p, old, new in changes:
+                if (p.read_bytes() if p.exists() else None) != old:
+                    raise RuntimeError(f'{p} cambió durante la ejecución')
+                p.parent.mkdir(parents=True, exist_ok=True)
+                base['atomic_bytes'](p, new)
+                done.append((p, old, new))
         except BaseException:
-            for path, old, new in reversed(done):
-                if path.read_bytes() == new:
-                    atomic_bytes(path, old)
+            for p, old, new in reversed(done):
+                if p.exists() and p.read_bytes() == new:
+                    if old is None:
+                        p.unlink()
+                    else:
+                        base['atomic_bytes'](p, old)
             raise
         return 0
     except (OSError, ValueError, KeyError, TypeError, RuntimeError) as exc:
         print(f'ERROR: {exc}', file=sys.stderr)
         return 1
+
 
 if __name__ == '__main__':
     raise SystemExit(main())
