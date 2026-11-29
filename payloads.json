@@ -369,14 +369,14 @@
       "id": "kraken-mount",
       "name": "Kraken Mount",
       "filename": "kraken-mount.elf",
-      "version": "v0.4.2",
+      "version": "v0.4.3",
       "category": "JUEGOS / COMPATIBILIDAD",
-      "url": "https://github.com/quer3q/kraken-mount/releases/download/v0.4.2/kraken-mount.elf",
-      "source_direct": "https://github.com/quer3q/kraken-mount/releases/download/v0.4.2/kraken-mount.elf",
+      "url": "https://github.com/quer3q/kraken-mount/releases/download/v0.4.3/kraken-mount.elf",
+      "source_direct": "https://github.com/quer3q/kraken-mount/releases/download/v0.4.3/kraken-mount.elf",
       "source": "https://github.com/quer3q/kraken-mount/releases",
-      "description": "Kraken Mount v0.4.2, gestor de biblioteca y montaje. Desde v0.4.0: biblioteca de aplicaciones instaladas, mejoras de interfaz y gestión de compatibilidad. No ejecutar simultáneamente con ShadowMountPlus u otro gestor equivalente sin validación. Requiere entorno homebrew y elfldr. No autocargar sin prueba.",
-      "last_update": "2026-11-27",
-      "checksum": "4d4ec0fc2b436d7be3e9d573dc63e6c94c64eac0d72c08aa15fe54446a19201f",
+      "description": "Kraken Mount v0.4.3, gestor de biblioteca y montaje. Desde v0.4.0: biblioteca de aplicaciones instaladas, mejoras de interfaz y gestión de compatibilidad. No ejecutar simultáneamente con ShadowMountPlus u otro gestor equivalente sin validación. Requiere entorno homebrew y elfldr. No autocargar sin prueba.",
+      "last_update": "2026-11-29",
+      "checksum": "36cd0ce5c1e1be00ffaa78593dd3d073d86fa1ccbddc713ed95c36dd9587339a",
       "icon_key": "kraken-mount"
     },
     {
@@ -688,6 +688,20 @@
       "id": "garlic-savemgr"
     },
     {
+      "id": "gta6-web-menu",
+      "icon_key": "gta6-web-menu",
+      "name": "GTA VI Web Menu (EXPERIMENTAL)",
+      "filename": "gta6-web-menu.elf",
+      "version": "v0.3.0",
+      "category": "TRUCOS / PARTIDAS",
+      "source": "https://github.com/firmanjml/gta6-web-menu/releases",
+      "url": "https://github.com/firmanjml/gta6-web-menu/releases/download/v0.3.0/gta6-web-menu.elf",
+      "source_direct": "https://github.com/firmanjml/gta6-web-menu/releases/download/v0.3.0/gta6-web-menu.elf",
+      "checksum": "96ed25e95ca4ee391d95d7c7518f725f64b45ebf651b5a539e9a712d3902604f",
+      "last_update": "2026-11-29",
+      "description": "EXPERIMENTAL. NO AUTOCARGAR. Menú web para GTA VI modo historia. En v0.3.0: PPSA38500 v01.002.001, ps5debug-NG 1.3.2 previo y elfldr; panel en puerto 8744 sin autenticación, usar sólo en LAN de confianza. Dinero, salud, resistencia, clima, hora, vehículos (254 modelos) y búsqueda policial. Pruebas físicas limitadas a FW 10.60; corrección de vehículos flotantes aún sin confirmar en consola; creación de peatones deshabilitada por cierres. No combinar con otros trainers/parches en la misma sesión. Guardar antes. Consultar notas de la versión instalada; sin prueba física propia."
+    },
+    {
       "id": "pscloud",
       "icon_key": "pscloud",
       "name": "PSCloud",
@@ -756,6 +770,20 @@
       "checksum": "91806229803845930b2173174e1afeadf509e4c171f6396788f929558fad6849",
       "icon_key": "ps5-date-time-sync",
       "id": "ps5-date-time-sync"
+    },
+    {
+      "id": "chronicinjector",
+      "icon_key": "chronicinjector",
+      "name": "ChronicInjector (SPRX loader)",
+      "filename": "chronicinjector.elf",
+      "version": "v1.0.0",
+      "category": "DESARROLLO / AVANZADO",
+      "source": "https://github.com/StonedModder/ChronicInjector/releases",
+      "url": "https://github.com/StonedModder/ChronicInjector/releases/download/v1.0.0/chronicinjector.elf",
+      "source_direct": "https://github.com/StonedModder/ChronicInjector/releases/download/v1.0.0/chronicinjector.elf",
+      "checksum": "c484a534990ea19c7cc3231255b8329779bc688e1616a5eeb284287c31b591ac",
+      "last_update": "2026-11-28",
+      "description": "EXPERIMENTAL. NO AUTOCARGAR. Cargador autónomo de plugins SPRX en juegos en ejecución, derivado de sprxinj; no requiere HEN adicional si elfldr y lectura/escritura de kernel están disponibles. En v1.0.0 sólo probado en FW 13.60; otros firmwares sin validar. Catálogo INI y control local 9188; mantener desactivado el puerto remoto de desarrollo 9189. No incluye menús de GTA VI ni plugins. Usar exclusivamente plugins de confianza y no duplicar cargadores. Consultar notas de la versión instalada; sin prueba física propia."
     },
     {
       "id": "kstuff-dr-test8-rest",
