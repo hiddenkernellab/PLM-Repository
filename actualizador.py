@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""HiddenKernelLab PLM — actualización acumulativa 2026-11-28.
+"""HiddenKernelLab PLM — actualización acumulativa 2026-11-29.
 
 Sustituir actualizador.py en la raíz del repositorio. Conserva íntegra la
 lógica del main comprobado, fijada por commit y hash Git, y añade PrefBar
-más las cinco variantes Fan Target. No hace push ni modifica autoload.
+más las cinco variantes Fan Target, GTA VI Web Menu y ChronicInjector.
+No hace push ni modifica autoload.
 Uso: python actualizador.py [--offline] [--dry-run]
 Python 3.10+. El checkout del workflow incluye el historial (fetch-depth: 0).
 """
@@ -28,6 +29,9 @@ BASE_URL = f'https://raw.githubusercontent.com/hiddenkernellab/PLM-Repository/{B
 REPO_URL = 'https://raw.githubusercontent.com/hiddenkernellab/PLM-Repository/main/'
 PREF_REPO = 'X1NONs/PrefBar'
 FAN_REPO = 'drakmor/fan_target'
+WEB_REPO = 'firmanjml/gta6-web-menu'
+CHRONIC_REPO = 'StonedModder/ChronicInjector'
+NEW_IDS = {'gta6-web-menu', 'chronicinjector'}
 FAN_TEMPS = (85, 80, 75, 70, 65)
 MAX_ELF = 32 * 1024 * 1024
 MAX_ZIP = 32 * 1024 * 1024
@@ -43,6 +47,20 @@ FAN_PIN = {'tag_name': '0.1', 'published_at': '2026-08-04', 'assets': [{
     'name': 'fan-target.zip', 'state': 'uploaded', 'size': 140728,
     'digest': 'sha256:6006a16f6862829d2c0a6dcf686e593c717fe3792d838ad79d298aa58d4b3c75',
     'browser_download_url': 'https://github.com/drakmor/fan_target/releases/download/0.1/fan-target.zip'}]}
+
+
+# Metadatos de releases oficiales comprobados el 29-11-2026.
+# Web Menu v0.3.0 es una pre-release explícitamente autorizada; futuras
+# pre-releases requieren revisión manual. No se publica sin verificar bytes.
+WEB_PIN = {'tag_name': 'v0.3.0', 'published_at': '2026-11-29',
+    'prerelease': True, 'assets': [{
+    'name': 'gta6-web-menu.elf', 'state': 'uploaded', 'size': 345360,
+    'digest': 'sha256:96ed25e95ca4ee391d95d7c7518f725f64b45ebf651b5a539e9a712d3902604f',
+    'browser_download_url': 'https://github.com/firmanjml/gta6-web-menu/releases/download/v0.3.0/gta6-web-menu.elf'}]}
+CHRONIC_PIN = {'tag_name': 'v1.0.0', 'published_at': '2026-11-28', 'assets': [{
+    'name': 'chronicinjector.elf', 'state': 'uploaded', 'size': 1899824,
+    'digest': 'sha256:c484a534990ea19c7cc3231255b8329779bc688e1616a5eeb284287c31b591ac',
+    'browser_download_url': 'https://github.com/StonedModder/ChronicInjector/releases/download/v1.0.0/chronicinjector.elf'}]}
 
 
 def git_blob(data):
@@ -68,7 +86,7 @@ def load_base(offline):
     return ns
 
 
-def release_options(base, repo, pin, matcher, maximum):
+def release_options(base, repo, pin, matcher, maximum, *, allow_pinned_prerelease=False):
     try:
         releases = base['release_json'](repo)
     except (OSError, ValueError, TypeError) as exc:
@@ -78,7 +96,9 @@ def release_options(base, repo, pin, matcher, maximum):
     seen = set()
     for rel in [*releases, pin]:
         tag = str(rel.get('tag_name', ''))
-        if not STABLE_TAG.fullmatch(tag) or rel.get('draft') or rel.get('prerelease'):
+        if not STABLE_TAG.fullmatch(tag) or rel.get('draft'):
+            continue
+        if rel.get('prerelease') and not (allow_pinned_prerelease and tag == pin['tag_name']):
             continue
         key = base['version_key'](tag)
         if key is None or key < base['version_key'](pin['tag_name']):
@@ -256,11 +276,62 @@ def update_fan(base, entries, staged):
             print(f'AVISO Fan Target {tag}: {exc}; se conserva el catálogo anterior.')
 
 
+# Ambos proyectos se añaden exclusivamente desde los assets ELF originales.
+# El actualizador no modifica el autoload ni ejecuta los binarios descargados.
+NEW_SPECS = (
+    ('gta6-web-menu', 'GTA VI Web Menu (EXPERIMENTAL)', WEB_REPO, WEB_PIN,
+     'gta6-web-menu.elf', 'TRUCOS / PARTIDAS', True,
+     'EXPERIMENTAL. NO AUTOCARGAR. Menú web para GTA VI modo historia. '
+     'En v0.3.0: PPSA38500 v01.002.001, ps5debug-NG 1.3.2 previo y elfldr; '
+     'panel en puerto 8744 sin autenticación, usar sólo en LAN de confianza. '
+     'Dinero, salud, resistencia, clima, hora, vehículos (254 modelos) y búsqueda policial. '
+     'Pruebas físicas limitadas a FW 10.60; corrección de vehículos flotantes aún sin '
+     'confirmar en consola; creación de peatones deshabilitada por cierres. '
+     'No combinar con otros trainers/parches en la misma sesión. Guardar antes. '
+     'Consultar notas de la versión instalada; sin prueba física propia.'),
+    ('chronicinjector', 'ChronicInjector (SPRX loader)', CHRONIC_REPO, CHRONIC_PIN,
+     'chronicinjector.elf', 'DESARROLLO / AVANZADO', False,
+     'EXPERIMENTAL. NO AUTOCARGAR. Cargador autónomo de plugins SPRX en juegos '
+     'en ejecución, derivado de sprxinj; no requiere HEN adicional si elfldr y '
+     'lectura/escritura de kernel están disponibles. En v1.0.0 sólo probado en '
+     'FW 13.60; otros firmwares sin validar. Catálogo INI y control local 9188; '
+     'mantener desactivado el puerto remoto de desarrollo 9189. '
+     'No incluye menús de GTA VI ni plugins. Usar exclusivamente plugins de confianza '
+     'y no duplicar cargadores. Consultar notas de la versión instalada; sin prueba física propia.'),
+)
+
+
+def update_new_elfs(base, entries):
+    for ident, title, repo, pin, filename, category, allow_pre, desc in NEW_SPECS:
+        old = entries.get(ident)
+        try:
+            options = release_options(base, repo, pin, lambda n, t: n == filename,
+                                      MAX_ELF, allow_pinned_prerelease=allow_pre)
+            for key, tag, day, name, url, digest, size in options:
+                if old:
+                    previous = base['version_key'](old.get('version'))
+                    if previous is None or previous >= key:
+                        break  # Sin downgrades ni sustitución de tags desconocidos.
+                try:
+                    data = fetch_asset(base, url, digest, size, MAX_ELF)
+                    if elf_hash(data) != digest:
+                        raise ValueError('SHA-256 del ELF no coincide')
+                    entries[ident] = entry(old, ident, title, name, tag, category,
+                        f'https://github.com/{repo}/releases', url, digest, day, desc)
+                    print(f'{ident} {tag}: ELF x86-64 y SHA-256 comprobados')
+                    break
+                except (OSError, ValueError, TypeError, KeyError) as exc:
+                    print(f'AVISO {ident} {tag}: {exc}; no se incorpora esta versión.')
+        except (OSError, ValueError, TypeError, KeyError) as exc:
+            print(f'AVISO {ident}: {exc}; se conserva el catálogo anterior.')
+
+
 def transform(base, catalog, icons, offline):
     # Evita que la rutina genérica actualice estos IDs antes de nuestra validación
     # estricta. La totalidad de los restantes payloads utiliza el main original.
     original_refresh = base['refresh']
     base['refresh'] = lambda item, cache: (item if item['id'] == 'prefbar'
+        or item['id'] in NEW_IDS
         or item['id'] in {fan_id(t) for t in FAN_TEMPS} else original_refresh(item, cache))
     try:
         newcat, newicons = base['transform'](catalog, icons, offline)
@@ -271,6 +342,7 @@ def transform(base, catalog, icons, offline):
     if not offline:
         update_prefbar(base, entries)
         update_fan(base, entries, staged)
+        update_new_elfs(base, entries)
     order = {c: i for i, c in enumerate(base['CATEGORIES'])}
     newcat['payloads'] = sorted(entries.values(), key=lambda x: (
         order.get(x.get('category'), 999), str(x.get('name', '')).casefold()))
