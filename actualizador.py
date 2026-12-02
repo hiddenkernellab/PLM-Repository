@@ -71,6 +71,23 @@ def update_project(prev,base,entries,project):
         print(f'{title}: sin nuevo ELF verificable; se conserva catálogo')
     except (OSError,ValueError,TypeError,KeyError) as exc: print(f'AVISO {title}: {exc}')
 
+# Retiradas de catálogo aprobadas por el usuario el 2026-12-02.
+# Se conserva el historial y los binarios existentes; no volver a publicar estos IDs.
+RETIRED_CATALOG = frozenset({'fgg-playpods', 'fan-target-65c', 'fan-target-70c'})
+
+def exclude_retired(catalog, icons):
+    removed_keys = set(RETIRED_CATALOG)
+    kept = []
+    for item in catalog['payloads']:
+        if item['id'] in RETIRED_CATALOG:
+            removed_keys.add(item['icon_key'])
+        else:
+            kept.append(item)
+    catalog['payloads'] = kept
+    used_keys = {item['icon_key'] for item in kept}
+    for key in removed_keys - used_keys:
+        icons['icons'].pop(key, None)
+
 def main():
     if '--help' in sys.argv or '-h' in sys.argv:
         print(__doc__); return 0
@@ -83,7 +100,10 @@ def main():
         base['refresh']=lambda item,cache: item if item['id'] in ids else refresh(item,cache)
         try: newcat,newicons,staged=original(base,catalog,icons,offline)
         finally: base['refresh']=refresh
-        if offline: return newcat,newicons,staged
+        if offline:
+            exclude_retired(newcat, newicons)
+            base['validate'](newcat,newicons)
+            return newcat,newicons,staged
         entries={x['id']:x for x in newcat['payloads']}
         for project in PROJECTS: update_project(prev,base,entries,project)
         order={c:i for i,c in enumerate(base['CATEGORIES'])}
@@ -91,6 +111,7 @@ def main():
         for ident in ids & entries.keys():
             k=entries[ident]['icon_key']
             if not newicons['icons'].get(k): newicons['icons'][k]=base['icon_fallback']()
+        exclude_retired(newcat, newicons)
         base['validate'](newcat,newicons)
         return newcat,newicons,staged
     prev['transform']=transform
