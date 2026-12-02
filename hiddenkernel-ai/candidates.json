@@ -71,6 +71,38 @@
         "sha256": "1763401f7d4c5adaeb1e192e21d61e55bcc53b70da6b3cd88d5731c7459503d3",
         "artifact_name": "MediaPlayerClassicPS5-v1.7.1.elf"
       }
+    },
+    {
+      "id": "psxs5",
+      "family": "ps1-emulators",
+      "reviewed_on": "2026-12-02",
+      "release": {
+        "version": "v2.0.0",
+        "channel": "stable",
+        "published_on": "2026-10-07",
+        "evidence": [
+          {
+            "url": "https://github.com/SynoPiia/PSXS5/releases/tag/v2.0.0",
+            "note": "Release oficial GPL-3.0 con emulacion PS1 y renderizado Vulkan. Solo ZIP de app y simbolos; no ELF independiente. No se verifico compatibilidad con los tres firmwares prioritarios. No incorporar al catalogo ELF."
+          }
+        ]
+      }
+    },
+    {
+      "id": "gbcxy",
+      "family": "gameboy-emulators",
+      "reviewed_on": "2026-12-02",
+      "release": {
+        "version": "v2.1.1",
+        "channel": "stable",
+        "published_on": "2026-11-25",
+        "evidence": [
+          {
+            "url": "https://github.com/kastroe/GBCXY-Releases/releases/tag/v2.1.1",
+            "note": "Release oficial con mejoras en biblioteca local y NFS; ZIP de app, sin ELF independiente. Autor informa de prueba en PS5 sin especificar firmware. Licencia no identificada en metadatos del repositorio; no incorporar al catalogo ELF."
+          }
+        ]
+      }
     }
   ]
 }
