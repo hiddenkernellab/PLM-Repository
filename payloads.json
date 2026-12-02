@@ -142,34 +142,6 @@
       "description": "Cargador ELF oficial de ps5-payload-dev (puerto 9021). No es necesario si ya está activo. No relanzar ni autocargar sin comprobar la configuración."
     },
     {
-      "id": "fan-target-65c",
-      "icon_key": "fan-target-65c",
-      "name": "Fan Target 65 °C (Drakmor)",
-      "filename": "fan_target_65c.elf",
-      "version": "0.1",
-      "category": "SISTEMA",
-      "source": "https://github.com/drakmor/fan_target/releases",
-      "url": "https://raw.githubusercontent.com/hiddenkernellab/PLM-Repository/main/payloads/fan-target/0.1/fan_target_65c.elf",
-      "source_direct": "https://raw.githubusercontent.com/hiddenkernellab/PLM-Repository/main/payloads/fan-target/0.1/fan_target_65c.elf",
-      "checksum": "0bedeb564947530d09d1dfb27df63c2a09eaa7f51faf3ddcc90b3fb2870e6312",
-      "last_update": "2026-08-04",
-      "description": "NO AUTOCARGAR hasta probar. Temperatura objetivo 65 °C; conserva el control automático del ventilador y comprueba el objetivo cada dos segundos. El autor recomienda empezar por 85 °C. Usar una sola variante y no combinar con otros controladores de ventilador. ELF extraído del ZIP oficial verificado y alojado en HiddenKernel. Compatibilidad no comprobada físicamente."
-    },
-    {
-      "id": "fan-target-70c",
-      "icon_key": "fan-target-70c",
-      "name": "Fan Target 70 °C (Drakmor)",
-      "filename": "fan_target_70c.elf",
-      "version": "0.1",
-      "category": "SISTEMA",
-      "source": "https://github.com/drakmor/fan_target/releases",
-      "url": "https://raw.githubusercontent.com/hiddenkernellab/PLM-Repository/main/payloads/fan-target/0.1/fan_target_70c.elf",
-      "source_direct": "https://raw.githubusercontent.com/hiddenkernellab/PLM-Repository/main/payloads/fan-target/0.1/fan_target_70c.elf",
-      "checksum": "a9ad8502123799d58f8ddd9882d842f524c4ecc3ea6743a73c6dcdffd0bf30e0",
-      "last_update": "2026-08-04",
-      "description": "NO AUTOCARGAR hasta probar. Temperatura objetivo 70 °C; conserva el control automático del ventilador y comprueba el objetivo cada dos segundos. El autor recomienda empezar por 85 °C. Usar una sola variante y no combinar con otros controladores de ventilador. ELF extraído del ZIP oficial verificado y alojado en HiddenKernel. Compatibilidad no comprobada físicamente."
-    },
-    {
       "id": "fan-target-75c",
       "icon_key": "fan-target-75c",
       "name": "Fan Target 75 °C (Drakmor)",
@@ -602,20 +574,6 @@
       "checksum": "31c8a3479937e310f758d36d87c937c91ae942921fa4645473b3d228a7d88959",
       "icon_key": "xpsemu-helper",
       "id": "xpsemu-helper"
-    },
-    {
-      "name": "FGG PlayPods",
-      "filename": "fgg-playpods.elf",
-      "url": "https://github.com/FGGstore/FGG-PlayPods/releases/download/1.0/fgg-playpods.elf",
-      "source": "https://github.com/FGGstore/FGG-PlayPods/releases",
-      "source_direct": "https://github.com/FGGstore/FGG-PlayPods/releases/download/1.0/fgg-playpods.elf",
-      "description": "Permite enviar el audio de la PS5 a auriculares Bluetooth corrientes sin dongle externo. ESTADO: ESTABILIDAD NO DOCUMENTADA.",
-      "last_update": "2026-09-26",
-      "version": "1.0",
-      "category": "MANDOS / AUDIO",
-      "checksum": "9ee1958ec24e4a927992fea9ee202f5a173756091bd3abc02ebf4d2d686211a4",
-      "icon_key": "fgg-playpods",
-      "id": "fgg-playpods"
     },
     {
       "id": "hearbridge",
