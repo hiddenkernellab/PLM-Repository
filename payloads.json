@@ -2,12 +2,12 @@
   "name": "HiddenKernel Store",
   "payloads": [
     {
-      "name": "Actualizador Manager",
-      "filename": "HK-PLDMGR-Install-Update.elf",
+      "name": "HiddenKernel Manager Updater",
+      "filename": "HK-Manager-Update.elf",
       "url": "https://github.com/hiddenkernellab/PLDMGR-install-update/releases/download/v0.1.1-beta/HK-PLDMGR-Install-Update.elf",
       "source": "https://github.com/hiddenkernellab/PLDMGR-install-update/releases",
       "source_direct": "https://github.com/hiddenkernellab/PLDMGR-install-update/releases/download/v0.1.1-beta/HK-PLDMGR-Install-Update.elf",
-      "description": "Instalador experimental propio de Payload Manager. La v0.1.1-beta puede sustituir autoload.txt: guardar copia antes de usar.",
+      "description": "Actualizador manual de Payload Manager. Nombre visible no reservado. Version anterior v0.1.1-beta; la nueva compilacion se incorporara tras verificarse. No autocargar.",
       "last_update": "2026-09-09",
       "version": "v0.1.1-beta",
       "category": "ESENCIALES",
