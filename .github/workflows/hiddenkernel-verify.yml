@@ -1,0 +1,86 @@
+name: HiddenKernel Verify
+
+on:
+  workflow_run:
+    workflows: ["Actualizar HiddenKernel Repository"]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [".github/workflows/hiddenkernel-verify.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Leer catalogo publicado
+        uses: actions/checkout@v7
+        with:
+          ref: main
+          persist-credentials: false
+
+      - name: Verificar resultado y estructura
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import json, os, re, subprocess
+          from pathlib import Path
+          from urllib.parse import urlsplit
+
+          errors = []
+          event = json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_text())
+          previous = event.get("workflow_run")
+          if previous:
+              conclusion = previous.get("conclusion")
+              print("Workflow anterior:", previous.get("id"), "intento:", previous.get("run_attempt"), "resultado:", conclusion)
+              if conclusion != "success":
+                  errors.append("El workflow de actualizacion no finalizo con success")
+          def unique_object(pairs):
+              result = {}
+              for key, value in pairs:
+                  if key in result:
+                      raise ValueError("Clave JSON duplicada")
+                  result[key] = value
+              return result
+          def load(filename):
+              return json.loads(Path(filename).read_text(encoding="utf-8"), object_pairs_hook=unique_object)
+          catalog = load("payloads.json")["payloads"]
+          icons = load("icons.json")["icons"]
+          if not isinstance(catalog, list) or not catalog or not isinstance(icons, dict):
+              raise ValueError("Estructura de catalogo o iconos invalida")
+          seen = set()
+          for index, row in enumerate(catalog):
+              fields = ("id", "name", "version", "filename", "url", "source", "checksum", "icon_key")
+              if not isinstance(row, dict) or any(not isinstance(row.get(k), str) or not row[k].strip() for k in fields):
+                  errors.append(f"Entrada {index}: campos obligatorios invalidos")
+                  continue
+              if row["id"] in seen:
+                  errors.append(f"Entrada {index}: ID duplicado")
+              seen.add(row["id"])
+              if not re.fullmatch(r"[a-fA-F0-9]{64}", row["checksum"]):
+                  errors.append(f"Entrada {index}: formato SHA-256 invalido")
+              for field in ("url", "source"):
+                  url = urlsplit(row[field])
+                  if url.scheme != "https" or not url.hostname or url.username or url.password:
+                      errors.append(f"Entrada {index}: URL invalida en {field}")
+              if not icons.get(row["icon_key"]):
+                  errors.append(f"Entrada {index}: icono ausente")
+          sha = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as summary:
+              summary.write(f"## HiddenKernel Verify\n\n- Snapshot main: `{sha}`\n- Entradas: {len(catalog)}\n- IDs unicos: {len(seen)}\n- Errores: {len(errors)}\n")
+              if previous:
+                  summary.write(f"- Run anterior: {previous.get('id')}\n- Resultado anterior: {previous.get('conclusion')}\n")
+              summary.write("\nValidacion estructural; no certifica binarios, compatibilidad ni todos los cambios esperados.\n")
+              for error in errors:
+                  summary.write(f"- {error}\n")
+          for error in errors:
+              print(error)
+          if errors:
+              raise SystemExit(1)
+          print("OK: catalogo e iconos coherentes")
+          PY
