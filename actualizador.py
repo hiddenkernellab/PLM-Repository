@@ -147,6 +147,8 @@ def main():
     original=prev['transform']
     ids={p[0] for p in PROJECTS}
     def transform(base,catalog,icons,offline):
+        # Web File Manager was explicitly restored; reconcile the historical exclusion.
+        base['RETIRED'].discard('ps5-web-file-manager')
         refresh=base['refresh']
         base['refresh']=lambda item,cache: item if item['id'] in ids else refresh(item,cache)
         try: newcat,newicons,staged=original(base,catalog,icons,offline)
