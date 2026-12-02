@@ -2,6 +2,20 @@
   "name": "HiddenKernel Store",
   "payloads": [
     {
+      "name": "Actualizador Manager",
+      "filename": "HK-PLDMGR-Install-Update.elf",
+      "url": "https://github.com/hiddenkernellab/PLDMGR-install-update/releases/download/v0.1.1-beta/HK-PLDMGR-Install-Update.elf",
+      "source": "https://github.com/hiddenkernellab/PLDMGR-install-update/releases",
+      "source_direct": "https://github.com/hiddenkernellab/PLDMGR-install-update/releases/download/v0.1.1-beta/HK-PLDMGR-Install-Update.elf",
+      "description": "Instalador experimental propio de Payload Manager. La v0.1.1-beta puede sustituir autoload.txt: guardar copia antes de usar.",
+      "last_update": "2026-09-09",
+      "version": "v0.1.1-beta",
+      "category": "ESENCIALES",
+      "checksum": "6881b9df8ac9c295f06ae2e581d8b5cb444be81d0d1c47ca0a3d366d4c898671",
+      "icon_key": "pldmgr-install-update",
+      "id": "pldmgr-install-update"
+    },
+    {
       "id": "kstuff-lite",
       "icon_key": "kstuff-lite",
       "name": "KStuff Lite (EchoStretch)",
@@ -42,20 +56,6 @@
       "checksum": "fcfb7d47c3b295560ea1603dc015f7c4950353ef0faca16428bd425680ef1fc5",
       "icon_key": "nanodns",
       "id": "nanodns"
-    },
-    {
-      "name": "Actualizador Manager",
-      "filename": "HK-PLDMGR-Install-Update.elf",
-      "url": "https://github.com/hiddenkernellab/PLDMGR-install-update/releases/download/v0.1.1-beta/HK-PLDMGR-Install-Update.elf",
-      "source": "https://github.com/hiddenkernellab/PLDMGR-install-update/releases",
-      "source_direct": "https://github.com/hiddenkernellab/PLDMGR-install-update/releases/download/v0.1.1-beta/HK-PLDMGR-Install-Update.elf",
-      "description": "Instalador experimental propio de Payload Manager. La v0.1.1-beta puede sustituir autoload.txt: guardar copia antes de usar.",
-      "last_update": "2026-09-09",
-      "version": "v0.1.1-beta",
-      "category": "ESENCIALES",
-      "checksum": "6881b9df8ac9c295f06ae2e581d8b5cb444be81d0d1c47ca0a3d366d4c898671",
-      "icon_key": "pldmgr-install-update",
-      "id": "pldmgr-install-update"
     },
     {
       "name": "ShadowMountPlus",
@@ -140,20 +140,6 @@
       "last_update": "2026-11-19",
       "category": "SISTEMA",
       "description": "Cargador ELF oficial de ps5-payload-dev (puerto 9021). No es necesario si ya está activo. No relanzar ni autocargar sin comprobar la configuración."
-    },
-    {
-      "id": "fan-target-75c",
-      "icon_key": "fan-target-75c",
-      "name": "Fan Target 75 °C (Drakmor)",
-      "filename": "fan_target_75c.elf",
-      "version": "0.1",
-      "category": "SISTEMA",
-      "source": "https://github.com/drakmor/fan_target/releases",
-      "url": "https://raw.githubusercontent.com/hiddenkernellab/PLM-Repository/main/payloads/fan-target/0.1/fan_target_75c.elf",
-      "source_direct": "https://raw.githubusercontent.com/hiddenkernellab/PLM-Repository/main/payloads/fan-target/0.1/fan_target_75c.elf",
-      "checksum": "4b52e09c48ebed1f369221c290e8ec4a9fdb2a477b7b7f44a1b8646958d9f69b",
-      "last_update": "2026-08-04",
-      "description": "NO AUTOCARGAR hasta probar. Temperatura objetivo 75 °C; conserva el control automático del ventilador y comprueba el objetivo cada dos segundos. El autor recomienda empezar por 85 °C. Usar una sola variante y no combinar con otros controladores de ventilador. ELF extraído del ZIP oficial verificado y alojado en HiddenKernel. Compatibilidad no comprobada físicamente."
     },
     {
       "id": "fan-target-80c",
@@ -858,14 +844,14 @@
     {
       "id": "ps5-mvfg-base",
       "icon_key": "ps5-mvfg-base",
-      "name": "PS5-MVFG Base v0.7 EXPERIMENTAL",
+      "name": "PS5-MVFG Base v0.8 EXPERIMENTAL",
       "filename": "baseps5.elf",
-      "version": "v0.7",
+      "version": "v0.8",
       "category": "DESARROLLO / AVANZADO",
       "source": "https://github.com/Swordpdf/ps5-mvfg/releases",
-      "url": "https://github.com/Swordpdf/ps5-mvfg/releases/download/v0.7/baseps5.elf",
-      "source_direct": "https://github.com/Swordpdf/ps5-mvfg/releases/download/v0.7/baseps5.elf",
-      "checksum": "666326071b8541572e8885cc06772ab34d00a77b1622d3d88ac2bb59145b27bd",
+      "url": "https://github.com/Swordpdf/ps5-mvfg/releases/download/v0.8/baseps5.elf",
+      "source_direct": "https://github.com/Swordpdf/ps5-mvfg/releases/download/v0.8/baseps5.elf",
+      "checksum": "ef8ab11672fcea4b09a0cbfb22f6415a7c56b5f522b68cb0687a2b2609487796",
       "last_update": "2026-12-02",
       "description": "Experimental. Consultar requisitos de memoria GPU y Lossless.dll propia en la documentación oficial. No combinar con LPZ. NO AUTOCARGAR. Sin prueba física propia."
     },
