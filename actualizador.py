@@ -38,7 +38,8 @@ PROJECTS = [
 
 def update_project(prev,base,entries,project):
     ident,repo,title,pattern,minimum,beta,detail,*metadata=project
-    category,exact_name=metadata or ('DESARROLLO / AVANZADO',None)
+    category = metadata[0] if metadata else 'DESARROLLO / AVANZADO'
+    exact_name = metadata[1] if len(metadata) > 1 else None
     old=entries.get(ident)
     try:
         options=[]
@@ -156,7 +157,8 @@ def main():
             return newcat,newicons,staged
         entries={x['id']:x for x in newcat['payloads']}
         for project in PROJECTS: update_project(prev,base,entries,project)
-        update_manager_updater(prev,base,entries)
+        # Preserve the existing updater entry until client-supported distribution is verified.
+        # Do not publish a renamed updater to circumvent reserved-name filtering.
         order={c:i for i,c in enumerate(base['CATEGORIES'])}
         newcat['payloads']=sorted(entries.values(),key=lambda x:(order.get(x.get('category'),999),str(x.get('name','')).casefold()))
         for ident in (ids | {'hkl-manager-updater'}) & entries.keys():
