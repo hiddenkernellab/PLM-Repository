@@ -1,0 +1,8 @@
+{
+  "candidates": [
+    {"id": "fbneo-ps5", "family": "emulators"},
+    {"id": "genesis-plus-gx-ps5", "family": "emulators"},
+    {"id": "snes9x-ps5", "family": "emulators"},
+    {"id": "mediaplayerclassic-ps5", "family": "media-players"}
+  ]
+}

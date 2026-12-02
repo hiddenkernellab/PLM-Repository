@@ -1,0 +1,16 @@
+{
+  "sources": [
+    {
+      "id": "mistertemaki",
+      "maintainer": "MisterTemaki",
+      "url": "https://github.com/MisterTemaki",
+      "review_scope": "Emuladores y reproductores multimedia para PS5.",
+      "projects": [
+        {"id": "fbneo-ps5", "url": "https://github.com/MisterTemaki/fbneo-ps5", "category": "emulation", "catalog_id": "fbneo-ps5"},
+        {"id": "genesis-plus-gx-ps5", "url": "https://github.com/MisterTemaki/genplusgxPS5", "category": "emulation", "catalog_id": "genesis-plus-gx-ps5"},
+        {"id": "snes9x-ps5", "url": "https://github.com/MisterTemaki/snes9xPS5", "category": "emulation", "catalog_id": "snes9x-ps5"},
+        {"id": "mediaplayerclassic-ps5", "url": "https://github.com/MisterTemaki/MediaPlayerClassicPS5", "category": "media"}
+      ]
+    }
+  ]
+}
