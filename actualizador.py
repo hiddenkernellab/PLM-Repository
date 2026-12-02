@@ -32,10 +32,12 @@ PROJECTS = [
  ('kstuff-ng','EchoStretch/kstuff-ng','KStuff-NG',r'kstuff(?:[-_]?ng)?(?:[-_]v?\d+(?:\.\d+){1,3})?\.elf','v1.00',True,'Rama independiente BETA. No combinar con otro KStuff o HEN que lo incluya.'),
  ('lpz-framegen','Lilpez/LPZ-Framegen','LPZ Framegen',r'lpz_framegen\.elf','v1.2.1',False,'Experimental: PS5 base, GTA VI PPSA38500 01.002.001; HDR desactivado. No combinar con otros generadores o desbloqueadores FPS.'),
  ('ps5-mvfg-base','Swordpdf/ps5-mvfg','PS5-MVFG Base',r'baseps5\.elf','v0.5',False,'Experimental. Consultar requisitos de memoria GPU y Lossless.dll propia en la documentación oficial. No combinar con LPZ.'),
+ ('mediaplayerclassic-ps5','MisterTemaki/MediaPlayerClassicPS5','Media Player Classic PS5',r'MediaPlayerClassicPS5-v\d+(?:\.\d+){1,3}\.elf','v1.7.1',False,'Reproductor multimedia nativo. Para v1.7.1 el autor documenta pruebas en firmware 13.60; compatibilidad con 7.20, 11.40 y 11.60 pendiente. Revisar requisitos de cada version.','UTILIDADES','MediaPlayerClassicPS5-{tag}.elf'),
 ]
 
 def update_project(prev,base,entries,project):
-    ident,repo,title,pattern,minimum,beta,detail=project
+    ident,repo,title,pattern,minimum,beta,detail,*metadata=project
+    category,exact_name=metadata or ('DESARROLLO / AVANZADO',None)
     old=entries.get(ident)
     try:
         options=[]
@@ -51,6 +53,7 @@ def update_project(prev,base,entries,project):
             matches=[]
             for a in rel.get('assets',[]):
                 name=str(a.get('name','')); url=str(a.get('browser_download_url','')); digest=str(a.get('digest','')); size=a.get('size')
+                if exact_name is not None and name != exact_name.format(tag=tag): continue
                 if (re.fullmatch(pattern,name,re.I) and a.get('state')=='uploaded' and isinstance(size,int) and 64<=size<=prev['MAX_ELF'] and url==f'https://github.com/{repo}/releases/download/{tag}/{name}' and digest.startswith('sha256:') and prev['SHA'].fullmatch(digest[7:])):
                     matches.append((name,url,digest[7:],size))
             if len(matches)==1: options.append((key,tag,day,*matches[0]))
@@ -61,7 +64,7 @@ def update_project(prev,base,entries,project):
             try:
                 data=prev['fetch_asset'](base,url,digest,size,prev['MAX_ELF'])
                 if prev['elf_hash'](data)!=digest: raise ValueError('ELF SHA-256 incorrecto')
-                entries[ident]=prev['entry'](old,ident,f'{title} {tag} EXPERIMENTAL',name,tag,'DESARROLLO / AVANZADO',f'https://github.com/{repo}/releases',url,digest,day,detail+' NO AUTOCARGAR. Sin prueba física propia.')
+                entries[ident]=prev['entry'](old,ident,f'{title} {tag} EXPERIMENTAL',name,tag,category,f'https://github.com/{repo}/releases',url,digest,day,detail+' NO AUTOCARGAR. Sin prueba física propia.')
                 print(f'{title} {tag}: ELF verificado')
                 return
             except (OSError,ValueError,TypeError,KeyError) as exc: print(f'AVISO {title}: {exc}')
