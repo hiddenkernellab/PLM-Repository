@@ -775,15 +775,15 @@
       "id": "hiddenkernel-autoupdate",
       "icon_key": "hiddenkernel-autoupdate",
       "name": "HiddenKernel AutoUpdate (EXPERIMENTAL)",
-      "version": "v0.1.0",
+      "version": "v0.2.0",
       "filename": "HiddenKernel-AutoUpdate.elf",
-      "url": "https://github.com/hiddenkernellab/PLM-Repository/releases/download/hiddenkernel-autoupdate-v0.1.0/HiddenKernel-AutoUpdate.elf",
-      "source_direct": "https://github.com/hiddenkernellab/PLM-Repository/releases/download/hiddenkernel-autoupdate-v0.1.0/HiddenKernel-AutoUpdate.elf",
+      "url": "https://github.com/hiddenkernellab/PLM-Repository/releases/download/hiddenkernel-autoupdate-v0.2.0/HiddenKernel-AutoUpdate.elf",
+      "source_direct": "https://github.com/hiddenkernellab/PLM-Repository/releases/download/hiddenkernel-autoupdate-v0.2.0/HiddenKernel-AutoUpdate.elf",
       "source": "https://github.com/hiddenkernellab/PLM-Repository",
-      "checksum": "db8ceff86f059579f746edf5d25fe319f6186e210d3b57f5203d8c4c0ce63a2d",
+      "checksum": "865ecf0a2125d8b198f7f2e6f3d61e0ccbae8c2e6eefe973c849acaf2fba784a",
       "last_update": "2026-12-02",
       "category": "UTILIDADES",
-      "description": "Actualiza utilidades instaladas desde HiddenKernel por la API oficial PLDMGR 0.6.5+. No ejecuta otros payloads ni toca archivos de PLDMGR. Experimental: probar manualmente antes de habilitar autoload. Solo lista blanca de utilidades."
+      "description": "Actualiza todos los payloads instalados desde HiddenKernel que la API oficial PLDMGR 0.6.5+ permita, incluidas betas catalogadas. No instala nuevos ni los ejecuta. Payload Manager se actualiza por separado. Experimental: probar manualmente antes de habilitar autoload; las entradas ya autocargadas usarán la nueva versión al reiniciar."
     },
     {
       "id": "chronicinjector",
