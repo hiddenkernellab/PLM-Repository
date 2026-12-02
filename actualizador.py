@@ -73,7 +73,7 @@ def update_project(prev,base,entries,project):
 
 # Retiradas de catálogo aprobadas por el usuario el 2026-12-02.
 # Se conserva el historial y los binarios existentes; no volver a publicar estos IDs.
-RETIRED_CATALOG = frozenset({'fgg-playpods', 'fan-target-65c', 'fan-target-70c'})
+RETIRED_CATALOG = frozenset({'fgg-playpods', 'fan-target-65c', 'fan-target-70c', 'fan-target-75c'})
 
 def exclude_retired(catalog, icons):
     removed_keys = set(RETIRED_CATALOG)
