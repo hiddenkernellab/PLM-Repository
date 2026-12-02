@@ -44,7 +44,7 @@
       "id": "nanodns"
     },
     {
-      "name": "PLDMGR Install & Update",
+      "name": "Actualizador Manager",
       "filename": "HK-PLDMGR-Install-Update.elf",
       "url": "https://github.com/hiddenkernellab/PLDMGR-install-update/releases/download/v0.1.1-beta/HK-PLDMGR-Install-Update.elf",
       "source": "https://github.com/hiddenkernellab/PLDMGR-install-update/releases",
