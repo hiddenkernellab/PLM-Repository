@@ -71,6 +71,55 @@ def update_project(prev,base,entries,project):
         print(f'{title}: sin nuevo ELF verificable; se conserva catálogo')
     except (OSError,ValueError,TypeError,KeyError) as exc: print(f'AVISO {title}: {exc}')
 
+# Native Manager updater: independent catalog ID and ELF filename to avoid
+# Payload Manager's own reserved-name filters. Publish only verified releases.
+def update_manager_updater(prev, base, entries):
+    ident = 'hkl-manager-updater'
+    repo = 'hiddenkernellab/PLDMGR-install-update'
+    tag = 'v0.3.1-beta'
+    filename = 'HK-Manager-Updater.elf'
+    try:
+        for rel in base['release_json'](repo):
+            if rel.get('tag_name') != tag or rel.get('draft'):
+                continue
+            matches = [a for a in rel.get('assets', [])
+                       if a.get('name') == filename and a.get('state') == 'uploaded']
+            if len(matches) != 1:
+                raise ValueError('Asset ambiguo o no publicado')
+            asset = matches[0]
+            url = f'https://github.com/{repo}/releases/download/{tag}/{filename}'
+            digest = str(asset.get('digest', ''))
+            size = asset.get('size')
+            if (asset.get('browser_download_url') != url or
+                    not digest.startswith('sha256:') or
+                    not prev['SHA'].fullmatch(digest[7:]) or
+                    not isinstance(size, int) or
+                    not 64 <= size <= prev['MAX_ELF']):
+                raise ValueError('Asset sin URL, tamano o SHA-256 validos')
+            data = prev['fetch_asset'](base, url, digest[7:], size, prev['MAX_ELF'])
+            if prev['elf_hash'](data) != digest[7:]:
+                raise ValueError('ELF SHA-256 no coincide')
+            old = entries.get(ident) or entries.get('pldmgr-install-update')
+            item = dict(old or {})
+            item.update({
+                'id': ident, 'icon_key': 'hkl-manager-updater',
+                'name': 'HiddenKernel Manager Updater (nanoDNS primero)',
+                'filename': filename, 'version': tag,
+                'category': 'ESENCIALES',
+                'source': f'https://github.com/{repo}/releases',
+                'url': url, 'source_direct': url,
+                'checksum': digest[7:],
+                'last_update': str(rel.get('published_at') or '')[:10],
+                'description': 'EXPERIMENTAL. Inicia nanoDNS instalado mediante API local de Manager y despues actualiza Manager desde itsPLK con verificacion SHA-256 y copia de seguridad. Requiere API local activa. NO AUTOCARGAR; sin prueba fisica PS5.'
+            })
+            entries[ident] = item
+            entries.pop('pldmgr-install-update', None)
+            print('HiddenKernel Manager Updater: ELF verificado y catalogado')
+            return
+        print('HiddenKernel Manager Updater: release aun no publicado; se conserva anterior')
+    except (OSError, ValueError, TypeError, KeyError) as exc:
+        print(f'AVISO HiddenKernel Manager Updater: {exc}')
+
 # Retiradas de catálogo aprobadas por el usuario el 2026-12-02.
 # Se conserva el historial y los binarios existentes; no volver a publicar estos IDs.
 RETIRED_CATALOG = frozenset({'fgg-playpods', 'fan-target-65c', 'fan-target-70c', 'fan-target-75c'})
@@ -106,9 +155,10 @@ def main():
             return newcat,newicons,staged
         entries={x['id']:x for x in newcat['payloads']}
         for project in PROJECTS: update_project(prev,base,entries,project)
+        update_manager_updater(prev,base,entries)
         order={c:i for i,c in enumerate(base['CATEGORIES'])}
         newcat['payloads']=sorted(entries.values(),key=lambda x:(order.get(x.get('category'),999),str(x.get('name','')).casefold()))
-        for ident in ids & entries.keys():
+        for ident in (ids | {'hkl-manager-updater'}) & entries.keys():
             k=entries[ident]['icon_key']
             if not newicons['icons'].get(k): newicons['icons'][k]=base['icon_fallback']()
         exclude_retired(newcat, newicons)
