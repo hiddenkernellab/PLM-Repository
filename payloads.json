@@ -772,6 +772,20 @@
       "id": "ps5-date-time-sync"
     },
     {
+      "id": "hiddenkernel-autoupdate",
+      "icon_key": "hiddenkernel-autoupdate",
+      "name": "HiddenKernel AutoUpdate (EXPERIMENTAL)",
+      "version": "v0.1.0",
+      "filename": "HiddenKernel-AutoUpdate.elf",
+      "url": "https://github.com/hiddenkernellab/PLM-Repository/releases/download/hiddenkernel-autoupdate-v0.1.0/HiddenKernel-AutoUpdate.elf",
+      "source_direct": "https://github.com/hiddenkernellab/PLM-Repository/releases/download/hiddenkernel-autoupdate-v0.1.0/HiddenKernel-AutoUpdate.elf",
+      "source": "https://github.com/hiddenkernellab/PLM-Repository",
+      "checksum": "db8ceff86f059579f746edf5d25fe319f6186e210d3b57f5203d8c4c0ce63a2d",
+      "last_update": "2026-12-02",
+      "category": "UTILIDADES",
+      "description": "Actualiza utilidades instaladas desde HiddenKernel por la API oficial PLDMGR 0.6.5+. No ejecuta otros payloads ni toca archivos de PLDMGR. Experimental: probar manualmente antes de habilitar autoload. Solo lista blanca de utilidades."
+    },
+    {
       "id": "chronicinjector",
       "icon_key": "chronicinjector",
       "name": "ChronicInjector (SPRX loader)",
