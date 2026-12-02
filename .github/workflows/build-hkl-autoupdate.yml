@@ -1,0 +1,289 @@
+# HiddenKernel AutoUpdate v0.1.0 — workflow autónomo para subir desde Android.
+# Primera ejecución: publish=false. Publicar solo después de probar el ELF en PS5.
+name: Build HiddenKernel AutoUpdate
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: 'Publish and register ONLY after physical PS5 test of this source'
+        type: boolean
+        default: false
+  pull_request:
+    paths:
+      - 'autoupdate/**'
+      - '.github/workflows/build-hkl-autoupdate.yml'
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Restore embedded source files
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p autoupdate
+          base64 -d <<'HKL_SOURCE' > autoupdate/main.c
+          LyogSGlkZGVuS2VybmVsIEF1dG9VcGRhdGUgMC4xLjAgLSBvbmx5IGluc3RhbGxlZCwgYWxsb3dsaXN0ZWQgdXRpbGl0eSB1cGRh
+          dGVzLiAqLwojZGVmaW5lIF9QT1NJWF9DX1NPVVJDRSAyMDA4MDlMCiNpbmNsdWRlIDxjdXJsL2N1cmwuaD4KI2luY2x1ZGUgPGN0
+          eXBlLmg+CiNpbmNsdWRlIDxlcnJuby5oPgojaW5jbHVkZSA8ZmNudGwuaD4KI2luY2x1ZGUgPHNpZ25hbC5oPgojaW5jbHVkZSA8
+          c3RkaW8uaD4KI2luY2x1ZGUgPHN0ZGxpYi5oPgojaW5jbHVkZSA8c3RyaW5nLmg+CiNpbmNsdWRlIDxzeXMvZmlsZS5oPgojaW5j
+          bHVkZSA8dW5pc3RkLmg+CgojZGVmaW5lIENBUCA2NTUzNgojZGVmaW5lIFRPSyAyMDQ4CiNpZm5kZWYgSEtMX0xPQ0sKI2RlZmlu
+          ZSBIS0xfTE9DSyAiL2RhdGEvaGlkZGVua2VybmVsLWF1dG91cGRhdGUubG9jayIKI2VuZGlmCnN0YXRpYyBjb25zdCBjaGFyICpp
+          ZHNbXT17InBzNXVwbG9hZCIsImhlYXJicmlkZ2UiLCJwczUtZGF0ZS10aW1lLXN5bmMiLCAicHM1LWxpYnJhcnkifTsKc3RhdGlj
+          IGNvbnN0IGNoYXIgKnNvdXJjZXNbXT17CiAiaHR0cHM6Ly9yYXcuZ2l0aHVidXNlcmNvbnRlbnQuY29tL2hpZGRlbmtlcm5lbGxh
+          Yi9QTE0tUmVwb3NpdG9yeS9tYWluL3BheWxvYWRzLmpzb24iLAogImh0dHBzOi8vcmF3LmdpdGh1YnVzZXJjb250ZW50LmNvbS9o
+          aWRkZW5rZXJuZWxsYWIvUExNLVJlcG9zaXRvcnkvcmVmcy9oZWFkcy9tYWluL3BheWxvYWRzLmpzb24iLAogImh0dHBzOi8vaGlk
+          ZGVua2VybmVsbGFiLmdpdGh1Yi5pby9QTE0tUmVwb3NpdG9yeS9wYXlsb2Fkcy5qc29uIgp9OwovKiBUaW55IGJvdW5kZWQgSlNP
+          TiByZWFkZXIuIFN0cmluZ3Mgd2l0aCBlc2NhcGVzIGFyZSBkZWxpYmVyYXRlbHkgbm90IGFjY2VwdGVkCiAgIGZvciBzZWN1cml0
+          eS1zZW5zaXRpdmUgSURzIGFuZCBVUkxzOyB1bnJlbGF0ZWQgc3RyaW5ncyBtYXkgY29udGFpbiBlc2NhcGVzLiAqLwp0eXBlZGVm
+          IHN0cnVjdCB7aW50IGEsYixlbmQ7IGNoYXIgdHlwZTt9IHRva2VuOwp0eXBlZGVmIHN0cnVjdCB7Y29uc3QgY2hhciAqczsgaW50
+          IHAsbjsgdG9rZW4gdFtUT0tdO30ganNvbjsKc3RhdGljIHZvaWQgd3MoanNvbiAqail7d2hpbGUoaXNzcGFjZSgodW5zaWduZWQg
+          Y2hhcilqLT5zW2otPnBdKSlqLT5wKys7fQpzdGF0aWMgaW50IHZhbChqc29uICpqLGludCBkZXB0aCl7CiBpZihkZXB0aD4zMnx8
+          ai0+bj49VE9LKXJldHVybiAtMTsKIHdzKGopO2ludCBpPWotPm4rKzsgY2hhciBjPWotPnNbai0+cF07ai0+dFtpXT0odG9rZW4p
+          e2otPnAsMCwwLGN9OwogaWYoYz09JyInKXsKICBqLT5wKys7d2hpbGUoKGM9ai0+c1tqLT5wXSkmJmMhPSciJyl7CiAgIGlmKCh1
+          bnNpZ25lZCBjaGFyKWM8MzIpcmV0dXJuIC0xOwogICBpZihjPT0nXFwnKXtqLT5wKys7aWYoIWotPnNbai0+cF0pcmV0dXJuIC0x
+          O30KICAgai0+cCsrOwogIH1pZihjIT0nIicpcmV0dXJuIC0xO2otPnArKzsKIH1lbHNlIGlmKGM9PSd7J3x8Yz09J1snKXsKICBj
+          aGFyIGNsb3NlPWM9PSd7Jz8nfSc6J10nO2otPnArKzt3cyhqKTsKICBpZihqLT5zW2otPnBdIT1jbG9zZSl7Zm9yKDs7KXsKICAg
+          IGlmKGM9PSd7Jyl7d3Moaik7aWYoai0+c1tqLT5wXSE9JyInfHx2YWwoaixkZXB0aCsxKTwwKXJldHVybiAtMTt3cyhqKTtpZihq
+          LT5zW2otPnArK10hPSc6JylyZXR1cm4gLTE7fQogICAgaWYodmFsKGosZGVwdGgrMSk8MClyZXR1cm4gLTE7CiAgICB3cyhqKTtp
+          ZihqLT5zW2otPnBdPT1jbG9zZSlicmVhaztpZihqLT5zW2otPnArK10hPScsJylyZXR1cm4gLTE7CiAgIH19ai0+cCsrOwogfWVs
+          c2UgaWYoYz09J3QnfHxjPT0nZid8fGM9PSduJyl7CiAgY29uc3QgY2hhciAqdj1jPT0ndCc/InRydWUiOmM9PSdmJz8iZmFsc2Ui
+          OiJudWxsIjtzaXplX3Qgbj1zdHJsZW4odik7CiAgaWYoc3RybmNtcChqLT5zK2otPnAsdixuKSlyZXR1cm4gLTE7CiAgai0+cCs9
+          KGludCluOwogfWVsc2V7CiAgaWYoYz09Jy0nKWotPnArKzsKICBpZighaXNkaWdpdCgodW5zaWduZWQgY2hhcilqLT5zW2otPnBd
+          KSlyZXR1cm4gLTE7CiAgaWYoai0+c1tqLT5wXT09JzAnKWotPnArKztlbHNlIHdoaWxlKGlzZGlnaXQoKHVuc2lnbmVkIGNoYXIp
+          ai0+c1tqLT5wXSkpai0+cCsrOwogIGlmKGotPnNbai0+cF09PScuJyl7ai0+cCsrO2lmKCFpc2RpZ2l0KCh1bnNpZ25lZCBjaGFy
+          KWotPnNbai0+cF0pKXJldHVybiAtMTt3aGlsZShpc2RpZ2l0KCh1bnNpZ25lZCBjaGFyKWotPnNbai0+cF0pKWotPnArKzt9CiAg
+          aWYoai0+c1tqLT5wXT09J2UnfHxqLT5zW2otPnBdPT0nRScpe2otPnArKztpZihqLT5zW2otPnBdPT0nKyd8fGotPnNbai0+cF09
+          PSctJylqLT5wKys7aWYoIWlzZGlnaXQoKHVuc2lnbmVkIGNoYXIpai0+c1tqLT5wXSkpcmV0dXJuIC0xO3doaWxlKGlzZGlnaXQo
+          KHVuc2lnbmVkIGNoYXIpai0+c1tqLT5wXSkpai0+cCsrO30KIH0KIGotPnRbaV0uYj1qLT5wO2otPnRbaV0uZW5kPWotPm47cmV0
+          dXJuIGk7Cn0Kc3RhdGljIGludCBwYXJzZShqc29uICpqLGNvbnN0IGNoYXIgKnMpe2otPnM9cztqLT5wPWotPm49MDtpZih2YWwo
+          aiwwKSE9MClyZXR1cm4gMDt3cyhqKTtyZXR1cm4gai0+c1tqLT5wXT09MCYmai0+dFswXS50eXBlPT0neyc7fQpzdGF0aWMgaW50
+          IGVxKGNvbnN0IGpzb24gKmosaW50IGksY29uc3QgY2hhciAqcyl7cmV0dXJuIGk+PTAmJmotPnRbaV0udHlwZT09JyInJiZqLT50
+          W2ldLmItai0+dFtpXS5hPT0oaW50KXN0cmxlbihzKSsyJiYhbWVtY21wKGotPnMrai0+dFtpXS5hKzEscyxzdHJsZW4ocykpO30K
+          c3RhdGljIGludCBmaWVsZChjb25zdCBqc29uICpqLGludCBvLGNvbnN0IGNoYXIgKmtleSl7aWYobzwwfHxqLT50W29dLnR5cGUh
+          PSd7JylyZXR1cm4gLTE7aW50IGZvdW5kPS0xO2ZvcihpbnQgaz1vKzE7azxqLT50W29dLmVuZDspe2ludCB2PWsrMTtpZihlcShq
+          LGssa2V5KSl7aWYoZm91bmQ+PTApcmV0dXJuIC0xO2ZvdW5kPXY7fWs9ai0+dFt2XS5lbmQ7fXJldHVybiBmb3VuZDt9CnN0YXRp
+          YyBpbnQgdHJ1dGgoY29uc3QganNvbiAqaixpbnQgbyxjb25zdCBjaGFyICprLGNoYXIgZXhwZWN0ZWQpe2ludCBpPWZpZWxkKGos
+          byxrKTtyZXR1cm4gaT49MCYmai0+dFtpXS50eXBlPT1leHBlY3RlZDt9CnN0YXRpYyBpbnQgc3RyZmllbGQoY29uc3QganNvbiAq
+          aixpbnQgbyxjb25zdCBjaGFyICprLGNoYXIgKm91dCxzaXplX3QgY2FwKXtpbnQgaT1maWVsZChqLG8sayk7aWYoaTwwfHxqLT50
+          W2ldLnR5cGUhPSciJylyZXR1cm4gMDtpbnQgbj1qLT50W2ldLmItai0+dFtpXS5hLTI7aWYobjwxfHwoc2l6ZV90KW4+PWNhcCly
+          ZXR1cm4gMDtjb25zdCBjaGFyICpzPWotPnMrai0+dFtpXS5hKzE7aWYobWVtY2hyKHMsJ1xcJywoc2l6ZV90KW4pKXJldHVybiAw
+          O21lbWNweShvdXQscywoc2l6ZV90KW4pO291dFtuXT0wO3JldHVybiAxO30Kc3RhdGljIGludCBhbGxvd2VkX3NvdXJjZShjb25z
+          dCBjaGFyICpzKXtmb3Ioc2l6ZV90IGk9MDtpPHNpemVvZihzb3VyY2VzKS9zaXplb2YoKnNvdXJjZXMpO2krKylpZighc3RyY21w
+          KHMsc291cmNlc1tpXSkpcmV0dXJuIDE7cmV0dXJuIDA7fQovKiBTdHJpY3QgbnVtZXJpYyByZWxlYXNlcyBvbmx5LiBObyBiZXRh
+          L2FscGhhL1JDL2J1aWxkIHN1ZmZpeDsgbm8gZG93bmdyYWRlcy4gKi8Kc3RhdGljIGludCB2ZXJzaW9uKGNvbnN0IGNoYXIgKnMs
+          dW5zaWduZWQgYVs0XSl7aWYoKnM9PSd2J3x8KnM9PSdWJylzKys7aW50IG49MDt3aGlsZSgqcyl7aWYobj09NHx8IWlzZGlnaXQo
+          KHVuc2lnbmVkIGNoYXIpKnMpKXJldHVybiAwO3Vuc2lnbmVkIHY9MDtpbnQgZGlnaXRzPTA7d2hpbGUoaXNkaWdpdCgodW5zaWdu
+          ZWQgY2hhcikqcykpe2lmKCsrZGlnaXRzPjgpcmV0dXJuIDA7dj12KjEwKyh1bnNpZ25lZCkoKnMrKy0nMCcpO31hW24rK109djtp
+          ZighKnMpYnJlYWs7aWYoKnMrKyE9Jy4nfHwhKnMpcmV0dXJuIDA7fXJldHVybiBuPj0yO30Kc3RhdGljIGludCBuZXdlcihjb25z
+          dCBjaGFyICpvbGQsY29uc3QgY2hhciAqbmV4dCl7dW5zaWduZWQgYVs0XT17MH0sYls0XT17MH07aWYoIXZlcnNpb24ob2xkLGEp
+          fHwhdmVyc2lvbihuZXh0LGIpKXJldHVybiAwO2ZvcihpbnQgaT0wO2k8NDtpKyspe2lmKGJbaV0hPWFbaV0pcmV0dXJuIGJbaV0+
+          YVtpXTt9cmV0dXJuIDA7fQp0eXBlZGVmIHN0cnVjdCB7Y2hhciBkYXRhW0NBUF07c2l6ZV90IG47fSByZXNwb25zZTsKc3RhdGlj
+          IHNpemVfdCByZWNlaXZlKGNoYXIgKnAsc2l6ZV90IGEsc2l6ZV90IGIsdm9pZCAqYXJnKXtyZXNwb25zZSAqcj1hcmc7aWYoYSYm
+          Yj4oQ0FQLTEtci0+bikvYSlyZXR1cm4gMDtzaXplX3Qgbj1hKmI7bWVtY3B5KHItPmRhdGErci0+bixwLG4pO3ItPm4rPW47ci0+
+          ZGF0YVtyLT5uXT0wO3JldHVybiBuO30Kc3RhdGljIGxvbmcgcmVxdWVzdChjb25zdCBjaGFyICpwYXRoLGludCBwb3N0LHJlc3Bv
+          bnNlICpyKXsKIENVUkwgKmM9Y3VybF9lYXN5X2luaXQoKTtpZighYylyZXR1cm4gMDtjaGFyIHVybFsxMDI0XTtpbnQgbj1zbnBy
+          aW50Zih1cmwsc2l6ZW9mKHVybCksImh0dHA6Ly8xMjcuMC4wLjE6ODA4NC9hcGkvdjEvJXMiLHBhdGgpO2lmKG48MHx8KHNpemVf
+          dCluPj1zaXplb2YodXJsKSl7Y3VybF9lYXN5X2NsZWFudXAoYyk7cmV0dXJuIDA7fQogci0+bj0wO3ItPmRhdGFbMF09MDtzdHJ1
+          Y3QgY3VybF9zbGlzdCAqaD1OVUxMOwogaWYocG9zdCl7aD1jdXJsX3NsaXN0X2FwcGVuZChOVUxMLCJYLVBMRE1HUi1SZXF1ZXN0
+          OiAxIik7aWYoIWgpe2N1cmxfZWFzeV9jbGVhbnVwKGMpO3JldHVybiAwO31jdXJsX2Vhc3lfc2V0b3B0KGMsQ1VSTE9QVF9IVFRQ
+          SEVBREVSLGgpO2N1cmxfZWFzeV9zZXRvcHQoYyxDVVJMT1BUX1BPU1QsMUwpO2N1cmxfZWFzeV9zZXRvcHQoYyxDVVJMT1BUX1BP
+          U1RGSUVMRFMsIiIpO2N1cmxfZWFzeV9zZXRvcHQoYyxDVVJMT1BUX1BPU1RGSUVMRFNJWkUsMEwpO30KIGN1cmxfZWFzeV9zZXRv
+          cHQoYyxDVVJMT1BUX1VSTCx1cmwpO2N1cmxfZWFzeV9zZXRvcHQoYyxDVVJMT1BUX1BST1hZLCIiKTtjdXJsX2Vhc3lfc2V0b3B0
+          KGMsQ1VSTE9QVF9GT0xMT1dMT0NBVElPTiwwTCk7Y3VybF9lYXN5X3NldG9wdChjLENVUkxPUFRfQ09OTkVDVFRJTUVPVVQsM0wp
+          O2N1cmxfZWFzeV9zZXRvcHQoYyxDVVJMT1BUX1RJTUVPVVQsMTIwTCk7Y3VybF9lYXN5X3NldG9wdChjLENVUkxPUFRfTk9TSUdO
+          QUwsMUwpO2N1cmxfZWFzeV9zZXRvcHQoYyxDVVJMT1BUX1dSSVRFRlVOQ1RJT04scmVjZWl2ZSk7Y3VybF9lYXN5X3NldG9wdChj
+          LENVUkxPUFRfV1JJVEVEQVRBLHIpOwogbG9uZyBjb2RlPTA7aWYoY3VybF9lYXN5X3BlcmZvcm0oYyk9PUNVUkxFX09LKWN1cmxf
+          ZWFzeV9nZXRpbmZvKGMsQ1VSTElORk9fUkVTUE9OU0VfQ09ERSwmY29kZSk7CiBjdXJsX3NsaXN0X2ZyZWVfYWxsKGgpO2N1cmxf
+          ZWFzeV9jbGVhbnVwKGMpO3JldHVybiBjb2RlOwp9CnN0YXRpYyBpbnQgZ2V0X3N0YXR1cyhjb25zdCBjaGFyICppZCxyZXNwb25z
+          ZSAqcixqc29uICpqKXtjaGFyIHBhdGhbMjU2XTtzbnByaW50ZihwYXRoLHNpemVvZihwYXRoKSwic3RhdHVzP2lkPSVzIixpZCk7
+          cmV0dXJuIHJlcXVlc3QocGF0aCwwLHIpPT0yMDAmJnBhcnNlKGosci0+ZGF0YSkmJnRydXRoKGosMCwib2siLCd0Jyk7fQpzdGF0
+          aWMgaW50IGFwaV9yZWFkeShyZXNwb25zZSAqcixqc29uICpqKXtpZihyZXF1ZXN0KCJpbmZvIiwwLHIpIT0yMDB8fCFwYXJzZShq
+          LHItPmRhdGEpfHwhdHJ1dGgoaiwwLCJvayIsJ3QnKXx8IXRydXRoKGosMCwiZW5hYmxlZCIsJ3QnKSlyZXR1cm4gMDtpbnQgaT1m
+          aWVsZChqLDAsImFwaSIpO2lmKGk8MClyZXR1cm4gMDtjb25zdCB0b2tlbiB0PWotPnRbaV07aWYodC5iLXQuYT40KXJldHVybiAw
+          O2ludCBuPTA7Zm9yKGludCBwPXQuYTtwPHQuYjtwKyspe2lmKCFpc2RpZ2l0KCh1bnNpZ25lZCBjaGFyKWotPnNbcF0pKXJldHVy
+          biAwO249bioxMCtqLT5zW3BdLScwJzt9cmV0dXJuIG4+PTE7fQpzdGF0aWMgaW50IGVsaWdpYmxlKGNvbnN0IGpzb24gKmosaW50
+          IG8sY2hhciBzbG90WzI1Nl0pe2NoYXIgc291cmNlWzUxMl0sa2luZFsxNl0sb2xkWzY0XSxuZXh0WzY0XTtyZXR1cm4gc3RyZmll
+          bGQoaixvLCJraW5kIixraW5kLHNpemVvZihraW5kKSkmJiFzdHJjbXAoa2luZCwicmVwbyIpJiZzdHJmaWVsZChqLG8sInNvdXJj
+          ZV91cmwiLHNvdXJjZSxzaXplb2Yoc291cmNlKSkmJmFsbG93ZWRfc291cmNlKHNvdXJjZSkmJnRydXRoKGosbywidXBkYXRhYmxl
+          IiwndCcpJiZ0cnV0aChqLG8sInVwZGF0ZV9hdmFpbGFibGUiLCd0JykmJnRydXRoKGosbywic3RhbGUiLCdmJykmJnN0cmZpZWxk
+          KGosbywiaW5zdGFsbGVkX3ZlcnNpb24iLG9sZCxzaXplb2Yob2xkKSkmJnN0cmZpZWxkKGosbywibGF0ZXN0X3ZlcnNpb24iLG5l
+          eHQsc2l6ZW9mKG5leHQpKSYmbmV3ZXIob2xkLG5leHQpJiZzdHJmaWVsZChqLG8sInNsb3QiLHNsb3QsMjU2KSYmIXN0cm5jbXAo
+          c2xvdCwicmVwby8iLDUpO30Kc3RhdGljIGludCB1cGRhdGVfc2xvdChjb25zdCBjaGFyICpzbG90LHJlc3BvbnNlICpyLGpzb24g
+          Kmope0NVUkwgKmM9Y3VybF9lYXN5X2luaXQoKTtpZighYylyZXR1cm4gLTE7Y2hhciAqZXNjPWN1cmxfZWFzeV9lc2NhcGUoYyxz
+          bG90LDApO2NoYXIgcGF0aFs5MDBdO2ludCBuPWVzYz9zbnByaW50ZihwYXRoLHNpemVvZihwYXRoKSwidXBkYXRlP3Nsb3Q9JXMi
+          LGVzYyk6LTE7Y3VybF9mcmVlKGVzYyk7Y3VybF9lYXN5X2NsZWFudXAoYyk7aWYobjwwfHwoc2l6ZV90KW4+PXNpemVvZihwYXRo
+          KSlyZXR1cm4gLTE7bG9uZyBjb2RlPXJlcXVlc3QocGF0aCwxLHIpO2lmKGNvZGUhPTIwMHx8IXBhcnNlKGosci0+ZGF0YSl8fCF0
+          cnV0aChqLDAsIm9rIiwndCcpKXtmcHJpbnRmKHN0ZGVyciwiVXBkYXRlIHVuY2VydGFpbi9mYWlsZWQgSFRUUCAlbGQ7IHN0b3As
+          IGNoZWNrIFBMTSBsb2dzL3N0YXR1cy5cbiIsY29kZSk7cmV0dXJuIC0xO31pZih0cnV0aChqLDAsInVwZGF0ZWQiLCd0JykpcmV0
+          dXJuIDE7aWYodHJ1dGgoaiwwLCJ1cGRhdGVkIiwnZicpKXJldHVybiAwO3JldHVybiAtMTt9CmludCBtYWluKGludCBhcmdjLGNo
+          YXIgKiphcmd2KXsKIGludCBkcnk9YXJnYz4xJiYhc3RyY21wKGFyZ3ZbMV0sIi0tZHJ5LXJ1biIpO2lmKGFyZ2M+MSYmIWRyeSly
+          ZXR1cm4gMjsKIHNpZ25hbChTSUdQSVBFLFNJR19JR04pO2ludCBmZD1vcGVuKEhLTF9MT0NLLE9fQ1JFQVR8T19SRFdSLDA2MDAp
+          O2lmKGZkPDB8fGZsb2NrKGZkLExPQ0tfRVh8TE9DS19OQikpe2lmKGZkPj0wKWNsb3NlKGZkKTtmcHJpbnRmKHN0ZGVyciwiQXV0
+          b1VwZGF0ZSBsb2NrZWQvdW5hdmFpbGFibGVcbiIpO3JldHVybiAxO30KIGlmKGN1cmxfZ2xvYmFsX2luaXQoQ1VSTF9HTE9CQUxf
+          REVGQVVMVCkpe2Nsb3NlKGZkKTtyZXR1cm4gMTt9CiByZXNwb25zZSAqcj1jYWxsb2MoMSxzaXplb2YoKnIpKTtqc29uICpqPWNh
+          bGxvYygxLHNpemVvZigqaikpO2ludCByYz0xLHVwZGF0ZXM9MDtpZighcnx8IWopZ290byBkb25lOwogaW50IHJlYWR5PTA7Zm9y
+          KGludCBpPTA7aTwxMjtpKyspe2lmKGFwaV9yZWFkeShyLGopKXtyZWFkeT0xO2JyZWFrO31pZihpIT0xMSlzbGVlcCg1KTt9aWYo
+          IXJlYWR5KXtmcHJpbnRmKHN0ZGVyciwiUExNIEFQSSB1bmF2YWlsYWJsZSBvciBkaXNhYmxlZFxuIik7Z290byBkb25lO30KIGZv
+          cihzaXplX3QgaT0wO2k8c2l6ZW9mKGlkcykvc2l6ZW9mKCppZHMpO2krKyl7CiAgLyogVGFrZSBhIGZyZXNoIHN0YXR1cyBhZnRl
+          ciBlYWNoIHN1Y2Nlc3NmdWwgdXBkYXRlOyBuZXZlciByZXVzZSBvbGQgc2xvdCBkYXRhLiAqLwogIGZvcihpbnQgdHJpZXM9MDt0
+          cmllczw4O3RyaWVzKyspewogICBpZighZ2V0X3N0YXR1cyhpZHNbaV0scixqKSl7ZnByaW50ZihzdGRlcnIsIkNhbm5vdCBjaGVj
+          ayAlczsgc2tpcHBpbmdcbiIsaWRzW2ldKTticmVhazt9CiAgIGludCBhcnI9ZmllbGQoaiwwLCJzbG90cyIpO2lmKGFycjwwfHxq
+          LT50W2Fycl0udHlwZSE9J1snKWJyZWFrOwogICBjaGFyIHNsb3RbMjU2XTtpbnQgZm91bmQ9MDtmb3IoaW50IGs9YXJyKzE7azxq
+          LT50W2Fycl0uZW5kO2s9ai0+dFtrXS5lbmQpe2lmKGVsaWdpYmxlKGosayxzbG90KSl7Zm91bmQ9MTticmVhazt9fQogICBpZigh
+          Zm91bmQpYnJlYWs7CiAgIHByaW50ZigiRWxpZ2libGU6ICVzICglcyklc1xuIixpZHNbaV0sc2xvdCxkcnk/IiBbZHJ5LXJ1bl0i
+          OiIiKTtpZihkcnkpYnJlYWs7CiAgIGludCByZXN1bHQ9dXBkYXRlX3Nsb3Qoc2xvdCxyLGopO2lmKHJlc3VsdDwwKWdvdG8gZG9u
+          ZTtpZihyZXN1bHQ9PTApYnJlYWs7dXBkYXRlcysrOwogIH0KIH0KIHByaW50ZigiSGlkZGVuS2VybmVsIEF1dG9VcGRhdGU6ICVk
+          IHVwZGF0ZWQ7IG5vIHBheWxvYWQgbGF1bmNoZWQuXG4iLHVwZGF0ZXMpO3JjPTA7CiBkb25lOmZyZWUoaik7ZnJlZShyKTtjdXJs
+          X2dsb2JhbF9jbGVhbnVwKCk7Y2xvc2UoZmQpO3JldHVybiByYzsKfQo=
+          HKL_SOURCE
+          echo "2c4ec9c9bdc68bcd708d6caa012e57b00ce2c4cfddbb69d756b96cf9105ab192  autoupdate/main.c" | sha256sum -c -
+          base64 -d <<'HKL_SOURCE' > autoupdate/Makefile
+          U0RLID89IC9vcHQvcHM1LXBheWxvYWQtc2RrCkNDX1BTNSA6PSAkKFNESykvYmluL3Byb3NwZXJvLWNsYW5nClRBUkdFVCA6PSAk
+          KFNESykvdGFyZ2V0CkVMRiA6PSBIaWRkZW5LZXJuZWwtQXV0b1VwZGF0ZS5lbGYKTElCUyA6PSAkKFRBUkdFVCkvbGliL2xpYmN1
+          cmwuYSAkKFRBUkdFVCkvbGliL2xpYm1iZWR0bHMuYSAkKFRBUkdFVCkvbGliL2xpYm1iZWR4NTA5LmEgJChUQVJHRVQpL2xpYi9s
+          aWJtYmVkY3J5cHRvLmEgLUwkKFRBUkdFVCkvbGliIC1scHRocmVhZCAtbFNjZU5ldEN0bCAtbFNjZVVzZXJTZXJ2aWNlIC1sU2Nl
+          U3lzdGVtU2VydmljZSAtbFNjZUFwcEluc3RVdGlsIC1sU2NlSHR0cDIgLWxTY2VTc2wgLWxTY2VOZXQKLlBIT05ZOiBhbGwgY2xl
+          YW4gdGVzdC1ob3N0CmFsbDogJChFTEYpCiQoRUxGKTogbWFpbi5jCgkkKENDX1BTNSkgLU9zIC1XYWxsIC1XZXh0cmEgLUkkKFRB
+          UkdFVCkvaW5jbHVkZSAtbyAkQCAkPCAkKExJQlMpCgkkKFNESykvYmluL3Byb3NwZXJvLXN0cmlwICRACnRlc3QtaG9zdDoKCWNj
+          IC1zdGQ9YzExIC1XYWxsIC1XZXh0cmEgLVdlcnJvciAtREhLTF9MT0NLPSciL3RtcC9oa2wtYXV0b3VwZGF0ZS10ZXN0LmxvY2si
+          JyBtYWluLmMgJCQocGtnLWNvbmZpZyAtLWNmbGFncyAtLWxpYnMgbGliY3VybCkgLW8gaG9zdC10ZXN0CglweXRob24zIHRlc3Rf
+          aG9zdC5weSAuL2hvc3QtdGVzdApjbGVhbjoKCXJtIC1mICQoRUxGKSBob3N0LXRlc3QK
+          HKL_SOURCE
+          echo "ae3b15aa40fe8b8343d98398e866ba39a9b3d82f2f1c76bc3942390f54666013  autoupdate/Makefile" | sha256sum -c -
+          base64 -d <<'HKL_SOURCE' > autoupdate/test_host.py
+          IiIiTW9jayBQTE0gQVBJLiBObyByZWFsIGNvbnNvbGUgb3IgcGF5bG9hZHMgYXJlIGNvbnRhY3RlZC4iIiIKaW1wb3J0IGh0dHAu
+          c2VydmVyLCBqc29uLCBvcywgc3VicHJvY2Vzcywgc3lzLCB0aHJlYWRpbmcsIHVybGxpYi5wYXJzZQpTT1VSQ0U9J2h0dHBzOi8v
+          cmF3LmdpdGh1YnVzZXJjb250ZW50LmNvbS9oaWRkZW5rZXJuZWxsYWIvUExNLVJlcG9zaXRvcnkvbWFpbi9wYXlsb2Fkcy5qc29u
+          JwpkZWYgc2xvdChuYW1lLCAqKmt3YXJncyk6CiAgICByZXR1cm4gZGljdChzbG90PSdyZXBvLycrbmFtZSsnQGFiY2RlZicsa2lu
+          ZD0ncmVwbycsc291cmNlX3VybD1TT1VSQ0UsaW5zdGFsbGVkX3ZlcnNpb249J3YxLjAuMCcsbGF0ZXN0X3ZlcnNpb249J3YxLjAu
+          MScsdXBkYXRlX2F2YWlsYWJsZT1UcnVlLHVwZGF0YWJsZT1UcnVlLHN0YWxlPUZhbHNlLCoqe30pIHwga3dhcmdzCmNsYXNzIEhh
+          bmRsZXIoaHR0cC5zZXJ2ZXIuQmFzZUhUVFBSZXF1ZXN0SGFuZGxlcik6CiAgICBkZWYgbG9nX21lc3NhZ2Uoc2VsZiwqYXJncyk6
+          IHBhc3MKICAgIGRlZiByZXBseShzZWxmLG9iaixjb2RlPTIwMCk6CiAgICAgICAgZGF0YT1qc29uLmR1bXBzKG9iaikuZW5jb2Rl
+          KCk7IHNlbGYuc2VuZF9yZXNwb25zZShjb2RlKTsgc2VsZi5zZW5kX2hlYWRlcignQ29udGVudC1MZW5ndGgnLHN0cihsZW4oZGF0
+          YSkpKTsgc2VsZi5lbmRfaGVhZGVycygpOyBzZWxmLndmaWxlLndyaXRlKGRhdGEpCiAgICBkZWYgZG9fR0VUKHNlbGYpOgogICAg
+          ICAgIHA9dXJsbGliLnBhcnNlLnVybHNwbGl0KHNlbGYucGF0aCk7IHE9dXJsbGliLnBhcnNlLnBhcnNlX3FzKHAucXVlcnkpCiAg
+          ICAgICAgaWYgcC5wYXRoLmVuZHN3aXRoKCcvaW5mbycpOiByZXR1cm4gc2VsZi5yZXBseShkaWN0KG9rPVRydWUsYXBpPTEsZW5h
+          YmxlZD1UcnVlKSkKICAgICAgICBhc3NlcnQgcC5wYXRoLmVuZHN3aXRoKCcvc3RhdHVzJykKICAgICAgICBpZGVudD1xWydpZCdd
+          WzBdOyBzZWxmLnNlcnZlci5jaGVja2VkLmFwcGVuZChpZGVudCkKICAgICAgICBlbnRyaWVzPXsKICAgICAgICAgICAgJ3BzNXVw
+          bG9hZCc6W3Nsb3QoJ2dvb2QnLHVwZGF0ZV9hdmFpbGFibGU9J3JlcG8vZ29vZEBhYmNkZWYnIG5vdCBpbiBzZWxmLnNlcnZlci5w
+          b3N0cyksc2xvdCgnZm9yZWlnbicsc291cmNlX3VybD0naHR0cHM6Ly9leGFtcGxlLmNvbS9wYXlsb2Fkcy5qc29uJyldLAogICAg
+          ICAgICAgICAnaGVhcmJyaWRnZSc6W3Nsb3QoJ3N0YWxlJyxzdGFsZT1UcnVlKSxzbG90KCdiZXRhJyxsYXRlc3RfdmVyc2lvbj0n
+          djEuMi1iZXRhJyksc2xvdCgnc2FtZScsbGF0ZXN0X3ZlcnNpb249JzEuMC4wJyksc2xvdCgnbG9jYWwnLGtpbmQ9J2xvY2FsJyld
+          LAogICAgICAgICAgICAncHM1LWRhdGUtdGltZS1zeW5jJzpbc2xvdCgnZG93bicsbGF0ZXN0X3ZlcnNpb249J3YwLjkuOScpLHNs
+          b3QoJ2Rpc2FibGVkJyx1cGRhdGFibGU9RmFsc2UpXSwKICAgICAgICAgICAgJ3BzNS1saWJyYXJ5JzpbXSwKICAgICAgICB9CiAg
+          ICAgICAgcmV0dXJuIHNlbGYucmVwbHkoZGljdChvaz1UcnVlLGlkPWlkZW50LGluc3RhbGxlZD1ib29sKGVudHJpZXNbaWRlbnRd
+          KSxzbG90cz1lbnRyaWVzW2lkZW50XSkpCiAgICBkZWYgZG9fUE9TVChzZWxmKToKICAgICAgICBwPXVybGxpYi5wYXJzZS51cmxz
+          cGxpdChzZWxmLnBhdGgpOyBxPXVybGxpYi5wYXJzZS5wYXJzZV9xcyhwLnF1ZXJ5KQogICAgICAgIGFzc2VydCBwLnBhdGguZW5k
+          c3dpdGgoJy91cGRhdGUnKSBhbmQgc2VsZi5oZWFkZXJzWydYLVBMRE1HUi1SZXF1ZXN0J109PScxJwogICAgICAgIHNlbGYuc2Vy
+          dmVyLnBvc3RzLmFwcGVuZChxWydzbG90J11bMF0pOyBzZWxmLnJlcGx5KGRpY3Qob2s9VHJ1ZSx1cGRhdGVkPVRydWUpKQpjbGFz
+          cyBTZXJ2ZXIoaHR0cC5zZXJ2ZXIuVGhyZWFkaW5nSFRUUFNlcnZlcik6IGFsbG93X3JldXNlX2FkZHJlc3M9VHJ1ZQpzPVNlcnZl
+          cigoJzEyNy4wLjAuMScsODA4NCksSGFuZGxlcik7IHMucG9zdHM9W107cy5jaGVja2VkPVtdCnQ9dGhyZWFkaW5nLlRocmVhZCh0
+          YXJnZXQ9cy5zZXJ2ZV9mb3JldmVyLGRhZW1vbj1UcnVlKTt0LnN0YXJ0KCkKdHJ5OgogICAgYmluYXJ5PW9zLnBhdGguYWJzcGF0
+          aChzeXMuYXJndlsxXSk7IHN1YnByb2Nlc3MucnVuKFtiaW5hcnksJy0tZHJ5LXJ1biddLGNoZWNrPVRydWUsdGltZW91dD0xMCk7
+          IGFzc2VydCBub3Qgcy5wb3N0cwogICAgc3VicHJvY2Vzcy5ydW4oW2JpbmFyeV0sY2hlY2s9VHJ1ZSx0aW1lb3V0PTEwKTsgYXNz
+          ZXJ0IHMucG9zdHM9PVsncmVwby9nb29kQGFiY2RlZiddLHMucG9zdHMKICAgIGFzc2VydCBzZXQocy5jaGVja2VkKT09eydwczV1
+          cGxvYWQnLCdoZWFyYnJpZGdlJywncHM1LWRhdGUtdGltZS1zeW5jJywncHM1LWxpYnJhcnknfQogICAgcHJpbnQoJ1BBU1M6IGRy
+          eS1ydW4sIG9mZmljaWFsLXNvdXJjZSB3aGl0ZWxpc3QsIGluc3RhbGxlZC1vbmx5LCBzdGFsZSwgYmV0YSwgZXF1YWwsIGRvd25n
+          cmFkZSwgbG9jYWwsIG5vIGxhdW5jaCcpCmZpbmFsbHk6IHMuc2h1dGRvd24oKTtzLnNlcnZlcl9jbG9zZSgpCg==
+          HKL_SOURCE
+          echo "7f65aac3d998e3d9cf2d77107b604a50ca7abc60c9a381717196942109469bb0  autoupdate/test_host.py" | sha256sum -c -
+      - name: Test mock API on Linux
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libcurl4-openssl-dev
+          make -C autoupdate test-host
+      - name: Prepare SDK matching Payload Manager
+        run: |
+          git clone --depth 1 --branch v0.6.5 https://github.com/itsPLK/ps5-payload-manager.git /tmp/pldmgr
+          docker build --tag hkl-ps5-sdk -f /tmp/pldmgr/Dockerfile.sdk /tmp/pldmgr
+      - name: Compile native ELF
+        run: |
+          docker run --rm -v "$GITHUB_WORKSPACE:/src" -w /src hkl-ps5-sdk make -C autoupdate all
+          file autoupdate/HiddenKernel-AutoUpdate.elf | grep -q 'ELF 64-bit.*x86-64'
+          readelf -h autoupdate/HiddenKernel-AutoUpdate.elf
+          cd autoupdate
+          sha256sum HiddenKernel-AutoUpdate.elf > HiddenKernel-AutoUpdate.elf.sha256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: HiddenKernel-AutoUpdate-PS5
+          path: |
+            autoupdate/HiddenKernel-AutoUpdate.elf
+            autoupdate/HiddenKernel-AutoUpdate.elf.sha256
+          if-no-files-found: error
+  publish:
+    if: github.event_name == 'workflow_dispatch' && inputs.publish && github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    concurrency:
+      group: hiddenkernel-store-update
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: HiddenKernel-AutoUpdate-PS5
+          path: autoupdate
+      - name: Restore embedded source files
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p autoupdate
+          base64 -d <<'HKL_SOURCE' > autoupdate/register.py
+          IiIiUmVnaXN0ZXIgYSB2ZXJpZmllZCwgYWxyZWFkeSBwdWJsaXNoZWQgcmVsZWFzZS4gUnVuIGF0IHJlcG9zaXRvcnkgcm9vdC4i
+          IiIKaW1wb3J0IGJhc2U2NCwgZGF0ZXRpbWUsIGhhc2hsaWIsIGpzb24sIG9zLCBwYXRobGliLCByZSwgc3lzCnJvb3Q9cGF0aGxp
+          Yi5QYXRoKCcuJyk7IGVsZj1yb290LydhdXRvdXBkYXRlL0hpZGRlbktlcm5lbC1BdXRvVXBkYXRlLmVsZicKdmVyc2lvbj1zeXMu
+          YXJndlsxXTsgYXNzZXJ0IHJlLmZ1bGxtYXRjaChyJ3ZcZCtcLlxkK1wuXGQrJyx2ZXJzaW9uKQpyZXBvPW9zLmVudmlyb25bJ0dJ
+          VEhVQl9SRVBPU0lUT1JZJ107IGFzc2VydCByZXBvLmxvd2VyKCk9PSdoaWRkZW5rZXJuZWxsYWIvcGxtLXJlcG9zaXRvcnknCnJh
+          dz1lbGYucmVhZF9ieXRlcygpOyBhc3NlcnQgcmF3Wzo1XT09YidceDdmRUxGXHgwMicgYW5kIHJhd1s1XT09MSBhbmQgaW50LmZy
+          b21fYnl0ZXMocmF3WzE4OjIwXSwnbGl0dGxlJyk9PTYyCnNoYT1oYXNobGliLnNoYTI1NihyYXcpLmhleGRpZ2VzdCgpOyB0YWc9
+          J2hpZGRlbmtlcm5lbC1hdXRvdXBkYXRlLScrdmVyc2lvbgp1cmw9ZidodHRwczovL2dpdGh1Yi5jb20ve3JlcG99L3JlbGVhc2Vz
+          L2Rvd25sb2FkL3t0YWd9L3tlbGYubmFtZX0nCmlkPSdoaWRkZW5rZXJuZWwtYXV0b3VwZGF0ZScKZW50cnk9ZGljdChpZD1pZCxp
+          Y29uX2tleT1pZCxuYW1lPSdIaWRkZW5LZXJuZWwgQXV0b1VwZGF0ZSAoRVhQRVJJTUVOVEFMKScsdmVyc2lvbj12ZXJzaW9uLGZp
+          bGVuYW1lPWVsZi5uYW1lLHVybD11cmwsc291cmNlX2RpcmVjdD11cmwsc291cmNlPWYnaHR0cHM6Ly9naXRodWIuY29tL3tyZXBv
+          fScsY2hlY2tzdW09c2hhLGxhc3RfdXBkYXRlPWRhdGV0aW1lLmRhdGV0aW1lLm5vdyhkYXRldGltZS50aW1lem9uZS51dGMpLmRh
+          dGUoKS5pc29mb3JtYXQoKSxjYXRlZ29yeT0nVVRJTElEQURFUycsZGVzY3JpcHRpb249J0FjdHVhbGl6YSB1dGlsaWRhZGVzIGlu
+          c3RhbGFkYXMgZGVzZGUgSGlkZGVuS2VybmVsIHBvciBsYSBBUEkgb2ZpY2lhbCBQTERNR1IgMC42LjUrLiBObyBlamVjdXRhIG90
+          cm9zIHBheWxvYWRzIG5pIHRvY2EgYXJjaGl2b3MgZGUgUExETUdSLiBFeHBlcmltZW50YWw6IHByb2JhciBtYW51YWxtZW50ZSBh
+          bnRlcyBkZSBoYWJpbGl0YXIgYXV0b2xvYWQuIFNvbG8gbGlzdGEgYmxhbmNhIGRlIHV0aWxpZGFkZXMuJykKcD1yb290LydwYXls
+          b2Fkcy5qc29uJzsgaj1qc29uLmxvYWRzKHAucmVhZF90ZXh0KCkpOyBpdGVtcz1qWydwYXlsb2FkcyddOyBhc3NlcnQgbGVuKHt4
+          WydpZCddIGZvciB4IGluIGl0ZW1zfSk9PWxlbihpdGVtcykKaWYgYW55KHhbJ2lkJ109PWlkIGZvciB4IGluIGl0ZW1zKToKICAg
+          IHJhaXNlIFN5c3RlbUV4aXQoJ0lEIGFscmVhZHkgcmVnaXN0ZXJlZDogcmV2aWV3IHJlcGxhY2VtZW50IG1hbnVhbGx5LCBubyBv
+          dmVyd3JpdGUnKQppbmRpY2VzPVtpIGZvciBpLHggaW4gZW51bWVyYXRlKGl0ZW1zKSBpZiB4LmdldCgnY2F0ZWdvcnknKT09J1VU
+          SUxJREFERVMnXTsgaXRlbXMuaW5zZXJ0KGluZGljZXNbLTFdKzEgaWYgaW5kaWNlcyBlbHNlIGxlbihpdGVtcyksZW50cnkpCmlw
+          PXJvb3QvJ2ljb25zLmpzb24nOyBpY29ucz1qc29uLmxvYWRzKGlwLnJlYWRfdGV4dCgpKTsgc3ZnPSc8c3ZnIHhtbG5zPSJodHRw
+          Oi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgd2lkdGg9IjEyOCIgaGVpZ2h0PSIxMjgiIHZpZXdCb3g9IjAgMCAxMjggMTI4Ij48cmVj
+          dCB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCIgcng9IjI1IiBmaWxsPSIjMTMyNzQ2Ii8+PHBhdGggZD0iTTk0IDUxQTMyIDMyIDAg
+          MSAwIDk2IDc2TTk0IDI4VjUxSDcxIiBmaWxsPSJub25lIiBzdHJva2U9IiM2Y2U0ZDAiIHN0cm9rZS13aWR0aD0iOSIgc3Ryb2tl
+          LWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PHBhdGggZD0iTTY0IDQ0VjgwTTQ5IDY1TDY0IDgwTDc5
+          IDY1IiBmaWxsPSJub25lIiBzdHJva2U9IndoaXRlIiBzdHJva2Utd2lkdGg9IjYiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ry
+          b2tlLWxpbmVqb2luPSJyb3VuZCIvPjwvc3ZnPicKaWNvbnNbJ2ljb25zJ11baWRdPSdkYXRhOmltYWdlL3N2Zyt4bWw7YmFzZTY0
+          LCcrYmFzZTY0LmI2NGVuY29kZShzdmcuZW5jb2RlKCkpLmRlY29kZSgpCmZvciBwYXRoLG9iaiBpbiBbKHAsaiksKGlwLGljb25z
+          KV06IHBhdGgud3JpdGVfdGV4dChqc29uLmR1bXBzKG9iaixlbnN1cmVfYXNjaWk9RmFsc2UsaW5kZW50PTIpKydcbicsZW5jb2Rp
+          bmc9J3V0Zi04JykKcHJpbnQoJ1JlZ2lzdGVyZWQnLGlkLHNoYSkK
+          HKL_SOURCE
+          echo "89c93ec0d41b8de1befd762a18edfa184447e75547f8309062ece0081a359fac  autoupdate/register.py" | sha256sum -c -
+      - name: Verify and register candidate locally
+        run: |
+          (cd autoupdate && sha256sum -c HiddenKernel-AutoUpdate.elf.sha256)
+          python3 autoupdate/register.py v0.1.0
+      - name: Publish immutable release and catalog
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          git fetch origin main
+          test "$(git rev-parse HEAD)" = "$(git rev-parse origin/main)"
+          tag=hiddenkernel-autoupdate-v0.1.0
+          if gh release view "$tag" >/dev/null 2>&1; then echo 'Release exists; review manually'; exit 1; fi
+          gh release create "$tag" autoupdate/HiddenKernel-AutoUpdate.elf autoupdate/HiddenKernel-AutoUpdate.elf.sha256 --target "$GITHUB_SHA" --title 'HiddenKernel AutoUpdate v0.1.0 (experimental)' --notes 'PLDMGR 0.6.5+; only allowlisted installed utilities. No launch. Enable autoload only after testing.' --prerelease
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add payloads.json icons.json
+          git commit -m 'Register HiddenKernel AutoUpdate v0.1.0'
+          git push origin HEAD:main
