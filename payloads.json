@@ -254,6 +254,20 @@
       "id": "ps5-tailscale"
     },
     {
+      "id": "ps5-web-file-manager",
+      "icon_key": "ps5-web-file-manager",
+      "name": "PS5 Web File Manager (owendswang)",
+      "filename": "web-file-mgr-v1.14.elf",
+      "url": "https://github.com/owendswang/ps5-web-file-manager/releases/download/v1.14/web-file-mgr-v1.14.elf",
+      "source_direct": "https://github.com/owendswang/ps5-web-file-manager/releases/download/v1.14/web-file-mgr-v1.14.elf",
+      "source": "https://github.com/owendswang/ps5-web-file-manager/releases",
+      "description": "Gestor web de archivos para PS5: copiar, mover, borrar, permisos 0777, editor de texto y conexiones SMB/FTP/WebDAV. Servicio HTTP en puerto 8888 o siguiente libre. No autocargar. No exponer a redes no confiables.",
+      "last_update": "2026-11-10",
+      "version": "v1.14",
+      "category": "ARCHIVOS / RED",
+      "checksum": "8493c0bd11d77f9cce4b6c93564ffcae7185a5b530ecf856a768519c2514e231"
+    },
+    {
       "name": "ps5upload",
       "filename": "ps5upload-13.0.19.elf",
       "url": "https://github.com/phantomptr/ps5upload/releases/download/v13.0.19/ps5upload-13.0.19.elf",
