@@ -5,6 +5,7 @@
 #include "garlic/client.hpp"
 
 #include "garlic/protocol.hpp"
+#include "garlic/hkl_stream.hpp"
 
 #include <cerrno>
 #include <cctype>
@@ -206,6 +207,39 @@ HttpResponse get(std::string_view path, int timeout_seconds, std::size_t max_res
     return {false, 0, {}, "Network access is unavailable in host previews"};
 #else
     return get_on_console(path, timeout_seconds, max_response_bytes);
+#endif
+}
+
+bool stream_zip(std::string_view path, const std::function<bool(std::string_view)>& write, std::string& error)
+{
+#if defined(__linux__)
+    (void)path;
+    (void)write;
+    error = "Network access is unavailable in host previews";
+    return false;
+#else
+    if (!path.starts_with("/api/cloud/package?idx=") ||
+        path.find_first_of("\r\n") != std::string_view::npos)
+    {
+        error = "Invalid backup request";
+        return false;
+    }
+    const int fd = connect_loopback(8082, &error, 15 * 60);
+    if (fd < 0) return false;
+    const std::string request = "GET " + std::string(path) +
+        " HTTP/1.0\r\nHost: 127.0.0.1\r\nConnection: close\r\n\r\n";
+    if (!send_all(fd, reinterpret_cast<const std::uint8_t*>(request.data()), request.size(), &error))
+    {
+        close(fd);
+        return false;
+    }
+    const bool ok = hkl::receive_zip([fd](char* data, std::size_t count) -> ssize_t {
+        ssize_t n;
+        do { n = recv(fd, data, count, 0); } while (n < 0 && errno == EINTR);
+        return n;
+    }, write, error);
+    close(fd);
+    return ok;
 #endif
 }
 

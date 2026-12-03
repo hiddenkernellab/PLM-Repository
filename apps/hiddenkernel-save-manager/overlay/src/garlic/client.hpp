@@ -9,6 +9,7 @@
 #include <string>
 #include <string_view>
 #include <vector>
+#include <functional>
 
 namespace garlic
 {
@@ -24,6 +25,7 @@ struct HttpResponse
 HttpResponse parse_http(std::string_view input);
 HttpResponse get(std::string_view path, int timeout_seconds = 3,
                  std::size_t max_response_bytes = 16u << 20);
+bool stream_zip(std::string_view path, const std::function<bool(std::string_view)>& write, std::string& error);
 bool send_payload(const std::vector<std::uint8_t> &data, std::string *error);
 
 } // namespace garlic

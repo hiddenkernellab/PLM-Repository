@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "garlic/hkl_saves.hpp"
+#include "garlic/hkl_stream.hpp"
 #include <cassert>
 #include <filesystem>
 #include <fstream>
@@ -49,6 +50,34 @@ int main(){
     assert(!store_archive(root+"/missing/child",ours,zip).ok);
     std::filesystem::create_directory_symlink(root,std::string(temp)+"/link");
     assert(!store_archive(std::string(temp)+"/link",ours,zip).ok);
+    auto stream = [&](std::string body, std::size_t claimed, const std::string& type="application/zip"){
+        const auto wire=std::string("HTTP/1.0 200 OK\r\nContent-Type: ")+type+"\r\nContent-Length: "+std::to_string(claimed)+"\r\n\r\n"+body;
+        return store_stream_archive(root,ours,[&](const Writer& write,std::string& error){
+            std::size_t pos=0;
+            return receive_zip([&](char* p,std::size_t count)->ssize_t{
+                auto n=std::min({count,wire.size()-pos,std::size_t(7)});
+                std::copy_n(wire.data()+pos,n,p);pos+=n;return static_cast<ssize_t>(n);
+            },write,error);
+        });
+    };
+    auto streamed=stream(zip,zip.size());assert(streamed.ok&&readback(streamed.path,zip));
+    assert(!stream(zip,zip.size()+1).ok);
+    assert(!stream(zip,zip.size()-1).ok);
+    assert(!stream(zip,zip.size(),"application/json").ok);
+    auto damaged=zip;damaged[38]='z';assert(!stream(damaged,damaged.size()).ok);
+    assert(!store_stream_archive(root,ours,[](const Writer& write,std::string& error){
+        assert(write("partial"));error="simulated disconnect";return false;
+    }).ok);
+    // A transfer larger than the previous 64 MiB limit, split across small chunks.
+    constexpr std::size_t big=65u<<20;
+    std::size_t remaining=big;
+    std::uint64_t total=0;
+    const std::string hdr="HTTP/1.0 200 OK\r\nContent-Type: application/zip\r\nContent-Length: "+std::to_string(big)+"\r\n\r\n";
+    bool sent=false;std::string err;
+    assert(receive_zip([&](char* p,std::size_t n)->ssize_t{
+        if(!sent){sent=true;assert(hdr.size()<=n);std::copy(hdr.begin(),hdr.end(),p);return hdr.size();}
+        n=std::min(n,remaining);std::fill_n(p,n,'x');remaining-=n;return n;
+    },[&](std::string_view b){total+=b.size();return true;},err)&&total==big);
     std::filesystem::remove_all(temp);
     std::cout<<"User selection, identity, ZIP structure, distinct backups, verification and failure cases passed\n";
 }

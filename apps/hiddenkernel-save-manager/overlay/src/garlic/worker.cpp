@@ -6,6 +6,7 @@
 
 #include "garlic/client.hpp"
 #include "garlic/hkl_saves.hpp"
+#include "garlic/hkl_stream.hpp"
 #include "core/save_file.hpp"
 #include "platform/ps5/system.hpp"
 
@@ -110,12 +111,10 @@ hkl::Archive backup_archive(const Save &save, int usb)
             return {false, {}, "No se puede acceder al USB"};
         root = mount + "/HiddenKernel-Saves";
     }
-    const auto response = get("/api/cloud/package?idx=" + std::to_string(save.index),
-                              15 * 60, 64u << 20);
-    std::string error;
-    if (!successful(response, &error))
-        return {false, {}, "No se pudo obtener la copia: " + error};
-    return hkl::store_archive(root, save, response.body);
+    const auto path = "/api/cloud/package?idx=" + std::to_string(save.index);
+    return hkl::store_stream_archive(root, save, [&](const hkl::Writer& write, std::string& error) {
+        return stream_zip(path, write, error);
+    });
 }
 
 } // namespace
