@@ -37,3 +37,30 @@ jobs:
               assert old == new, f'Offline output differs: {name}'
               print(f'{name}: exact JSON equality')
           PY
+      - name: Compare output when all upstream network requests fail
+        shell: bash
+        run: |
+          set -euo pipefail
+          baseline="$(mktemp -d)"
+          git worktree add --detach "$baseline" e78b8ced137c88fbee785690bc41c41bf252a72e
+          # Restore the tested checkout's catalog before running the failure scenario.
+          git restore -- payloads.json icons.json
+          cat > /tmp/hkl-network-failure-test.py <<'PY'
+          import runpy
+          import sys
+          from unittest.mock import patch
+          sys.argv = ['actualizador.py']
+          with patch('urllib.request.urlopen', side_effect=OSError('simulated upstream outage')):
+              runpy.run_path('actualizador.py', run_name='__main__')
+          PY
+          (cd "$baseline" && python /tmp/hkl-network-failure-test.py)
+          python /tmp/hkl-network-failure-test.py
+          BASELINE="$baseline" python - <<'PY'
+          import json, os
+          from pathlib import Path
+          for name in ('payloads.json', 'icons.json'):
+              old = json.loads((Path(os.environ['BASELINE']) / name).read_text())
+              new = json.loads(Path(name).read_text())
+              assert old == new, f'Network outage output differs: {name}'
+              print(f'{name}: exact JSON equality during simulated outage')
+          PY
