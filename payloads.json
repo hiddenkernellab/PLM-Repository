@@ -842,6 +842,20 @@
       "id": "np-fake-signin"
     },
     {
+      "id": "ps5-fsr-framegen",
+      "icon_key": "ps5-fsr-framegen",
+      "name": "PS5 FSR Framegen v0.2.0 EXPERIMENTAL",
+      "filename": "ps5-fsr-framegen-v0.2.0.elf",
+      "version": "v0.2.0",
+      "category": "DESARROLLO / AVANZADO",
+      "source": "https://github.com/Darkatek7/ps5-fsr-framegen/releases",
+      "url": "https://github.com/Darkatek7/ps5-fsr-framegen/releases/download/v0.2.0/ps5-fsr-framegen-v0.2.0.elf",
+      "source_direct": "https://github.com/Darkatek7/ps5-fsr-framegen/releases/download/v0.2.0/ps5-fsr-framegen-v0.2.0.elf",
+      "checksum": "76679332b9b988683fcd9eff10a11a9090a65de0b0a992b1bde9742b77da428b",
+      "last_update": "2026-12-01",
+      "description": "Experimental FSR 3: 30 a 60 FPS interpolados, HDR/SDR. GTA VI PPSA38500 01.002.001. Solo probado en Slim 13.00; otros FW sin confirmar. Requiere config.txt oficial en /data/lpz/config.txt (ver release); comparte configuracion con LPZ, conservar copia. No combinar generadores ni desbloqueadores FPS. NO AUTOCARGAR. Sin prueba física propia."
+    },
+    {
       "id": "ps5-mvfg-base",
       "icon_key": "ps5-mvfg-base",
       "name": "PS5-MVFG Base v0.8 EXPERIMENTAL",
