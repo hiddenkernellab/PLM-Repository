@@ -150,6 +150,37 @@ def exclude_retired(catalog, icons):
     for key in removed_keys - used_keys:
         icons['icons'].pop(key, None)
 
+def validate_catalog(base, catalog, icons):
+    # Preserve the inherited validation policy, except the approved retirement.
+    CATEGORIES, SHA, urlsplit, json, PINS, EXPERIMENTAL, RETIRED = (
+        base[k] for k in ('CATEGORIES', 'SHA', 'urlsplit', 'json', 'PINS', 'EXPERIMENTAL', 'RETIRED'))
+    items = catalog.get('payloads')
+    if not isinstance(items, list) or not items:
+        raise ValueError('Catálogo vacío')
+    ids, keys = set(), set()
+    for x in items:
+        ident, key = x.get('id'), x.get('icon_key')
+        if not isinstance(ident, str) or not ident or ident in ids:
+            raise ValueError(f'ID inválido/duplicado: {ident}')
+        if not isinstance(key, str) or not key or key in keys:
+            raise ValueError(f'icon_key inválido/duplicado: {key}')
+        ids.add(ident); keys.add(key)
+        if x.get('category') not in CATEGORIES or not SHA.fullmatch(str(x.get('checksum', ''))):
+            raise ValueError(f'Categoría o SHA-256 inválidos: {ident}')
+        for field in ('url', 'source_direct'):
+            u = urlsplit(str(x.get(field, '')))
+            if u.scheme != 'https' or not u.hostname or u.username or u.password:
+                raise ValueError(f'URL inválida: {ident}/{field}')
+        if not x.get('name') or not x.get('filename') or not x.get('version'):
+            raise ValueError(f'Metadatos incompletos: {ident}')
+        if key not in icons['icons']:
+            raise ValueError(f'Icono ausente: {ident}')
+    required = {'nanodns', 'apr-emu-updater', 'ftpsrv', 'hiddenkernel-4stores', 'np-fake-signin', *PINS, EXPERIMENTAL['id']}
+    if not required.issubset(ids) or RETIRED & ids:
+        raise ValueError(f'Entradas esenciales ausentes o retiradas presentes: {required-ids}')
+    if len(json.dumps(icons, ensure_ascii=False).encode()) > 4*1024*1024:
+        raise ValueError('icons.json supera 4 MiB')
+
 def main():
     if '--help' in sys.argv or '-h' in sys.argv:
         print(__doc__); return 0
@@ -160,6 +191,8 @@ def main():
     def transform(base,catalog,icons,offline):
         # Web File Manager was explicitly restored; reconcile the historical exclusion.
         base['RETIRED'].discard('ps5-web-file-manager')
+        base['RETIRED'].add('payload-manager')
+        base['validate'] = lambda catalog, icons: validate_catalog(base, catalog, icons)
         refresh=base['refresh']
         base['refresh']=lambda item,cache: item if item['id'] in ids else refresh(item,cache)
         try: newcat,newicons,staged=original(base,catalog,icons,offline)
