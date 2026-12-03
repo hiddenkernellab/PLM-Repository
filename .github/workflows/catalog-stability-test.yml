@@ -1,0 +1,39 @@
+name: Catalog stability offline test
+on:
+  push:
+    branches:
+      - maintenance/catalog-stability-20261203
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Syntax and regression tests
+        run: |
+          python -m py_compile actualizador.py tests/test_catalog_stability.py
+          python tests/test_catalog_stability.py
+      - name: Compare exact offline output with published baseline
+        shell: bash
+        run: |
+          set -euo pipefail
+          baseline="$(mktemp -d)"
+          git worktree add --detach "$baseline" e78b8ced137c88fbee785690bc41c41bf252a72e
+          (cd "$baseline" && python actualizador.py --offline)
+          python actualizador.py --offline
+          BASELINE="$baseline" python - <<'PY'
+          import json, os
+          from pathlib import Path
+          for name in ('payloads.json', 'icons.json'):
+              old = json.loads((Path(os.environ['BASELINE']) / name).read_text())
+              new = json.loads(Path(name).read_text())
+              assert old == new, f'Offline output differs: {name}'
+              print(f'{name}: exact JSON equality')
+          PY
