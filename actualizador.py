@@ -1010,6 +1010,11 @@ PROJECTS = [
  ('ps5-fsr-framegen','Darkatek7/ps5-fsr-framegen','PS5 FSR Framegen',r'ps5-fsr-framegen-v\d+(?:\.\d+){1,3}\.elf','v0.2.0',True,'Experimental FSR 3: 30 a 60 FPS interpolados, HDR/SDR. GTA VI PPSA38500 01.002.001. Solo probado en Slim 13.00; otros FW sin confirmar. Requiere config.txt oficial en /data/lpz/config.txt (ver release); comparte configuracion con LPZ, conservar copia. No combinar generadores ni desbloqueadores FPS.','DESARROLLO / AVANZADO','ps5-fsr-framegen-{tag}.elf'),
  ('ps5-web-file-manager','owendswang/ps5-web-file-manager','PS5 Web File Manager',r'web-file-mgr-v\d+(?:\.\d+){1,3}\.elf','v1.14',False,'Gestor web de archivos de PS5: copiar, mover, borrar, permisos, editor de texto y acceso SMB/FTP/WebDAV. Servicio HTTP desde puerto 8888 o siguiente libre; instala acceso en pantalla multimedia. Lanzar solo cuando se necesite; no exponer a redes no confiables.','UTILIDADES'),
  ('mediaplayerclassic-ps5','MisterTemaki/MediaPlayerClassicPS5','Media Player Classic PS5',r'MediaPlayerClassicPS5-v\d+(?:\.\d+){1,3}\.elf','v1.7.1',False,'Reproductor multimedia nativo. Para v1.7.1 el autor documenta pruebas en firmware 13.60; compatibilidad con 7.20, 11.40 y 11.60 pendiente. Revisar requisitos de cada version.','UTILIDADES','MediaPlayerClassicPS5-{tag}.elf'),
+ ('ps5-medic','strongt1me/ps5-medic-ui-tool','PS5 Medic',r'ps5medic-launcher\.elf','v0.6.3',False,'Instalador de la aplicacion de diagnostico y comprobacion del sistema, con informes y reparaciones reversibles. Castellano. El autor documenta pruebas limitadas en 12.00; consultar dependencias y hacer copia antes de reparar.','UTILIDADES'),
+ ('ps5-kbm-bridge','coru182/PS5-KBM-Bridge','KBM Bridge',r'ps5-kbm-bridge-v\d+\.elf','v0.19',False,'Teclado, raton, mandos y volantes para juego local. Solo ELF principal, no el diagnostico separado. Las novedades de v0.19 no se han probado en consola segun el autor. No combinar con otros gestores de mandos.','MANDOS / AUDIO'),
+ ('ps5-memcard','heydemoura/ps5-memcard','PS5 Memcard',r'ps5-memcard\.elf','v0.4.3',False,'Copias de partidas propias en USB y gestion web. Usa el motor Garlic; pruebas del autor en 12.20 con una partida sintetica y un USB, no con partidas reales. Probar primero con datos prescindibles y no ejecutar a la vez que otros gestores de partidas.','TRUCOS / PARTIDAS'),
+ ('ps5save','heni0xyz/PS5Save','PS5Save',r'backup\.elf','v4',False,'Copias automaticas de partidas propias y archivos configurados en USB con historial diario. v4 evita copias completas innecesarias al iniciar o salir del reposo. Revisar backup.conf, destino y espacio antes de usar; no activar en paralelo con otros servicios de backup.','TRUCOS / PARTIDAS'),
+ ('tom-ps5-usbnet','wujiezero/tom-ps5-usbnet','tom-PS5-USBNet',r'tom-ps5-usbnet\.elf','v0.5.0',False,'Utilidad de red local para adaptadores Ethernet USB, transferencias y acceso a archivos del NAS. Consultar adaptadores y requisitos en el origen. No exponer servicios a Internet; compatibilidad en nuestros firmwares pendiente.','ARCHIVOS / RED'),
 ]
 
 def update_project(entries, project):
@@ -1021,7 +1026,9 @@ def update_project(entries, project):
         options=[]
         for rel in release_json(repo):
             tag=str(rel.get('tag_name',''))
-            if rel.get('draft') or not STABLE_TAG.fullmatch(tag): continue
+            # PS5Save usa versiones enteras (v4, v5, ...); no cambiar la regla del resto.
+            valid_tag = STABLE_TAG.fullmatch(tag) or (ident == 'ps5save' and re.fullmatch(r'v\d+', tag))
+            if rel.get('draft') or not valid_tag: continue
             if rel.get('prerelease') and not beta: continue
             key=version_key(tag)
             if key is None or key<version_key(minimum): continue
