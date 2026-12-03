@@ -170,20 +170,6 @@
       "description": "NO AUTOCARGAR hasta probar. Temperatura objetivo 85 °C; conserva el control automático del ventilador y comprueba el objetivo cada dos segundos. El autor recomienda empezar por 85 °C. Usar una sola variante y no combinar con otros controladores de ventilador. ELF extraído del ZIP oficial verificado y alojado en HiddenKernel. Compatibilidad no comprobada físicamente."
     },
     {
-      "name": "Payload Manager",
-      "filename": "pldmgr_v0.6.5.elf",
-      "url": "https://github.com/itsPLK/ps5-payload-manager/releases/download/v0.6.5/pldmgr_v0.6.5.elf",
-      "source": "https://github.com/itsPLK/ps5-payload-manager/releases",
-      "source_direct": "https://github.com/itsPLK/ps5-payload-manager/releases/download/v0.6.5/pldmgr_v0.6.5.elf",
-      "description": "Gestor oficial de payloads con tienda, búsqueda, detalles, favoritos y autoload. Distinto de HK-PLDMGR-Install-Update. Revisar la configuración de autoload local al cambiar de versión; actualizar el catálogo no elimina archivos instalados.",
-      "last_update": "2026-11-30",
-      "version": "v0.6.5",
-      "category": "SISTEMA",
-      "checksum": "f1ae270dd4dfafba1a8f186f8437d0c0821fa4eaf9a91ddd25846a9da498102d",
-      "icon_key": "payload-manager",
-      "id": "payload-manager"
-    },
-    {
       "name": "ProsperoMgr",
       "filename": "ProsperoMgr.elf",
       "url": "https://github.com/notmaj0r/ProsperoMgr/releases/download/v1.2.1/ProsperoMgr.elf",
@@ -255,15 +241,15 @@
     },
     {
       "name": "ps5upload",
-      "filename": "ps5upload-13.0.20.elf",
-      "url": "https://github.com/phantomptr/ps5upload/releases/download/v13.0.20/ps5upload-13.0.20.elf",
+      "filename": "ps5upload-13.0.21.elf",
+      "url": "https://github.com/phantomptr/ps5upload/releases/download/v13.0.21/ps5upload-13.0.21.elf",
       "source": "https://github.com/phantomptr/ps5upload/releases",
-      "source_direct": "https://github.com/phantomptr/ps5upload/releases/download/v13.0.20/ps5upload-13.0.20.elf",
+      "source_direct": "https://github.com/phantomptr/ps5upload/releases/download/v13.0.21/ps5upload-13.0.21.elf",
       "description": "Servidor de transferencias y gestión remota: reanudación, extracción RAR y gestión de payloads. Usar versiones compatibles de cliente y helper. Desde v7.0.34 corrige problemas de mayúsculas/minúsculas; desde v7.1.13 incluye envío de ELF con confirmación explícita y mejoras SMB. Revisar cambios upstream.",
-      "last_update": "2026-12-02",
-      "version": "v13.0.20",
+      "last_update": "2026-12-03",
+      "version": "v13.0.21",
       "category": "ARCHIVOS / RED",
-      "checksum": "17f5f2f439c4590dc16b28c51341f553c98e281dfb4afedbc4fea383b9279b1f",
+      "checksum": "64e56f877a1a3839537892cdcb36ea04055e39bd03f9d351f676f577bdb45294",
       "id": "ps5upload",
       "icon_key": "ps5upload"
     },
