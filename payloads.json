@@ -886,15 +886,15 @@
     {
       "id": "lpz-framegen",
       "icon_key": "lpz-framegen",
-      "name": "LPZ Framegen v1.3.1 EXPERIMENTAL",
+      "name": "LPZ Framegen v1.3.2 EXPERIMENTAL",
       "filename": "lpz_framegen.elf",
-      "version": "v1.3.1",
+      "version": "v1.3.2",
       "category": "DESARROLLO / AVANZADO",
       "source": "https://github.com/Lilpez/LPZ-Framegen/releases",
-      "url": "https://github.com/Lilpez/LPZ-Framegen/releases/download/v1.3.1/lpz_framegen.elf",
-      "source_direct": "https://github.com/Lilpez/LPZ-Framegen/releases/download/v1.3.1/lpz_framegen.elf",
-      "checksum": "7d9d2e454d90d6eb76488b67c1369942edaff8e829d6737ef3fbf8db7bb74ae5",
-      "last_update": "2026-12-02",
+      "url": "https://github.com/Lilpez/LPZ-Framegen/releases/download/v1.3.2/lpz_framegen.elf",
+      "source_direct": "https://github.com/Lilpez/LPZ-Framegen/releases/download/v1.3.2/lpz_framegen.elf",
+      "checksum": "afbe18ac25ed05ead01491ab581f69aac3f25062e577a5dcce81c9fb2135e2af",
+      "last_update": "2026-12-03",
       "description": "Experimental: PS5 base, GTA VI PPSA38500 01.002.001; HDR desactivado. No combinar con otros generadores o desbloqueadores FPS. NO AUTOCARGAR. Sin prueba física propia."
     },
     {
