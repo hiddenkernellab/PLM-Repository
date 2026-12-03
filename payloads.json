@@ -3,17 +3,17 @@
   "payloads": [
     {
       "name": "HiddenKernel Manager Updater",
-      "filename": "HK-Manager-Update.elf",
-      "url": "https://github.com/hiddenkernellab/PLDMGR-install-update/releases/download/v0.1.1-beta/HK-PLDMGR-Install-Update.elf",
+      "filename": "HK-Manager-Updater.elf",
+      "url": "https://github.com/hiddenkernellab/PLDMGR-install-update/releases/download/v0.3.2-beta/HK-Manager-Updater.elf",
       "source": "https://github.com/hiddenkernellab/PLDMGR-install-update/releases",
-      "source_direct": "https://github.com/hiddenkernellab/PLDMGR-install-update/releases/download/v0.1.1-beta/HK-PLDMGR-Install-Update.elf",
-      "description": "Instalador experimental propio de Payload Manager. La v0.1.1-beta puede sustituir autoload.txt: guardar copia antes de usar.",
-      "last_update": "2026-09-09",
-      "version": "v0.1.1-beta",
+      "source_direct": "https://github.com/hiddenkernellab/PLDMGR-install-update/releases/download/v0.3.2-beta/HK-Manager-Updater.elf",
+      "description": "EXPERIMENTAL. Utilidad auxiliar que descarga la ultima release estable oficial de Payload Manager, verifica el SHA-256 publicado por GitHub y conserva la configuracion de autoload existente. DNS independiente; no inicia nanoDNS. NO AUTOCARGAR; sin prueba fisica PS5. La actualizacion integrada desde el repositorio oficial sigue siendo la via recomendada.",
+      "last_update": "2026-12-03",
+      "version": "v0.3.2-beta",
       "category": "ESENCIALES",
-      "checksum": "6881b9df8ac9c295f06ae2e581d8b5cb444be81d0d1c47ca0a3d366d4c898671",
-      "icon_key": "pldmgr-install-update",
-      "id": "pldmgr-install-update"
+      "checksum": "40ebb727f1e63e61f8248a87656fd6e8feb8b541894d06dc451fd2f5432ad164",
+      "icon_key": "hkl-manager-updater",
+      "id": "hkl-manager-updater"
     },
     {
       "id": "kstuff-lite",

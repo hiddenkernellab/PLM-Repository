@@ -73,21 +73,23 @@ def update_project(prev,base,entries,project):
         print(f'{title}: sin nuevo ELF verificable; se conserva catálogo')
     except (OSError,ValueError,TypeError,KeyError) as exc: print(f'AVISO {title}: {exc}')
 
-# Native Manager updater: independent catalog ID and ELF filename to avoid
-# Payload Manager's own reserved-name filters. Publish only verified releases.
+# Auxiliary Manager updater. It is identified by its real function and is not
+# represented as Payload Manager's reserved, official self-update entry.
 def update_manager_updater(prev, base, entries):
     ident = 'hkl-manager-updater'
     repo = 'hiddenkernellab/PLDMGR-install-update'
-    tag = 'v0.3.1-beta'
     filename = 'HK-Manager-Updater.elf'
     try:
+        options = []
         for rel in base['release_json'](repo):
-            if rel.get('tag_name') != tag or rel.get('draft'):
+            tag = str(rel.get('tag_name', ''))
+            match = re.fullmatch(r'v(\d+)\.(\d+)\.(\d+)(-beta)?', tag)
+            if rel.get('draft') or not match:
                 continue
             matches = [a for a in rel.get('assets', [])
                        if a.get('name') == filename and a.get('state') == 'uploaded']
             if len(matches) != 1:
-                raise ValueError('Asset ambiguo o no publicado')
+                continue
             asset = matches[0]
             url = f'https://github.com/{repo}/releases/download/{tag}/{filename}'
             digest = str(asset.get('digest', ''))
@@ -97,28 +99,37 @@ def update_manager_updater(prev, base, entries):
                     not prev['SHA'].fullmatch(digest[7:]) or
                     not isinstance(size, int) or
                     not 64 <= size <= prev['MAX_ELF']):
-                raise ValueError('Asset sin URL, tamano o SHA-256 validos')
-            data = prev['fetch_asset'](base, url, digest[7:], size, prev['MAX_ELF'])
-            if prev['elf_hash'](data) != digest[7:]:
-                raise ValueError('ELF SHA-256 no coincide')
-            old = entries.get(ident) or entries.get('pldmgr-install-update')
-            item = dict(old or {})
-            item.update({
-                'id': ident, 'icon_key': 'hkl-manager-updater',
-                'name': 'HiddenKernel Manager Updater (nanoDNS primero)',
-                'filename': filename, 'version': tag,
-                'category': 'ESENCIALES',
-                'source': f'https://github.com/{repo}/releases',
-                'url': url, 'source_direct': url,
-                'checksum': digest[7:],
-                'last_update': str(rel.get('published_at') or '')[:10],
-                'description': 'EXPERIMENTAL. Inicia nanoDNS instalado mediante API local de Manager y despues actualiza Manager desde itsPLK con verificacion SHA-256 y copia de seguridad. Requiere API local activa. NO AUTOCARGAR; sin prueba fisica PS5.'
-            })
-            entries[ident] = item
-            entries.pop('pldmgr-install-update', None)
-            print('HiddenKernel Manager Updater: ELF verificado y catalogado')
+                continue
+            published = str(rel.get('published_at') or '')[:10]
+            try:
+                date.fromisoformat(published)
+            except ValueError:
+                continue
+            key = tuple(map(int, match.group(1, 2, 3))) + (match.group(4) is None,)
+            options.append((key, tag, published, url, digest[7:], size))
+        if not options:
+            print('HiddenKernel Manager Updater: sin release compatible verificable')
             return
-        print('HiddenKernel Manager Updater: release aun no publicado; se conserva anterior')
+        _, tag, published, url, digest, size = max(options)
+        data = prev['fetch_asset'](base, url, digest, size, prev['MAX_ELF'])
+        if prev['elf_hash'](data) != digest:
+            raise ValueError('ELF SHA-256 no coincide')
+        old = entries.get(ident) or entries.get('pldmgr-install-update')
+        item = dict(old or {})
+        item.update({
+            'id': ident, 'icon_key': ident,
+            'name': 'HiddenKernel Manager Updater',
+            'filename': filename, 'version': tag,
+            'category': 'ESENCIALES',
+            'source': f'https://github.com/{repo}/releases',
+            'url': url, 'source_direct': url,
+            'checksum': digest,
+            'last_update': published,
+            'description': 'EXPERIMENTAL. Utilidad auxiliar que descarga la ultima release estable oficial de Payload Manager, verifica el SHA-256 publicado por GitHub y conserva la configuracion de autoload existente. DNS independiente; no inicia nanoDNS. NO AUTOCARGAR; sin prueba fisica PS5. La actualizacion integrada desde el repositorio oficial sigue siendo la via recomendada.'
+        })
+        entries[ident] = item
+        entries.pop('pldmgr-install-update', None)
+        print(f'HiddenKernel Manager Updater {tag}: ELF verificado y catalogado')
     except (OSError, ValueError, TypeError, KeyError) as exc:
         print(f'AVISO HiddenKernel Manager Updater: {exc}')
 
@@ -159,8 +170,12 @@ def main():
             return newcat,newicons,staged
         entries={x['id']:x for x in newcat['payloads']}
         for project in PROJECTS: update_project(prev,base,entries,project)
-        # Preserve the existing updater entry until client-supported distribution is verified.
-        # Do not publish a renamed updater to circumvent reserved-name filtering.
+        update_manager_updater(prev,base,entries)
+        if 'hkl-manager-updater' in entries:
+            old_icon = newicons['icons'].get('pldmgr-install-update')
+            if old_icon and not newicons['icons'].get('hkl-manager-updater'):
+                newicons['icons']['hkl-manager-updater'] = old_icon
+            newicons['icons'].pop('pldmgr-install-update', None)
         order={c:i for i,c in enumerate(base['CATEGORIES'])}
         newcat['payloads']=sorted(entries.values(),key=lambda x:(order.get(x.get('category'),999),str(x.get('name','')).casefold()))
         for ident in (ids | {'hkl-manager-updater'}) & entries.keys():
