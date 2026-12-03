@@ -18,3 +18,6 @@ Aplicación nativa experimental en castellano basada en [Garlic Save Companion](
 Obtener el commit fijado del proyecto original y copiar `overlay/` sobre él. Ejecutar `make app` según sus instrucciones. El workflow de esta rama hace pruebas de escritorio y una compilación nativa de desarrollo; no instala ni ejecuta binarios de PS5.
  
 Fuentes: [Garlic SaveMgr](https://github.com/earthonion/garlic-savemgr), [Garlic Companion](https://github.com/earthonion/garlic-save-companion), [Apollo](https://github.com/bucanero/apollo-ps4).
+
+## Diagnóstico y mensajes de estado
+El trabajador comunica fases reales (sin porcentajes inventados) y MiB recibidos en las copias ZIP. Las ventanas de resultado permanecen hasta confirmación: distinguen cancelación previa, petición de restauración enviada sin resultado verificable, copia parcial, ZIP verificado y avisos del motor. El texto de error del motor se conserva cuando está disponible. Los errores de escritura incluyen falta de espacio, unidad de solo lectura, permisos, desconexión y tamaño máximo del sistema de archivos. Una respuesta aceptada no garantiza que el juego cargue la partida. No hay reintento automático de una restauración.

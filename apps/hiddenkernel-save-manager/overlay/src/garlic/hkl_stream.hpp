@@ -7,6 +7,7 @@
 #include <functional>
 #include <limits>
 #include <cstdio>
+#include <cstring>
 #include <cctype>
 #if defined(__linux__)
 #include <sys/statvfs.h>
@@ -162,39 +163,68 @@ inline bool verify_zip_file(const std::string& path,std::uint64_t size,std::uint
     return (crc^0xffffffffu)==expected_crc;
 }
 using Producer=std::function<bool(const Writer&,std::string&)>;
-inline Archive store_stream_archive(const std::string& root,const Save& save,const Producer& produce){
-    if(!ensure_dir(root))return {false,{},"No se puede abrir el destino"};
+using Progress=std::function<void(const std::string&,std::uint64_t)>;
+inline std::string file_error(const std::string& operation,int code){
+    if(code==ENOSPC) return operation+": espacio insuficiente (ENOSPC)";
+#ifdef EDQUOT
+    if(code==EDQUOT) return operation+": cuota de disco agotada";
+#endif
+    if(code==EROFS) return operation+": unidad de solo lectura";
+    if(code==EACCES||code==EPERM) return operation+": permiso denegado";
+    if(code==EIO) return operation+": error de entrada/salida; comprueba el dispositivo";
+    if(code==ENODEV||code==ENOENT) return operation+": destino ausente o desconectado";
+    if(code==EFBIG) return operation+": archivo demasiado grande para el sistema de archivos";
+    return operation+" (errno "+std::to_string(code)+": "+std::strerror(code)+")";
+}
+inline Archive store_stream_archive(const std::string& root,const Save& save,const Producer& produce,const Progress& progress={}){
+    const auto report=[&](const std::string& phase,std::uint64_t bytes){if(progress)progress(phase,bytes);};
+    report("Preparando destino",0);
+    if(!ensure_dir(root))return {false,{},file_error("No se puede abrir el destino",errno)};
     const auto prefix=root+"/"+safe_component(save.title_id)+"_"+safe_component(save.save_name)
         +"_"+safe_component(save.uid)+"_"+std::to_string(static_cast<long long>(std::time(nullptr)));
     std::string dir;
     for(int i=0;i<1000;++i){
         auto candidate=prefix+"_"+std::to_string(i);
         if(mkdir(candidate.c_str(),0700)==0){dir=std::move(candidate);break;}
-        if(errno!=EEXIST)return {false,{},"No se puede crear una copia nueva"};
+        if(errno!=EEXIST)return {false,{},file_error("No se puede crear una copia nueva",errno)};
     }
     if(dir.empty())return {false,{},"No hay nombre libre para la copia"};
     const auto tmp=dir+"/save.zip.part",final=dir+"/save.zip";
     const auto fail=[&](std::string message){unlink(tmp.c_str());rmdir(dir.c_str());return Archive{false,{},std::move(message)};};
     int fd=open(tmp.c_str(),O_WRONLY|O_CREAT|O_EXCL|O_NOFOLLOW,0600);
-    if(fd<0)return fail("No se puede abrir el fichero de copia");
+    if(fd<0)return fail(file_error("No se puede abrir el fichero de copia",errno));
     std::uint64_t size=0;std::uint32_t crc=0xffffffffu;
-    std::string error;
+    std::string error,write_error;
+    std::uint64_t next_report=0;
+    report("Esperando que Garlic prepare el ZIP",0);
     bool ok=produce([&](std::string_view chunk){
-        if(chunk.size()>std::numeric_limits<std::uint64_t>::max()-size)return false;
+        if(chunk.size()>std::numeric_limits<std::uint64_t>::max()-size){
+            write_error="Longitud de copia fuera de rango";return false;
+        }
 #if defined(__linux__)
         // Keep a small reserve on hosts where the filesystem query is available.
         struct statvfs space{};
-        if(fstatvfs(fd,&space)!=0||!space.f_frsize||space.f_bavail < (chunk.size()+space.f_frsize-1)/space.f_frsize + (16u<<20)/space.f_frsize)return false;
+        if(fstatvfs(fd,&space)!=0||!space.f_frsize){write_error="No se pudo consultar el espacio disponible";return false;}
+        if(space.f_bavail < (chunk.size()+space.f_frsize-1)/space.f_frsize + ((16u<<20)+space.f_frsize-1)/space.f_frsize){
+            write_error="Espacio insuficiente: se conserva una reserva de 16 MiB";return false;
+        }
 #endif
-        if(!write_all(fd,chunk))return false;
-        size+=chunk.size();crc=crc_update(crc,chunk);return true;
+        if(!write_all(fd,chunk)){write_error=file_error("No se pudo escribir la copia",errno);return false;}
+        size+=chunk.size();crc=crc_update(crc,chunk);
+        if(size>=next_report){report("Recibiendo y guardando ZIP",size);next_report=size+(1u<<20);}
+        return true;
     },error);
-    if(ok)ok=fsync(fd)==0;
-    if(close(fd)!=0)ok=false;
+    if(!write_error.empty()){ok=false;error=write_error;}
+    if(ok){report("Sincronizando datos con el almacenamiento",size);if(fsync(fd)!=0){error=file_error("No se pudo sincronizar la copia",errno);ok=false;}}
+    if(close(fd)!=0&&ok){ok=false;error=file_error("No se pudo cerrar el archivo",errno);}
     if(!ok)return fail(error.empty()?"No se pudo escribir o sincronizar la copia":error);
-    if(!verify_zip_file(tmp,size,crc^0xffffffffu))return fail("ZIP incompleto, dañado o de formato no admitido");
-    if(rename(tmp.c_str(),final.c_str())!=0)return fail("No se pudo finalizar la copia");
-    if(!verify_zip_file(final,size,crc^0xffffffffu))return {false,final,"No se pudo verificar el archivo final; no restaurar"};
+    report("Comprobando estructura y CRC del ZIP",size);
+    if(!verify_zip_file(tmp,size,crc^0xffffffffu))return fail("ZIP incompleto, danado o de formato no admitido");
+    report("Finalizando copia",size);
+    if(rename(tmp.c_str(),final.c_str())!=0)return fail(file_error("No se pudo finalizar la copia",errno));
+    report("Verificando copia final",size);
+    if(!verify_zip_file(final,size,crc^0xffffffffu))return {false,final,"El archivo final no supera la verificacion; no utilizar"};
+    report("Copia comprobada",size);
     return {true,final,{}};
 }
 } // namespace garlic::hkl

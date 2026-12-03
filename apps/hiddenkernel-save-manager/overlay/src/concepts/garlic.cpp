@@ -277,9 +277,9 @@ class Garlic final : public app::Concept
 
         loader_.style.theme = theme_;
         loader_.style.indicator = ui::LoadingIndicator::spinner;
-        loader_.title = "Garlic Save Companion";
-        loader_.subtitle = "Connecting to the local save service";
-        loader_.set_stages({{"Checking Garlic", 1}, {"Reading your save library", 1}});
+        loader_.title = "HiddenKernel Save Manager";
+        loader_.subtitle = "Conectando al servicio local de partidas";
+        loader_.set_stages({{"Comprobando Garlic", 1}, {"Leyendo partidas", 1}});
         loader_.set_tips({"Cross opens a title, then a save. Circle goes back.",
                           "LB and RB switch PS5 accounts. Square switches console and USB saves.",
                           "Only saves mounted by this app are unmounted on exit."});
@@ -406,6 +406,10 @@ class Garlic final : public app::Concept
         import_dialog_.style.centered = false;
         import_dialog_.style.body_lines = 8;
         import_dialog_.style.buttons = ui::DialogButtons::stacked;
+        result_dialog_.style.theme = theme_;
+        result_dialog_.style.width = 1000;
+        result_dialog_.style.centered = false;
+        result_dialog_.style.body_lines = 12;
 
         palette_[0].snap(Color::rgb(0x0b1026));
         palette_[1].snap(Color::rgb(0x241548));
@@ -427,7 +431,7 @@ class Garlic final : public app::Concept
     {
         static const app::ConceptInfo kInfo{
             "garlic",
-            "Garlic Saves",
+            "HiddenKernel Saves",
             "Your PS5 save library, with a controller in mind",
             "src/concepts/garlic.cpp",
             audio::SoundSet::glass,
@@ -457,9 +461,10 @@ class Garlic final : public app::Concept
         export_sheet_.dismiss();
         account_sheet_.dismiss();
         import_dialog_.dismiss();
-        loader_.title = "Garlic Save Companion";
-        loader_.subtitle = "Connecting to the local save service";
-        loader_.set_stages({{"Checking Garlic", 1}, {"Reading your save library", 1}});
+        result_dialog_.dismiss();
+        loader_.title = "HiddenKernel Save Manager";
+        loader_.subtitle = "Conectando al servicio local de partidas";
+        loader_.set_stages({{"Comprobando Garlic", 1}, {"Leyendo partidas", 1}});
         set_page(Page::loading);
         loader_.show(feedback_placeholder_);
         start({garlic::JobType::startup, -1, {}});
@@ -494,6 +499,19 @@ class Garlic final : public app::Concept
         account_sheet_.update(dt);
         account_users_.update(dt);
         import_dialog_.update(dt);
+        result_dialog_.update(dt);
+#if !defined(__linux__)
+        if(page_ == Page::exporting || page_ == Page::importing)
+        {
+            const auto progress = worker_.progress();
+            if(!progress.phase.empty())
+            {
+                loader_.subtitle = progress.phase;
+                if(progress.bytes)
+                    loader_.subtitle += " - " + std::to_string(progress.bytes / (1024*1024)) + " MiB";
+            }
+        }
+#endif
         for (ui::SpringColor &color : palette_)
             color.update(dt, context_.settings.reduced_motion ? 40.0f : 4.0f);
         sync_actions();
@@ -507,6 +525,11 @@ class Garlic final : public app::Concept
                 hui::sys::quit();
             }
 #endif
+            return;
+        }
+        if (result_dialog_.is_open())
+        {
+            (void)result_dialog_.handle(input, feedback);
             return;
         }
         if (input.is_pressed(Action::menu))
@@ -698,14 +721,17 @@ class Garlic final : public app::Concept
             break;
         }
         toasts_.draw(scene);
-        if (export_sheet_.visible() || account_sheet_.visible() || import_dialog_.visible())
+        if (export_sheet_.visible() || account_sheet_.visible() || import_dialog_.visible() || result_dialog_.visible())
         {
             frame.glass = true;
             ui::Canvas overlay{frame.overlay, context_.fonts, frame.glass_texture, clock_};
             export_sheet_.draw(overlay);
             account_sheet_.draw(overlay);
             import_dialog_.draw(overlay);
-            if (import_dialog_.visible())
+            result_dialog_.draw(overlay);
+            if (result_dialog_.visible())
+                draw_hints(frame.overlay, {{ui::Button::cross, "Aceptar"}, {ui::Button::circle, "Volver"}});
+            else if (import_dialog_.visible())
                 draw_hints(frame.overlay,
                            {{ui::Button::cross, "Choose"}, {ui::Button::circle, "Cancel"}});
             else if (account_sheet_.visible())
@@ -967,9 +993,9 @@ class Garlic final : public app::Concept
                                        drive));
         }
         if (drives.empty())
-            items.push_back(export_row("No USB drive detected", "Connect a drive, then check again",
+            items.push_back(export_row("No se detecta ningun USB", "Conecta una unidad y vuelve a comprobar",
                                        -1, false, true));
-        items.push_back(export_row("Check again", "Refresh the USB drive list", -2));
+        items.push_back(export_row("Comprobar de nuevo", "Actualizar la lista de USB", -2));
         export_options_.set_items(std::move(items));
         export_options_.set_focus(0);
         export_options_.enter();
@@ -978,11 +1004,11 @@ class Garlic final : public app::Concept
     void show_usb_error(const std::string &message)
     {
         export_options_.set_items({
-            export_row("Could not check USB drives", message, -1, false, true),
-            export_row("Try again", "Refresh the USB drive list", -2),
+            export_row("No se pudieron comprobar los USB", message, -1, false, true),
+            export_row("Try again", "Actualizar la lista de USB", -2),
         });
         export_options_.set_focus(0);
-        toasts_.push(ui::StatusKind::warning, "USB discovery failed", message, 6.0f);
+        toasts_.push(ui::StatusKind::warning, "Error al detectar USB", message, 6.0f);
     }
 
     void start_export(const garlic::Save &save, int usb, bool archive)
@@ -1189,7 +1215,7 @@ class Garlic final : public app::Concept
         {
             loader_.title = job.archive_backup ? "Guardando copia ZIP" : "Guardando en USB";
             loader_.subtitle = "No cierres la aplicacion ni retires el USB durante la copia.";
-            loader_.set_stages({{"Writing the export", 1}});
+            loader_.set_stages({{"Guardando copia", 1}});
             loader_.set_progress(-1.0f);
             export_sheet_.dismiss();
             set_page(Page::exporting);
@@ -1199,7 +1225,7 @@ class Garlic final : public app::Concept
         {
             loader_.title = "Restaurando partida";
             loader_.subtitle = "Comprobando usuario y copia previa. No retires el USB.";
-            loader_.set_stages({{"Importing the save", 1}});
+            loader_.set_stages({{"Restaurando partida", 1}});
             loader_.set_progress(-1.0f);
             account_sheet_.dismiss();
             set_page(Page::importing);
@@ -1382,6 +1408,19 @@ class Garlic final : public app::Concept
             details_.item(static_cast<int>(details_.items().size()) - 1).value = "No";
     }
 
+    void show_result(ui::StatusKind kind, const std::string& title, const std::string& body,
+                     app::Feedback& feedback)
+    {
+        result_dialog_.open({kind, title, body, {{"Aceptar", ui::ButtonKind::primary, false}}, 0}, feedback);
+    }
+
+    std::string backup_summary(const garlic::Result& result) const
+    {
+        if(result.backup_path.empty()) return "";
+        return std::string(result.backup_verified ? "\nCopia verificada: " : "\nArchivo NO verificado: ") +
+            spaced_path(result.backup_path);
+    }
+
     void apply(const garlic::Result &result, app::Feedback &feedback)
     {
         if (quitting_)
@@ -1413,16 +1452,21 @@ class Garlic final : public app::Concept
             if (result.type == garlic::JobType::usb_export)
             {
                 set_page(Page::details);
-                toasts_.push(ui::StatusKind::danger, "USB export failed", result.error, 6.0f);
+                show_result(ui::StatusKind::danger, "No se pudo guardar",
+                            result.error + backup_summary(result) +
+                            (result.write_requested ? "\nComprueba si quedo una copia USB incompleta." : ""), feedback);
                 return;
             }
             if (result.type == garlic::JobType::prepare_import ||
                 result.type == garlic::JobType::import_save)
             {
                 set_page(Page::details);
-                toasts_.push(ui::StatusKind::danger, "No se pudo restaurar",
-                             result.error + (result.backup_path.empty() ? "" : "\nCopia: " + result.backup_path),
-                             8.0f);
+                show_result(ui::StatusKind::danger,
+                            result.write_requested ? "Restauracion no confirmada" : "Restauracion cancelada",
+                            result.error + backup_summary(result) +
+                            (result.write_requested
+                                ? "\nGarlic recibio la orden. El estado de la partida no esta confirmado. No repitas la restauracion sin comprobarla."
+                                : "\nNo se envio ninguna orden de restauracion."), feedback);
                 return;
             }
             error_.title = "Garlic request failed";
@@ -1444,11 +1488,14 @@ class Garlic final : public app::Concept
             update_saves(result.saves);
             loader_.set_stage(1, 1.0f);
             set_page(Page::library);
-            toasts_.push(ui::StatusKind::success,
-                         result.started_daemon ? "Garlic is ready" : "Connected to Garlic",
-                         result.daemon_mounted
-                             ? "An existing mount will be replaced when you open a save."
-                             : "Your save library is ready.");
+            if (selected_uid_.empty())
+                show_result(ui::StatusKind::warning, "Usuario no confirmado",
+                            "No se pudo identificar una cuenta unica. Selecciona tu usuario con L1/R1 antes de copiar.", feedback);
+            else
+                toasts_.push(result.daemon_mounted ? ui::StatusKind::warning : ui::StatusKind::success,
+                             "Biblioteca preparada",
+                             result.daemon_mounted ? "Hay un montaje activo. Cierralo antes de copiar o restaurar."
+                                                   : "Usuario: " + selected_user_name());
             break;
         case garlic::JobType::refresh_saves:
             update_saves(result.saves);
@@ -1496,12 +1543,12 @@ class Garlic final : public app::Concept
             const bool failed = exported.failed > 0;
             std::string body = spaced_path(exported.path);
             if (exported.copied >= 0)
-                body += "\n" + std::to_string(exported.copied) + " copied, " +
-                        std::to_string(exported.failed) + " failed";
-            toasts_.push(failed ? ui::StatusKind::warning : ui::StatusKind::success,
-                         failed ? "Copia parcial" : "Copia terminada", body,
-                         7.0f);
-            start({garlic::JobType::refresh_saves});
+                body += "\nCopiadas: " + std::to_string(exported.copied) +
+                        " / Fallos: " + std::to_string(exported.failed);
+            body += result.backup_verified ? "\nZIP verificado mediante CRC."
+                                          : "\nResultado comunicado por Garlic; no se ha verificado el contenido.";
+            show_result(failed ? ui::StatusKind::warning : ui::StatusKind::success,
+                        failed ? "Copia parcial" : "Copia terminada", body, feedback);
             break;
         }
         case garlic::JobType::load_icon:
@@ -1520,12 +1567,12 @@ class Garlic final : public app::Concept
                 (result.import_result.main_title.empty() ? result.import_result.title_id
                                                          : result.import_result.main_title) +
                 " / " + result.import_result.dir_name;
-            if (!result.backup_path.empty())
-                body += "\nCopia previa: " + result.backup_path;
+            body += backup_summary(result);
             if (warning)
                 body += "\n" + result.import_result.warning;
-            toasts_.push(warning ? ui::StatusKind::warning : ui::StatusKind::success,
-                         warning ? "Imported with warning" : "Save imported", body, 7.0f);
+            body += "\nComprueba la partida dentro del juego antes de borrar copias.";
+            show_result(warning ? ui::StatusKind::warning : ui::StatusKind::success,
+                        warning ? "Restauracion con avisos" : "Restauracion aceptada por Garlic", body, feedback);
             break;
         }
         }
@@ -1881,6 +1928,7 @@ class Garlic final : public app::Concept
         export_sheet_.dismiss();
         account_sheet_.dismiss();
         import_dialog_.dismiss();
+        result_dialog_.dismiss();
         loader_.title = "Closing Garlic Saves";
         loader_.subtitle = "Finishing requests and unmounting saves opened here";
         loader_.set_stages({{"Closing safely", 1}});
@@ -1891,8 +1939,8 @@ class Garlic final : public app::Concept
     void draw_header(gfx::DrawList &list) const
     {
         garlic_mark(list, 124, 102, 56, kAccent, logo_texture_);
-        ui::text(list, context_.fonts.display, "Garlic Saves", 178, 106, 50, kInk);
-        ui::text(list, context_.fonts.regular, "Your library, ready to explore", 180, 144, 22,
+        ui::text(list, context_.fonts.display, "HiddenKernel Saves", 178, 106, 50, kInk);
+        ui::text(list, context_.fonts.regular, "Tus partidas guardadas", 180, 144, 22,
                  kMuted);
         list.circle(1516, 102, 5, busy() ? kAccent : Color::rgb(0x75d5ae));
         ui::text(
@@ -2099,6 +2147,7 @@ class Garlic final : public app::Concept
     ui::Sheet account_sheet_;
     ui::ListView account_users_;
     ui::Dialog import_dialog_;
+    ui::Dialog result_dialog_;
     ui::SpringColor palette_[4];
 };
 

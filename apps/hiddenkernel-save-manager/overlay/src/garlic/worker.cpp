@@ -93,7 +93,7 @@ bool successful(const HttpResponse &response, std::string *error)
 }
 
 
-hkl::Archive backup_archive(const Save &save, int usb)
+hkl::Archive backup_archive(const Save &save, int usb, const hkl::Progress& progress)
 {
     if (save.usb || save.index < 0 || !hkl::uid_valid(save.uid) || usb < -1 || usb > 7)
         return {false, {}, "Partida o destino de copia no validos"};
@@ -114,7 +114,7 @@ hkl::Archive backup_archive(const Save &save, int usb)
     const auto path = "/api/cloud/package?idx=" + std::to_string(save.index);
     return hkl::store_stream_archive(root, save, [&](const hkl::Writer& write, std::string& error) {
         return stream_zip(path, write, error);
-    });
+    }, progress);
 }
 
 } // namespace
@@ -166,6 +166,7 @@ bool Worker::start(const Job &job)
     }
     if (stopping_ || joined_ || active_ || !jobs_.empty())
         return false;
+    progress_ = {"Preparando operacion", 0};
     jobs_.push_back(job);
     wake_.notify_one();
     return true;
@@ -185,6 +186,18 @@ bool Worker::busy() const
 {
     std::lock_guard<std::mutex> lock(mutex_);
     return active_ || !jobs_.empty();
+}
+
+ProgressState Worker::progress() const
+{
+    std::lock_guard<std::mutex> lock(mutex_);
+    return progress_;
+}
+
+void Worker::report_progress(const std::string& phase, std::uint64_t bytes)
+{
+    std::lock_guard<std::mutex> lock(mutex_);
+    progress_ = {phase, bytes};
 }
 
 void Worker::stop()
@@ -226,6 +239,7 @@ void Worker::run()
             std::lock_guard<std::mutex> lock(mutex_);
             results_.push_back(std::move(result));
             active_ = false;
+            progress_ = {};
         }
     }
     unmount_if_needed();
@@ -440,6 +454,12 @@ Result Worker::usb_drives()
 
 Result Worker::export_usb(const Job &job)
 {
+    report_progress("Comprobando usuario y partida");
+    Status state;
+    if (!healthy(&state))
+        return failure(job.type, "No responde el servicio local Garlic. No se ha iniciado la copia.");
+    if (state.mounted)
+        return failure(job.type, "Hay una partida montada. Cierra el explorador antes de copiar.");
     auto fresh = saves(job.type, "");
     if (!fresh.error.empty())
         return failure(job.type, fresh.error);
@@ -449,18 +469,22 @@ Result Worker::export_usb(const Job &job)
         return failure(job.type, "La partida o el usuario han cambiado. Actualiza la lista.");
     if (job.archive_backup)
     {
-        Status status;
-        if (!healthy(&status) || status.mounted)
-            return failure(job.type, "Cierra el juego y cualquier montaje antes de copiar.");
-        const auto archive = backup_archive(*selected, job.usb);
+        const auto archive = backup_archive(*selected, job.usb, [this](const std::string& phase, std::uint64_t bytes) {
+            report_progress(phase, bytes);
+        });
         if (!archive.ok)
-            return failure(job.type, archive.error);
+        {
+            auto result = failure(job.type, archive.error);
+            result.backup_path = archive.path;
+            return result;
+        }
         Result result;
         result.type = job.type;
         result.export_result.ok = true;
         result.export_result.copied = 1;
         result.export_result.path = archive.path;
         result.backup_path = archive.path;
+        result.backup_verified = true;
         result.message = "Copia ZIP escrita y verificada";
         return result;
     }
@@ -468,6 +492,10 @@ Result Worker::export_usb(const Job &job)
         return failure(job.type, "Esta version solo admite exportacion portatil individual.");
     if (job.usb < 0 || job.usb > 7)
         return failure(job.type, "USB no valido");
+    report_progress("Comprobando unidad USB");
+    const auto available = usb_drives();
+    if (!available.error.empty() || std::find(available.usb_drives.begin(), available.usb_drives.end(), job.usb) == available.usb_drives.end())
+        return failure(job.type, "El USB seleccionado no esta disponible. Conectalo y actualiza la lista.");
     const auto drive = "/mnt/usb" + std::to_string(job.usb) + "/";
     for (const auto &candidate : fresh.saves)
         if (candidate.usb && candidate.title_id == selected->title_id &&
@@ -478,12 +506,14 @@ Result Worker::export_usb(const Job &job)
     const std::string path = usb_export_path(job.export_kind, selected->index, job.title_id, job.usb);
     if (path.empty())
         return failure(job.type, "Invalid USB export request");
+    report_progress("Garlic esta preparando la copia portatil USB");
     HttpResponse response = get(path, 15 * 60);
     if (decrypted)
         mounted_by_app_ = false;
     Result result;
     result.type = job.type;
     result.mount_released = decrypted;
+    result.write_requested = true;
     result.title_id = job.title_id;
     result.save_name = job.save_name;
     std::string error;
@@ -532,11 +562,14 @@ Result Worker::prepare_import()
 
 Result Worker::import_save(const Job &job)
 {
+    report_progress("Comprobando el usuario y el destino");
     std::string backup_path;
+    bool backup_verified = false;
     const auto abort = [&](const std::string &message)
     {
         auto result = failure(job.type, message);
         result.backup_path = backup_path;
+        result.backup_verified = backup_verified;
         return result;
     };
     Status initial;
@@ -563,10 +596,14 @@ Result Worker::import_save(const Job &job)
         const auto expected_path = matches.front()->path;
         if (expected_path.empty())
             return abort("No se puede identificar la partida de destino.");
-        const auto archive = backup_archive(*matches.front(), -1);
+        const auto archive = backup_archive(*matches.front(), -1, [this](const std::string& phase,std::uint64_t bytes) {
+            report_progress("Copia previa: " + phase, bytes);
+        });
         backup_path = archive.path;
         if (!archive.ok)
             return abort("Restauracion cancelada: " + archive.error);
+        backup_verified = true;
+        report_progress("Copia previa comprobada. Revisando destino");
         fresh = prepare_import();
         if (!fresh.error.empty() || !valid_user(fresh))
             return abort("Usuario cambiado despues de la copia; no se ha restaurado.");
@@ -581,10 +618,13 @@ Result Worker::import_save(const Job &job)
     const std::string path = import_path(selected->index, job.account_id);
     if (path.empty())
         return abort("Solicitud de restauracion no valida.");
+    report_progress("Garlic esta restaurando la partida. No apagues la consola");
     HttpResponse response = get(path, 15 * 60);
     Result result;
     result.type = job.type;
     result.backup_path = backup_path;
+    result.backup_verified = backup_verified;
+    result.write_requested = true;
     Status status;
     if (healthy(&status))
     {
@@ -606,13 +646,23 @@ Result Worker::import_save(const Job &job)
         result.error = error.empty() ? "USB import failed" : error;
         return result;
     }
+    report_progress("Comprobando la biblioteca tras la restauracion");
     Result refreshed = saves(JobType::import_save, "");
+    const auto warn = [&](const std::string& message){
+        if(!result.import_result.warning.empty()) result.import_result.warning += "; ";
+        result.import_result.warning += message;
+    };
     if (refreshed.error.empty())
+    {
+        const auto count = std::count_if(refreshed.saves.begin(), refreshed.saves.end(), [&](const Save& s){
+            return !s.usb && s.uid == job.account_id && s.title_id == job.title_id &&
+                   s.type == job.source_type && hkl::slot(s.save_name) == hkl::slot(job.save_name);
+        });
+        if(count != 1) warn("No se pudo confirmar una partida de destino unica en la biblioteca.");
         result.saves = std::move(refreshed.saves);
-    else if (!result.import_result.warning.empty())
-        result.import_result.warning += "; " + refreshed.error;
+    }
     else
-        result.import_result.warning = refreshed.error;
+        warn("No se pudo actualizar la biblioteca: " + refreshed.error);
     result.message = "Save imported";
     return result;
 }

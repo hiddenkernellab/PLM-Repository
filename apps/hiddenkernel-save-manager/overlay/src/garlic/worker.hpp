@@ -80,6 +80,14 @@ struct Result
     std::string message;
     std::string error;
     std::string backup_path;
+    bool backup_verified = false;
+    bool write_requested = false;
+};
+
+struct ProgressState
+{
+    std::string phase;
+    std::uint64_t bytes = 0;
 };
 
 class Worker
@@ -102,6 +110,7 @@ class Worker
     bool start(const Job &job);
     bool try_result(Result *out);
     bool busy() const;
+    ProgressState progress() const;
     void stop();
 
   private:
@@ -118,6 +127,7 @@ class Worker
     Result import_save(const Job &job);
     bool healthy(Status *status);
     void unmount_if_needed();
+    void report_progress(const std::string& phase, std::uint64_t bytes = 0);
 
     Hooks hooks_;
     std::deque<Job> jobs_;
@@ -128,6 +138,7 @@ class Worker
     std::condition_variable metadata_wake_;
     bool stopping_ = false;
     bool active_ = false;
+    ProgressState progress_;
     bool mounted_by_app_ = false;
     bool joined_ = false;
     bool metadata_joined_ = false;
