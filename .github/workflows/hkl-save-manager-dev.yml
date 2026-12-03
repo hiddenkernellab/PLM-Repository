@@ -1,0 +1,64 @@
+name: HiddenKernel Save Manager DEV
+on:
+  push:
+    branches:
+      - development/hiddenkernel-save-manager
+    paths:
+      - 'apps/hiddenkernel-save-manager/**'
+      - '.github/workflows/hkl-save-manager-dev.yml'
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - name: Fetch pinned GPL companion source
+        run: |
+          git clone --no-checkout https://github.com/earthonion/garlic-save-companion.git "$RUNNER_TEMP/companion"
+          git -C "$RUNNER_TEMP/companion" checkout --detach 8eadbe82ff9a1bcb1e0f8efd9e3b327bf543de6a
+          cp -a apps/hiddenkernel-save-manager/overlay/. "$RUNNER_TEMP/companion/"
+      - name: Compile and run host safety tests
+        run: |
+          c++ -std=c++20 -Wall -Wextra -Werror -I"$RUNNER_TEMP/companion/src" apps/hiddenkernel-save-manager/tests/test_hkl_saves.cpp -o "$RUNNER_TEMP/hkl-save-test"
+          "$RUNNER_TEMP/hkl-save-test"
+      - name: Check modified transport and worker on host
+        run: |
+          cd "$RUNNER_TEMP/companion"
+          c++ -std=c++20 -Wall -Wextra -I src -fsyntax-only src/garlic/client.cpp src/garlic/worker.cpp
+  native-build:
+    needs: test
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+      - name: Fetch pinned GPL companion source
+        run: |
+          git clone --no-checkout https://github.com/earthonion/garlic-save-companion.git "$RUNNER_TEMP/companion"
+          git -C "$RUNNER_TEMP/companion" checkout --detach 8eadbe82ff9a1bcb1e0f8efd9e3b327bf543de6a
+          cp -a apps/hiddenkernel-save-manager/overlay/. "$RUNNER_TEMP/companion/"
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang-18 lld-18 make ninja-build ccache pkg-config tar unzip wget
+      - name: Compile experimental native PS5 application
+        run: |
+          cd "$RUNNER_TEMP/companion"
+          make app
+          python3 - <<'PY'
+          import zipfile
+          with zipfile.ZipFile("dist/PPSA99872.zip") as z:
+              assert z.testzip() is None
+              assert "PPSA99872/eboot.bin" in z.namelist()
+          PY
+          cd dist
+          sha256sum PPSA99872.zip > SHA256SUMS
+      - uses: actions/upload-artifact@v7
+        with:
+          name: HiddenKernel-Save-Manager-DEV-UNTESTED
+          path: |
+            ${{ runner.temp }}/companion/dist/PPSA99872.zip
+            ${{ runner.temp }}/companion/dist/SHA256SUMS
+          if-no-files-found: error
+          retention-days: 7

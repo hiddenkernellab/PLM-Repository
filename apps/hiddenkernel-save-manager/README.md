@@ -1,15 +1,20 @@
-# HiddenKernel Save Manager — desarrollo experimental
-Objetivo: interfaz nativa sencilla para copias propias de partidas PS5, en castellano, reutilizando la API local existente de Garlic SaveMgr. Inspiración de experiencia de usuario: Apollo Save Tool (PS4). No se implementan claves, cambios de identidad de cuentas, parches de privilegios ni mecanismos de firma propios.
-
-Base GPL-3.0-or-later: Garlic Save Companion, commit 8eadbe82ff9a1bcb1e0f8efd9e3b327bf543de6a. Se preservarán las atribuciones del proyecto original. Esta rama es independiente del catálogo PLM.
+# HiddenKernel Save Manager — v0.1.0 DEV
+Aplicación nativa experimental en castellano basada en [Garlic Save Companion](https://github.com/earthonion/garlic-save-companion), commit `8eadbe82ff9a1bcb1e0f8efd9e3b327bf543de6a`. Mantiene la licencia y atribuciones GPL-3.0-or-later del proyecto original. Apollo (PS4) se utiliza únicamente como referencia funcional.
  
-Esta primera etapa incluye primitivas de selección de usuario sin adivinar, localización inequívoca de partidas, comprobación estructural de ZIP y copias con nombre único, escritura sincronizada y verificación byte a byte. El ZIP se trata como dato opaco; no garantiza que el sistema pueda restaurarlo.
-
-La integración nativa, la prueba de restauración y la compatibilidad con 7.20/11.40/11.60 requieren pruebas adicionales. No instalar en una PS5 con partidas importantes mientras no se valide.
+## Incluye
+- Biblioteca con DualSense y carátulas del upstream. Usuario inicial consultado con el servicio de usuarios que ya utiliza el proyecto; si no coincide con la lista de Garlic y hay varias cuentas, se solicita selección. Nunca se deduce el usuario activo del propietario de un archivo montado.
+- Copia portátil individual en USB mediante la API existente. Si ya hay una copia identificada en ese USB, no se sobrescribe silenciosamente.
+- Copias ZIP cifradas de seguridad en memoria interna (`/data/HiddenKernel-Saves`) o USB (`/mnt/usbN/HiddenKernel-Saves`). Carpetas únicas, archivo temporal, fsync, revisión estructural ZIP y relectura byte a byte. No se descifran ni alteran sus contenidos.
+- Al restaurar una copia portátil USB, muestra el usuario destino y comprueba la identidad de la partida con datos recién consultados. Si se va a sustituir una partida: cancelar, copia interna y restaurar, o restaurar sin copia explícitamente. Si la copia falla, no se lanza la restauración.
+- La operación de importación se delega exclusivamente a la API existente del motor Garlic. No se implementan mecanismos de firma propios, cambios de identidad de cuentas, claves, parches de privilegios ni evasión de controles.
  
-Fuentes:
-- https://github.com/earthonion/garlic-save-companion
-- https://github.com/earthonion/garlic-savemgr
-- https://github.com/bucanero/apollo-ps4
+## Límites de esta primera versión
+- No se ha probado físicamente. No es una release estable ni debe instalarse sobre Garlic Companion. El ID `PPSA99872` es provisional; se ha elegido uno distinto del upstream, sin garantía de ausencia de colisiones globales.
+- Para copias ZIP se reutiliza el endpoint documentado /api/cloud/package, con límite total de respuesta de 64 MiB. Si no está disponible en el motor incluido, la copia falla y no se sobrescribe nada. La restauración directa de ZIP internos aún no está integrada; se conservan como archivos de seguridad. La restauración actual usa copias portátiles USB.
+- No se afirma que la relectura ZIP garantice su restaurabilidad. La transacción real del juego depende del motor y sistema. Cierra el juego y evita otros clientes Garlic al guardar/restaurar. La app rechaza un montaje activo, pero no puede acreditar que un juego esté cerrado ni bloquear otros clientes.
+- Compatibilidad 7.20 / 11.40 / 11.60 pendiente. No se ha modificado el catálogo ni los workflows productivos de PLM.
  
-Coste previsto: 0 €; sin servicios externos adicionales.
+## Compilación de desarrollo
+Obtener el commit fijado del proyecto original y copiar `overlay/` sobre él. Ejecutar `make app` según sus instrucciones. El workflow de esta rama hace pruebas de escritorio y una compilación nativa de desarrollo; no instala ni ejecuta binarios de PS5.
+ 
+Fuentes: [Garlic SaveMgr](https://github.com/earthonion/garlic-savemgr), [Garlic Companion](https://github.com/earthonion/garlic-save-companion), [Apollo](https://github.com/bucanero/apollo-ps4).
