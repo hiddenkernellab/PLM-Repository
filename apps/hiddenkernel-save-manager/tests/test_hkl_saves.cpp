@@ -78,6 +78,43 @@ int main(){
         if(!sent){sent=true;assert(hdr.size()<=n);std::copy(hdr.begin(),hdr.end(),p);return hdr.size();}
         n=std::min(n,remaining);std::fill_n(p,n,'x');remaining-=n;return n;
     },[&](std::string_view b){total+=b.size();return true;},err)&&total==big);
+    // Real stored ZIP over 64 MiB, built and written in small chunks.
+    // The test itself does not allocate the entire archive in RAM.
+    std::string block(16384,'x');
+    std::uint32_t payload_crc=0xffffffffu;
+    for(std::size_t n=0;n<big;n+=block.size())payload_crc=crc_update(payload_crc,block);
+    payload_crc^=0xffffffffu;
+    auto put16=[](std::string& x,unsigned n){x+=char(n);x+=char(n>>8);};
+    auto put32=[&](std::string& x,unsigned n){put16(x,n);put16(x,n>>16);};
+    std::string local="PK\x03\x04";put16(local,20);put16(local,0);put16(local,0);put16(local,0);put16(local,0);
+    put32(local,payload_crc);put32(local,big);put32(local,big);put16(local,8);put16(local,0);local+="save.bin";
+    const auto offset=static_cast<unsigned>(local.size()+big);
+    std::string central="PK\x01\x02";put16(central,20);put16(central,20);put16(central,0);put16(central,0);
+    put16(central,0);put16(central,0);put32(central,payload_crc);put32(central,big);put32(central,big);put16(central,8);
+    put16(central,0);put16(central,0);put16(central,0);put16(central,0);put32(central,0);put32(central,0);central+="save.bin";
+    const auto clen=static_cast<unsigned>(central.size());
+    central+="PK\x05\x06";put16(central,0);put16(central,0);put16(central,1);put16(central,1);put32(central,clen);put32(central,offset);put16(central,0);
+    std::vector<std::string> phases;
+    std::uint64_t last_bytes=0;
+    auto large=store_stream_archive(root,ours,[&](const Writer& write,std::string&){
+        if(!write(local))return false;
+        for(std::size_t n=0;n<big;n+=block.size())if(!write(block))return false;
+        return write(central);
+    },[&](const std::string& phase,std::uint64_t bytes){phases.push_back(phase);last_bytes=bytes;});
+    assert(large.ok&&std::filesystem::file_size(large.path)==local.size()+big+central.size());
+    assert(last_bytes==std::filesystem::file_size(large.path)&&phases.back()=="Copia comprobada");
+    assert(file_error("write",ENOSPC).find("espacio insuficiente")!=std::string::npos);
+    assert(file_error("write",EROFS).find("solo lectura")!=std::string::npos);
+    assert(file_error("write",EIO).find("entrada/salida")!=std::string::npos);
+    assert(file_error("write",EFBIG).find("demasiado grande")!=std::string::npos);
+    // A failed producer must not leave a published archive or partial file.
+    const auto before=std::distance(std::filesystem::directory_iterator(root),std::filesystem::directory_iterator{});
+    assert(!store_stream_archive(root,ours,[](const Writer& write,std::string& error){
+        assert(write("interrupted"));error="simulated I/O failure";return false;
+    }).ok);
+    assert(before==std::distance(std::filesystem::directory_iterator(root),std::filesystem::directory_iterator{}));
+    for(const auto& entry:std::filesystem::recursive_directory_iterator(root))
+        assert(entry.path().extension()!=".part");
     std::filesystem::remove_all(temp);
     std::cout<<"User selection, identity, ZIP structure, distinct backups, verification and failure cases passed\n";
 }

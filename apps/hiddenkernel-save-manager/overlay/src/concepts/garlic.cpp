@@ -457,6 +457,7 @@ class Garlic final : public app::Concept
         results_.clear();
         pending_artwork_.clear();
         fixture_delay_ = 0.0f;
+        refresh_after_result_ = false;
         export_drives_ = false;
         export_sheet_.dismiss();
         account_sheet_.dismiss();
@@ -530,6 +531,11 @@ class Garlic final : public app::Concept
         if (result_dialog_.is_open())
         {
             (void)result_dialog_.handle(input, feedback);
+            if (!result_dialog_.is_open() && refresh_after_result_)
+            {
+                refresh_after_result_ = false;
+                start({garlic::JobType::refresh_saves});
+            }
             return;
         }
         if (input.is_pressed(Action::menu))
@@ -1465,7 +1471,7 @@ class Garlic final : public app::Concept
                             result.write_requested ? "Restauracion no confirmada" : "Restauracion cancelada",
                             result.error + backup_summary(result) +
                             (result.write_requested
-                                ? "\nGarlic recibio la orden. El estado de la partida no esta confirmado. No repitas la restauracion sin comprobarla."
+                                ? "\nSe intento enviar la orden a Garlic. El estado de la partida no esta confirmado. No repitas la restauracion sin comprobarla."
                                 : "\nNo se envio ninguna orden de restauracion."), feedback);
                 return;
             }
@@ -1549,6 +1555,7 @@ class Garlic final : public app::Concept
                                           : "\nResultado comunicado por Garlic; no se ha verificado el contenido.";
             show_result(failed ? ui::StatusKind::warning : ui::StatusKind::success,
                         failed ? "Copia parcial" : "Copia terminada", body, feedback);
+            refresh_after_result_ = true;
             break;
         }
         case garlic::JobType::load_icon:
@@ -2114,6 +2121,7 @@ class Garlic final : public app::Concept
     bool source_usb_ = false;
     bool export_drives_ = false;
     bool pending_archive_ = false;
+    bool refresh_after_result_ = false;
     bool import_overwrite_ = false;
     float fixture_delay_ = 0.0f;
     garlic::Mount mounted_{};
