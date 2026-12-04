@@ -21,13 +21,16 @@ s = s.replace('#define ROOT "/mnt/data/HiddenKernel_Tiendas/tests/homebrew"\n#de
 start = s.index("/* Only locations that ShadowMountPlus scans")
 end = s.index("typedef struct {const char*title;const char*repo;", start)
 s = s[:start] + r'''
-/* Only exact, known application paths in the two allowed roots.
+/* Only exact, known application paths in documented scan roots.
  * Never follow symlinks, never delete arbitrary paths or shared legacy IDs.
  * Move old copies outside the scan roots and retain them for recovery.
  */
 static const char *const store_roots[] = {ROOT, ROOT_ETAHEN};
-#define MAX_COPIES 24
-typedef struct {char path[PATH_MAX_LOCAL];char backup[PATH_MAX_LOCAL];} old_copy;
+#ifndef HKL_MOUNT_ROOT
+#define HKL_MOUNT_ROOT "/mnt"
+#endif
+#define MAX_COPIES 384
+typedef struct {char path[PATH_MAX_LOCAL];char backup[PATH_MAX_LOCAL];char volume[PATH_MAX_LOCAL];} old_copy;
 static int real_kind(const char *p){
  struct stat st;
  if(lstat(p,&st))return errno==ENOENT?0:-1;
@@ -35,7 +38,7 @@ static int real_kind(const char *p){
  if(S_ISDIR(st.st_mode))return 2;
  return -1;
 }
-static int add_copy(old_copy *old,int *count,const char *root,const char *name,int kind){
+static int add_copy(old_copy *old,int *count,const char *root,const char *name,int kind,const char *volume){
  char path[PATH_MAX_LOCAL];
  if(snprintf(path,sizeof path,"%s/%s",root,name)>=(int)sizeof path)return -1;
  int k=real_kind(path);
@@ -43,31 +46,38 @@ static int add_copy(old_copy *old,int *count,const char *root,const char *name,i
  if(k!=kind){logline("UNSAFE path: %s",path);return -1;}
  for(int j=0;j<*count;j++)if(!strcmp(old[j].path,path))return 0;
  if(*count>=MAX_COPIES)return -1;
+ if(volume){
+  struct stat a,b;
+  if(lstat(path,&a)||lstat(volume,&b)||a.st_dev!=b.st_dev)return -1;
+  strcpy(old[*count].volume,volume);
+ }
  strcpy(old[*count].path,path);(*count)++;
  logline("FOUND: %s",path);return 0;
 }
-static int collect_copies(const char *titleid,const char *filename,int zip,old_copy *old,int *count){
- const char *suffixes[]={".ffpkg",".exfat"};
- *count=0;
- for(unsigned i=0;i<sizeof(store_roots)/sizeof(store_roots[0]);i++){
-  const char *r=store_roots[i];int k=real_kind(r);
-  if(!k)continue;
-  if(k!=2)return -1;
-  if(!zip&&add_copy(old,count,r,filename,1))return -1;
-  if(add_copy(old,count,r,titleid,2))return -1;
-  for(unsigned j=0;j<2;j++){
+static int collect_root(const char *titleid,const char *filename,int zip,old_copy *old,int *count,const char *r,const char *volume){
+ const char *suffixes[]={".ffpkg",".exfat",".ffpfs",".ffpfsc"};
+ int k=real_kind(r);
+ if(!k)return 0;
+ if(k!=2)return -1;
+ if(volume){
+  struct stat a,b;
+  if(lstat(r,&a)||lstat(volume,&b)||a.st_dev!=b.st_dev)return -1;
+ }
+  if(!zip&&add_copy(old,count,r,filename,1,volume))return -1;
+  if(add_copy(old,count,r,titleid,2,volume))return -1;
+  for(unsigned j=0;j<sizeof(suffixes)/sizeof(suffixes[0]);j++){
    char name[128];if(snprintf(name,sizeof name,"%s%s",titleid,suffixes[j])>=(int)sizeof name)return -1;
-   if(add_copy(old,count,r,name,1))return -1;
+   if(add_copy(old,count,r,name,1,volume))return -1;
   }
   if(!strcmp(titleid,"PPSA99058")){
-   if(add_copy(old,count,r,"Overdrive-PPSA99058.exfat",1)||
-      add_copy(old,count,r,"Overdrive",2)||
-      add_copy(old,count,r,"Overdrive.ffpkg",1))return -1;
+   if(add_copy(old,count,r,"Overdrive-PPSA99058.exfat",1,volume)||
+      add_copy(old,count,r,"Overdrive",2,volume)||
+      add_copy(old,count,r,"Overdrive.ffpkg",1,volume))return -1;
   }
   if(!strcmp(titleid,"PPSA11453")){
-   if(add_copy(old,count,r,"PPSA01453",2)||
-      add_copy(old,count,r,"PPSA01453.ffpkg",1)||
-      add_copy(old,count,r,"PPSA01453.exfat",1))return -1;
+   if(add_copy(old,count,r,"PPSA01453",2,volume)||
+      add_copy(old,count,r,"PPSA01453.ffpkg",1,volume)||
+      add_copy(old,count,r,"PPSA01453.exfat",1,volume))return -1;
   }
   if(!strcmp(titleid,"PPSA99177")||!strcmp(titleid,"PPSA11453")){
    /* Shared historical ID: do not guess ownership. */
@@ -78,8 +88,51 @@ static int collect_copies(const char *titleid,const char *filename,int zip,old_c
     if(real_kind(path)!=0){logline("AMBIGUOUS LEGACY ID: %s; manual identification required",path);return -1;}
    }
   }
+ return 0;
+}
+static int collect_copies(const char *titleid,const char *filename,int zip,old_copy *old,int *count){
+ *count=0;
+ for(unsigned i=0;i<sizeof(store_roots)/sizeof(store_roots[0]);i++)
+  if(collect_root(titleid,filename,zip,old,count,store_roots[i],NULL))return -1;
+ struct stat parent;
+ if(lstat(HKL_MOUNT_ROOT,&parent)||!S_ISDIR(parent.st_mode))return -1;
+ for(unsigned i=0;i<10;i++){
+  char vol[PATH_MAX_LOCAL],sub[PATH_MAX_LOCAL],eta[PATH_MAX_LOCAL];
+  if(snprintf(vol,sizeof vol,HKL_MOUNT_ROOT "/%s%u",i<8?"usb":"ext",i<8?i:i-8)>=(int)sizeof vol)return -1;
+  int k=real_kind(vol);if(!k)continue;if(k!=2)return -1;
+  struct stat st;if(lstat(vol,&st))return -1;
+#ifndef HKL_HOST_TEST
+  if(st.st_dev==parent.st_dev){logline("SKIP unmounted volume: %s",vol);continue;}
+#endif
+  logline("SCAN EXTERNAL: %s",vol);
+  if(collect_root(titleid,filename,zip,old,count,vol,vol))return -1;
+  if(snprintf(sub,sizeof sub,"%s/homebrew",vol)>=(int)sizeof sub)return -1;
+  if(collect_root(titleid,filename,zip,old,count,sub,vol))return -1;
+  if(snprintf(eta,sizeof eta,"%s/etaHEN",vol)>=(int)sizeof eta)return -1;
+  k=real_kind(eta);if(k==0)continue;if(k!=2)return -1;
+  if(snprintf(sub,sizeof sub,"%s/games",eta)>=(int)sizeof sub)return -1;
+  if(collect_root(titleid,filename,zip,old,count,sub,vol))return -1;
  }
  return 0;
+}
+/* Recovery on the SAME external volume: rename must not cross filesystems.
+ * Hide images with extensionless names, keep folders below normal scan depth. */
+static int external_backup(old_copy *old,const char *tx,int index){
+ char base[PATH_MAX_LOCAL],run[PATH_MAX_LOCAL],hold[PATH_MAX_LOCAL];
+ const char *name=strrchr(tx,'/');if(!name)return -1;
+ if(snprintf(base,sizeof base,"%s/.hkl-stores-recovery",old->volume)>=(int)sizeof base||
+    snprintf(run,sizeof run,"%s%s",base,name)>=(int)sizeof run||
+    snprintf(hold,sizeof hold,"%s/hold",run)>=(int)sizeof hold)return -1;
+ const char *dirs[]={base,run,hold};
+ struct stat vol,st;
+ if(lstat(old->volume,&vol)||!S_ISDIR(vol.st_mode))return -1;
+ for(unsigned i=0;i<3;i++){
+  int k=real_kind(dirs[i]);if(k<0||k==1)return -1;
+  if(!k&&mkdir(dirs[i],0700))return -1;
+  if(lstat(dirs[i],&st)||!S_ISDIR(st.st_mode)||st.st_dev!=vol.st_dev)return -1;
+ }
+ if(snprintf(old->backup,sizeof old->backup,"%s/old-%03d",hold,index)>=(int)sizeof old->backup)return -1;
+ return real_kind(old->backup)==0?0:-1;
 }
 static int clean_install(const char *part,const char *filename,const char *titleid,int zip,const char *digest){
  old_copy *old=calloc(MAX_COPIES,sizeof *old);if(!old)return -1;
@@ -97,7 +150,9 @@ static int clean_install(const char *part,const char *filename,const char *title
  }
  if(collect_copies(titleid,filename,zip,old,&count))goto done;
  for(int i=0;i<count;i++){
-  if(snprintf(old[i].backup,sizeof old[i].backup,"%s/old-%02d",tx,i)>=(int)sizeof old[i].backup)goto done;
+  if(old[i].volume[0]){
+   if(external_backup(&old[i],tx,i))goto done;
+  }else if(snprintf(old[i].backup,sizeof old[i].backup,"%s/old-%02d",tx,i)>=(int)sizeof old[i].backup)goto done;
  }
  /* Record original locations before the first move; retained if interrupted. */
  char manifest[PATH_MAX_LOCAL];
@@ -110,7 +165,7 @@ static int clean_install(const char *part,const char *filename,const char *title
  if(bad)goto done;
  logline("CLEAN: %s, %d old copies; recovery: %s",titleid,count,tx);
  for(;moved<count;moved++){
-  if(rename(old[moved].path,old[moved].backup)){
+  if(real_kind(old[moved].backup)!=0||rename(old[moved].path,old[moved].backup)){
    logline("Cannot move %s errno %d",old[moved].path,errno);goto rollback;
   }
  }
@@ -146,7 +201,7 @@ s = s[:start]+r''' int rc=clean_install(part,e->file,e->titleid,e->zip,actual);
  char msg[160];snprintf(msg,sizeof msg,"%s: %s",e->title,rc?"ERROR":"instalacion limpia OK");notify(msg);
 '''+s[end:]
 s = s.replace('if(ensure_dir(ROOT)||ensure_dir(TMP_ROOT))','if(ensure_dir(ROOT)||real_kind(ROOT)!=2||ensure_dir(TMP_ROOT)||real_kind(TMP_ROOT)!=2||chmod(TMP_ROOT,0700))')
-s = s.replace('5 Stores v1.2 dual-path','5 Stores v1.3 clean-install')
+s = s.replace('5 Stores v1.2 dual-path','5 Stores v1.3.1 external-scan')
 s = s.replace('for(unsigned i=0;i<sizeof(targets)/sizeof(targets[0]);i++){\n  if(install_one(&targets[i]))fail++;else ok++;\n }', '''for(unsigned i=0;i<sizeof(targets)/sizeof(targets[0]);i++){
   if(install_one(&targets[i]))fail++;else ok++;
  }''')
