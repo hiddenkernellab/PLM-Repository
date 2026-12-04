@@ -7,7 +7,7 @@ src=Path(sys.argv[1]).resolve()
 stores=[
  ("saawant12/orbit-store-ps5","PPSA99177.ffpkg","PPSA99177"),
  ("MyLuxy/overdrive","Overdrive.exfat","PPSA99058"),
- ("D3ATHLY/blackbox","PPSA01453.ffpkg","PPSA01453"),
+ ("D3ATHLY/blackbox","PPSA11453.exfat","PPSA11453"),
  ("darkxex/ProsperoStore","PPSA99000.zip","PPSA99000"),
  ("B4ckd0orl/Padrino-Store","PadrinoStore.exfat","PPSA99059"),
 ]
@@ -30,6 +30,8 @@ with tempfile.TemporaryDirectory() as td:
   (other/tid).mkdir()
   (other/tid/"user-data").write_bytes(b"preserve")
  (other/"Overdrive-PPSA99058.exfat").write_bytes(b"old overdrive")
+ (root/"PPSA01453.ffpkg").write_bytes(b"old BlackBox")
+ (other/"PPSA01453").mkdir()
  (root/"unrelated.ffpkg").write_bytes(b"unrelated")
  subprocess.run([str(exe)],env=env,check=True)
  for _,name,tid in stores:
@@ -38,6 +40,8 @@ with tempfile.TemporaryDirectory() as td:
   assert not (other/(tid+".ffpkg")).exists()
   assert not (other/tid).exists()
  assert not (other/"Overdrive-PPSA99058.exfat").exists()
+ assert not (root/"PPSA01453.ffpkg").exists()
+ assert not (other/"PPSA01453").exists()
  assert (root/"unrelated.ffpkg").read_bytes()==b"unrelated"
  assert len(list((root/".hkl-install").glob("*/old-*/user-data")))==5
  assert (root/"PPSA99000"/"eboot.bin").read_bytes()==b"new prospero"
