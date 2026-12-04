@@ -64,7 +64,12 @@ static int collect_copies(const char *titleid,const char *filename,int zip,old_c
       add_copy(old,count,r,"Overdrive",2)||
       add_copy(old,count,r,"Overdrive.ffpkg",1))return -1;
   }
-  if(!strcmp(titleid,"PPSA99177")||!strcmp(titleid,"PPSA01453")){
+  if(!strcmp(titleid,"PPSA11453")){
+   if(add_copy(old,count,r,"PPSA01453",2)||
+      add_copy(old,count,r,"PPSA01453.ffpkg",1)||
+      add_copy(old,count,r,"PPSA01453.exfat",1))return -1;
+  }
+  if(!strcmp(titleid,"PPSA99177")||!strcmp(titleid,"PPSA11453")){
    /* Shared historical ID: do not guess ownership. */
    const char *legacy[]={"ORBT00001","ORBT00001.ffpkg","ORBT00001.exfat"};
    for(unsigned j=0;j<3;j++){
@@ -126,6 +131,9 @@ done:
 
 ''' + s[end:]
 s = s.replace('"Overdrive.exfat","Overdrive",0', '"Overdrive.exfat","PPSA99058",0')
+s = s.replace('"PPSA01453.ffpkg","PPSA01453",0', '"PPSA11453.exfat","PPSA11453",0')
+# Do not silently downgrade when a new release changes its asset name.
+s = s.replace('/releases?per_page=12', '/releases/latest')
 start = s.index(" const char *root=ROOT;int other_format=0;")
 end = s.index(" if(get_asset(",start)
 s = s[:start]+s[end:]
