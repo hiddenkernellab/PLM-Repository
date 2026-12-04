@@ -4,6 +4,8 @@ on:
   push:
     paths:
       - ".github/workflows/build-hkl-stores.yml"
+      - "tools/patch_5stores_clean.py"
+      - "tools/test_5stores_clean.py"
   workflow_dispatch:
 
 permissions:
@@ -159,11 +161,16 @@ jobs:
           /MumFAIAAA==
           HKL_SOURCE
           echo "a57d822ee7c524fad535d206baab8bf3f780f2c91e56529b018a252ef775efc6  four-stores/tools/gen_asset.py" | sha256sum -c -
+      - name: Apply clean reinstall changes
+        run: python3 tools/patch_5stores_clean.py four-stores/src/main.c
+      - name: Test clean reinstall on isolated host fixtures
+        run: python3 tools/test_5stores_clean.py four-stores/src/main.c
       - name: Confirm dual install-location support
         run: |
           grep -F '/data/homebrew' four-stores/src/main.c
           grep -F '/data/etaHEN/games' four-stores/src/main.c
-          grep -F 'DUPLICATE/AMBIGUOUS' four-stores/src/main.c
+          grep -F 'CLEAN INSTALLED' four-stores/src/main.c
+          grep -F 'PPSA99058' four-stores/src/main.c
           grep -F 'PadrinoStore.exfat' four-stores/src/main.c
       - name: Build PS5 SDK with HTTPS support
         shell: bash
@@ -203,6 +210,7 @@ jobs:
           retention-days: 30
 
       - name: Publish permanent GitHub Release
+        if: github.ref == 'refs/heads/main'
         shell: bash
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -224,6 +232,7 @@ jobs:
           gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json assets \
             --jq 'any(.assets[]; .name == "HiddenKernel-4Stores.elf")' | grep -x true
       - name: Register new ELF in PLM Repository
+        if: github.ref == 'refs/heads/main'
         shell: bash
         run: |
           set -euo pipefail
@@ -254,11 +263,11 @@ jobs:
               'source_direct': url,
               'description': ('Instalador de Orbit Store, Overdrive, BlackBox, Prospero Store y Padrino Store. '
                               'Comprueba /data/homebrew/ y /data/etaHEN/games/ antes de instalar; '
-                              'evita duplicados y bloquea instalaciones ambiguas. '
+                              'Reinstalacion limpia con recuperacion de copias anteriores; bloquea identidades ambiguas. '
                               'EXPERIMENTAL: ELF compilado y verificado, aun sin prueba fisica en PS5. '
                               'Haz copia de seguridad antes de usarlo. No configurar autoload.'),
               'last_update': datetime.datetime.now(datetime.timezone.utc).date().isoformat(),
-              'version': '0.2.0-beta+' + os.environ['GITHUB_SHA'][:7],
+              'version': '1.3.0-beta+' + os.environ['GITHUB_SHA'][:7],
               'category': 'DESCARGAS / TIENDAS',
               'checksum': actual_sha,
               'icon_key': 'hiddenkernel-4stores',
