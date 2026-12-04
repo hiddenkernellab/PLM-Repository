@@ -54,6 +54,8 @@ RETIRED = {
     # Retiradas aprobadas 2 y 3 de diciembre; también tras las extensiones.
     'fgg-playpods', 'fan-target-65c', 'fan-target-70c', 'fan-target-75c',
     'payload-manager',
+    # Retiradas temporales aprobadas el 04-12-2026; revisar antes de reincorporar.
+    'ps5-memcard', 'ps5-kbm-bridge',
 }
 # La auditoría sólo informa: nunca incorpora IDs a RETIRED por antigüedad.
 REVIEW_DAYS = 90
@@ -149,7 +151,27 @@ def verified_elf(url, expected):
     if hashlib.sha256(data).hexdigest() != expected:
         raise ValueError('SHA-256 no coincide')
 
+def approved_garlic_release(item):
+    tag = 'v2.0.2'
+    if item.get('id') != 'garlic-savemgr' or not newer(tag, item.get('version')):
+        return item
+    origin = 'https://github.com/earthonion/garlic-savemgr/releases'
+    asset = 'garlic-savemgr.elf'
+    digest = 'b1d8c2b4f8f3f97273a774e4efeda32273ede6217de1be171c816224b98ac277'
+    url = f'{origin}/download/{tag}/{asset}'
+    try:
+        verified_elf(url, digest)
+        print(f'ACTUALIZADO garlic-savemgr: {item["version"]} -> {tag} (ELF y SHA-256 comprobados)')
+        return dict(item, version=tag, filename=asset, url=url, source_direct=url,
+                    source=origin, checksum=digest, last_update='2026-11-27')
+    except (OSError, ValueError, TypeError, KeyError) as exc:
+        print(f'AVISO garlic-savemgr {tag}: {exc}; se mantiene la comprobación Forgejo')
+        return item
+
 def forgejo_refresh(item, cache):
+    approved = approved_garlic_release(item)
+    if approved is not item:
+        return approved
     ident = item['id']; repo, asset_name = FORGEJO[ident]
     origin = f'https://git.etawen.dev/{repo}'
     try:
@@ -411,7 +433,7 @@ def clean_description(item):
     elif ident == 'kstuff-dr-test8-rest':
         d = ('EXPERIMENTAL, NO AUTOCARGAR. Copia comunitaria de Juan fijada por commit y contrastada con su SHA-256. Compatibilidad hasta 11.60 según el catálogo de Juan; no verificada en consola. No duplicar KStuff ni mezclar con un HEN que lo incluya; detener pruebas si hay KP. No es una release oficial de Drakmor.')
     elif ident == 'garlic-savemgr':
-        d = ('Gestor de partidas guardadas con interfaz web. Fuente Forgejo del autor; hacer copia de seguridad antes de modificar o restaurar partidas. Consultar notas de la versión actual.')
+        d = ('Gestor de partidas guardadas con interfaz web. Fuente oficial del autor (Forgejo o GitHub); hacer copia de seguridad antes de modificar o restaurar partidas. Consultar notas de la versión actual.')
     elif ident == 'np-fake-signin':
         d = ('Simula localmente el estado de inicio de sesión para una cuenta activada offline; no conecta realmente a PSN. Proyecto trasladado a Forgejo: https://git.etawen.dev/earthonion/np-fake-signin/. Reinicio necesario según documentación del autor; usar sólo si se necesita. No autocargar.')
     elif ident == 'pldmgr-install-update':
@@ -1011,8 +1033,6 @@ PROJECTS = [
  ('ps5-web-file-manager','owendswang/ps5-web-file-manager','PS5 Web File Manager',r'web-file-mgr-v\d+(?:\.\d+){1,3}\.elf','v1.14',False,'Gestor web de archivos de PS5: copiar, mover, borrar, permisos, editor de texto y acceso SMB/FTP/WebDAV. Servicio HTTP desde puerto 8888 o siguiente libre; instala acceso en pantalla multimedia. Lanzar solo cuando se necesite; no exponer a redes no confiables.','UTILIDADES'),
  ('mediaplayerclassic-ps5','MisterTemaki/MediaPlayerClassicPS5','Media Player Classic PS5',r'MediaPlayerClassicPS5-v\d+(?:\.\d+){1,3}\.elf','v1.7.1',False,'Reproductor multimedia nativo. Para v1.7.1 el autor documenta pruebas en firmware 13.60; compatibilidad con 7.20, 11.40 y 11.60 pendiente. Revisar requisitos de cada version.','UTILIDADES','MediaPlayerClassicPS5-{tag}.elf'),
  ('ps5-medic','strongt1me/ps5-medic-ui-tool','PS5 Medic',r'ps5medic-launcher\.elf','v0.6.3',False,'Instalador de la aplicacion de diagnostico y comprobacion del sistema, con informes y reparaciones reversibles. Castellano. El autor documenta pruebas limitadas en 12.00; consultar dependencias y hacer copia antes de reparar.','UTILIDADES'),
- ('ps5-kbm-bridge','coru182/PS5-KBM-Bridge','KBM Bridge',r'ps5-kbm-bridge-v\d+\.elf','v0.19',False,'Teclado, raton, mandos y volantes para juego local. Solo ELF principal, no el diagnostico separado. Las novedades de v0.19 no se han probado en consola segun el autor. No combinar con otros gestores de mandos.','MANDOS / AUDIO'),
- ('ps5-memcard','heydemoura/ps5-memcard','PS5 Memcard',r'ps5-memcard\.elf','v0.4.3',False,'Copias de partidas propias en USB y gestion web. Usa el motor Garlic; pruebas del autor en 12.20 con una partida sintetica y un USB, no con partidas reales. Probar primero con datos prescindibles y no ejecutar a la vez que otros gestores de partidas.','TRUCOS / PARTIDAS'),
  ('ps5save','heni0xyz/PS5Save','PS5Save',r'backup\.elf','v4',False,'Copias automaticas de partidas propias y archivos configurados en USB con historial diario. v4 evita copias completas innecesarias al iniciar o salir del reposo. Revisar backup.conf, destino y espacio antes de usar; no activar en paralelo con otros servicios de backup.','TRUCOS / PARTIDAS'),
  ('tom-ps5-usbnet','wujiezero/tom-ps5-usbnet','tom-PS5-USBNet',r'tom-ps5-usbnet\.elf','v0.5.0',False,'Utilidad de red local para adaptadores Ethernet USB, transferencias y acceso a archivos del NAS. Consultar adaptadores y requisitos en el origen. No exponer servicios a Internet; compatibilidad en nuestros firmwares pendiente.','ARCHIVOS / RED'),
 ]
@@ -1136,6 +1156,14 @@ SPECIAL_REFRESH_IDS = PROJECT_IDS | NEW_IDS | {fan_id(t) for t in FAN_TEMPS} | {
 def refresh_catalog_item(item, cache):
     return item if item['id'] in SPECIAL_REFRESH_IDS else refresh(item, cache)
 
+def apply_review_warning(entries):
+    item = entries.get('ps5-web-file-manager')
+    warning = ('AVISO v1.15: evitar cambios recursivos de permisos en datos importantes; '
+               'incidencia #47 de archivos inaccesibles, recuperados posteriormente. '
+               'Hacer copia previa y comprobar permisos; sin pérdida irreversible confirmada.')
+    if item and item.get('version') == 'v1.15' and warning not in str(item.get('description', '')):
+        item['description'] = str(item.get('description', '')).strip() + ' ' + warning
+
 def transform(catalog, icons, offline=False):
     newcat, newicons = transform_base(catalog, icons, offline,
                                      refresh_item=refresh_catalog_item)
@@ -1153,6 +1181,7 @@ def transform(catalog, icons, offline=False):
             if old_icon and not newicons['icons'].get('hkl-manager-updater'):
                 newicons['icons']['hkl-manager-updater'] = old_icon
             newicons['icons'].pop('pldmgr-install-update', None)
+    apply_review_warning(entries)
     order = {c: i for i, c in enumerate(CATEGORIES)}
     newcat['payloads'] = sorted(entries.values(), key=lambda x: (
         order.get(x.get('category'), 999), str(x.get('name', '')).casefold()))
