@@ -1,4 +1,4 @@
-# HiddenKernel AutoUpdate v0.2.0 — workflow autónomo (catálogo dinámico; actualiza todos los instalados).
+# HiddenKernel AutoUpdate v0.2.1 — workflow autónomo (catálogo dinámico; actualiza todos los instalados).
 # Primera ejecución: publish=false. Publicar solo después de probar el ELF en PS5.
 name: Build HiddenKernel AutoUpdate
 on:
@@ -11,6 +11,7 @@ on:
   pull_request:
     paths:
       - 'autoupdate/**'
+      - 'tools/patch_autoupdate_021.py'
       - '.github/workflows/build-hkl-autoupdate.yml'
 permissions:
   contents: read
@@ -235,6 +236,46 @@ jobs:
           bm8gbGF1bmNoJykKZmluYWxseTogcy5zaHV0ZG93bigpO3Muc2VydmVyX2Nsb3NlKCkK
           HKL_SOURCE
           echo "0f82ed8d192857e32b9bbf61195b17941170654e3cd488e48a00fad0bd4ae882  autoupdate/test_host.py" | sha256sum -c -
+          base64 -d <<'HKL_SOURCE' > autoupdate/register.py
+          IiIiUmVnaXN0ZXIgYSB2ZXJpZmllZCwgYWxyZWFkeSBwdWJsaXNoZWQgcmVsZWFzZS4gUnVuIGF0IHJlcG9zaXRvcnkgcm9vdC4i
+          IiIKaW1wb3J0IGJhc2U2NCwgZGF0ZXRpbWUsIGhhc2hsaWIsIGpzb24sIG9zLCBwYXRobGliLCByZSwgc3lzCnJvb3Q9cGF0aGxp
+          Yi5QYXRoKCcuJyk7IGVsZj1yb290LydhdXRvdXBkYXRlL0hpZGRlbktlcm5lbC1BdXRvVXBkYXRlLmVsZicKdmVyc2lvbj1zeXMu
+          YXJndlsxXTsgYXNzZXJ0IHJlLmZ1bGxtYXRjaChyJ3ZcZCtcLlxkK1wuXGQrJyx2ZXJzaW9uKQpyZXBvPW9zLmVudmlyb25bJ0dJ
+          VEhVQl9SRVBPU0lUT1JZJ107IGFzc2VydCByZXBvLmxvd2VyKCk9PSdoaWRkZW5rZXJuZWxsYWIvcGxtLXJlcG9zaXRvcnknCnJh
+          dz1lbGYucmVhZF9ieXRlcygpOyBhc3NlcnQgcmF3Wzo1XT09YidceDdmRUxGXHgwMicgYW5kIHJhd1s1XT09MSBhbmQgaW50LmZy
+          b21fYnl0ZXMocmF3WzE4OjIwXSwnbGl0dGxlJyk9PTYyCnNoYT1oYXNobGliLnNoYTI1NihyYXcpLmhleGRpZ2VzdCgpOyB0YWc9
+          J2hpZGRlbmtlcm5lbC1hdXRvdXBkYXRlLScrdmVyc2lvbgp1cmw9ZidodHRwczovL2dpdGh1Yi5jb20ve3JlcG99L3JlbGVhc2Vz
+          L2Rvd25sb2FkL3t0YWd9L3tlbGYubmFtZX0nCmlkPSdoaWRkZW5rZXJuZWwtYXV0b3VwZGF0ZScKZW50cnk9ZGljdChpZD1pZCxp
+          Y29uX2tleT1pZCxuYW1lPSdIaWRkZW5LZXJuZWwgQXV0b1VwZGF0ZSAoRVhQRVJJTUVOVEFMKScsdmVyc2lvbj12ZXJzaW9uLGZp
+          bGVuYW1lPWVsZi5uYW1lLHVybD11cmwsc291cmNlX2RpcmVjdD11cmwsc291cmNlPWYnaHR0cHM6Ly9naXRodWIuY29tL3tyZXBv
+          fScsY2hlY2tzdW09c2hhLGxhc3RfdXBkYXRlPWRhdGV0aW1lLmRhdGV0aW1lLm5vdyhkYXRldGltZS50aW1lem9uZS51dGMpLmRh
+          dGUoKS5pc29mb3JtYXQoKSxjYXRlZ29yeT0nVVRJTElEQURFUycsZGVzY3JpcHRpb249J0FjdHVhbGl6YSB0b2RvcyBsb3MgcGF5
+          bG9hZHMgaW5zdGFsYWRvcyBkZXNkZSBIaWRkZW5LZXJuZWwgcXVlIGxhIEFQSSBvZmljaWFsIFBMRE1HUiAwLjYuNSsgcGVybWl0
+          YSwgaW5jbHVpZGFzIGJldGFzIGNhdGFsb2dhZGFzLiBObyBpbnN0YWxhIG51ZXZvcyBuaSBsb3MgZWplY3V0YS4gUGF5bG9hZCBN
+          YW5hZ2VyIHNlIGFjdHVhbGl6YSBwb3Igc2VwYXJhZG8uIEV4cGVyaW1lbnRhbDogcHJvYmFyIG1hbnVhbG1lbnRlIGFudGVzIGRl
+          IGhhYmlsaXRhciBhdXRvbG9hZDsgbGFzIGVudHJhZGFzIHlhIGF1dG9jYXJnYWRhcyB1c2Fyw6FuIGxhIG51ZXZhIHZlcnNpw7Nu
+          IGFsIHJlaW5pY2lhci4nKQpwPXJvb3QvJ3BheWxvYWRzLmpzb24nOyBqPWpzb24ubG9hZHMocC5yZWFkX3RleHQoKSk7IGl0ZW1z
+          PWpbJ3BheWxvYWRzJ107IGFzc2VydCBsZW4oe3hbJ2lkJ10gZm9yIHggaW4gaXRlbXN9KT09bGVuKGl0ZW1zKQpleGlzdGluZz1b
+          aSBmb3IgaSx4IGluIGVudW1lcmF0ZShpdGVtcykgaWYgeFsnaWQnXT09aWRdCmlmIGV4aXN0aW5nOgogICAgb2xkPXN0cihpdGVt
+          c1tleGlzdGluZ1swXV0uZ2V0KCd2ZXJzaW9uJywnJykpCiAgICBpZiBub3QgcmUuZnVsbG1hdGNoKHIndlxkK1wuXGQrXC5cZCsn
+          LG9sZCkgb3IgdHVwbGUobWFwKGludCxvbGRbMTpdLnNwbGl0KCcuJykpKSA+PSB0dXBsZShtYXAoaW50LHZlcnNpb25bMTpdLnNw
+          bGl0KCcuJykpKToKICAgICAgICByYWlzZSBTeXN0ZW1FeGl0KCdSZWZ1c2luZyBzYW1lL29sZGVyIG9yIHVua25vd24gdmVyc2lv
+          bicpCiAgICBpdGVtc1tleGlzdGluZ1swXV09ZW50cnkKZWxzZToKICAgIGluZGljZXM9W2kgZm9yIGkseCBpbiBlbnVtZXJhdGUo
+          aXRlbXMpIGlmIHguZ2V0KCdjYXRlZ29yeScpPT0nVVRJTElEQURFUyddOyBpdGVtcy5pbnNlcnQoaW5kaWNlc1stMV0rMSBpZiBp
+          bmRpY2VzIGVsc2UgbGVuKGl0ZW1zKSxlbnRyeSkKaXA9cm9vdC8naWNvbnMuanNvbic7IGljb25zPWpzb24ubG9hZHMoaXAucmVh
+          ZF90ZXh0KCkpOyBzdmc9JzxzdmcgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIiB3aWR0aD0iMTI4IiBoZWlnaHQ9
+          IjEyOCIgdmlld0JveD0iMCAwIDEyOCAxMjgiPjxyZWN0IHdpZHRoPSIxMjgiIGhlaWdodD0iMTI4IiByeD0iMjUiIGZpbGw9IiMx
+          MzI3NDYiLz48cGF0aCBkPSJNOTQgNTFBMzIgMzIgMCAxIDAgOTYgNzZNOTQgMjhWNTFINzEiIGZpbGw9Im5vbmUiIHN0cm9rZT0i
+          IzZjZTRkMCIgc3Ryb2tlLXdpZHRoPSI5IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48
+          cGF0aCBkPSJNNjQgNDRWODBNNDkgNjVMNjQgODBMNzkgNjUiIGZpbGw9Im5vbmUiIHN0cm9rZT0id2hpdGUiIHN0cm9rZS13aWR0
+          aD0iNiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PC9zdmc+JwppY29uc1snaWNvbnMn
+          XVtpZF09J2RhdGE6aW1hZ2Uvc3ZnK3htbDtiYXNlNjQsJytiYXNlNjQuYjY0ZW5jb2RlKHN2Zy5lbmNvZGUoKSkuZGVjb2RlKCkK
+          Zm9yIHBhdGgsb2JqIGluIFsocCxqKSwoaXAsaWNvbnMpXTogcGF0aC53cml0ZV90ZXh0KGpzb24uZHVtcHMob2JqLGVuc3VyZV9h
+          c2NpaT1GYWxzZSxpbmRlbnQ9MikrJ1xuJyxlbmNvZGluZz0ndXRmLTgnKQpwcmludCgnUmVnaXN0ZXJlZCcsaWQsc2hhKQo=
+          HKL_SOURCE
+          echo "df185ec611e9cd285e98549ee3c5b5ae7974e082c70c3fa92dcae2ac4207e4f8  autoupdate/register.py" | sha256sum -c -
+      - name: Apply AutoUpdate v0.2.1 changes
+        run: python3 tools/patch_autoupdate_021.py
       - name: Test mock API on Linux
         run: |
           sudo apt-get update
@@ -316,10 +357,12 @@ jobs:
           c2NpaT1GYWxzZSxpbmRlbnQ9MikrJ1xuJyxlbmNvZGluZz0ndXRmLTgnKQpwcmludCgnUmVnaXN0ZXJlZCcsaWQsc2hhKQo=
           HKL_SOURCE
           echo "df185ec611e9cd285e98549ee3c5b5ae7974e082c70c3fa92dcae2ac4207e4f8  autoupdate/register.py" | sha256sum -c -
+      - name: Apply AutoUpdate v0.2.1 registration changes
+        run: python3 tools/patch_autoupdate_021.py --register-only
       - name: Verify and register candidate locally
         run: |
           (cd autoupdate && sha256sum -c HiddenKernel-AutoUpdate.elf.sha256)
-          python3 autoupdate/register.py v0.2.0
+          python3 autoupdate/register.py v0.2.1
       - name: Publish immutable release and catalog
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -327,11 +370,11 @@ jobs:
           set -euo pipefail
           git fetch origin main
           test "$(git rev-parse HEAD)" = "$(git rev-parse origin/main)"
-          tag=hiddenkernel-autoupdate-v0.2.0
+          tag=hiddenkernel-autoupdate-v0.2.1
           if gh release view "$tag" >/dev/null 2>&1; then echo 'Release exists; review manually'; exit 1; fi
-          gh release create "$tag" autoupdate/HiddenKernel-AutoUpdate.elf autoupdate/HiddenKernel-AutoUpdate.elf.sha256 --target "$GITHUB_SHA" --title 'HiddenKernel AutoUpdate v0.2.0 (experimental)' --notes 'PLDMGR 0.6.5+; all eligible installed HiddenKernel payloads, including catalogued betas; no launch; manager itself excluded by API. Enable autoload only after testing.' --prerelease
+          gh release create "$tag" autoupdate/HiddenKernel-AutoUpdate.elf autoupdate/HiddenKernel-AutoUpdate.elf.sha256 --target "$GITHUB_SHA" --title 'HiddenKernel AutoUpdate v0.2.1 (experimental)' --notes 'PLDMGR 0.6.5+; all eligible installed HiddenKernel payloads, including catalogued betas; refreshes PLDMGR cache once per source per run, diagnoses outdated catalogs, saves /data/hiddenkernel-autoupdate.log; no launch; manager itself excluded by API. Enable autoload only after testing.' --prerelease
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add payloads.json icons.json
-          git commit -m 'Register HiddenKernel AutoUpdate v0.2.0'
+          git commit -m 'Register HiddenKernel AutoUpdate v0.2.1'
           git push origin HEAD:main
