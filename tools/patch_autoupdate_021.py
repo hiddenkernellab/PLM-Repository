@@ -2,6 +2,7 @@
 """Patch the checksum-verified AutoUpdate 0.2.0 sources for 0.2.1."""
 from pathlib import Path
 import hashlib
+import sys
 
 def load(name, sha):
     p=Path("autoupdate")/name
@@ -11,6 +12,14 @@ def load(name, sha):
 def rep(s,a,b):
     assert s.count(a)==1, a
     return s.replace(a,b)
+
+# Registration is kept behind the original physical-test/manual publish gate.
+p,s=load("register.py","df185ec611e9cd285e98549ee3c5b5ae7974e082c70c3fa92dcae2ac4207e4f8")
+s=rep(s,"incluidas betas catalogadas. No instala nuevos ni los ejecuta.","incluidas betas catalogadas. Refresca el catalogo mediante la API y registra resultados en /data/hiddenkernel-autoupdate.log. No instala nuevos ni los ejecuta.")
+p.write_text(s)
+
+if "--register-only" in sys.argv:
+    sys.exit(0)
 
 p,s=load("main.c","bfa2f02ca27878ad4c418a1fbd82b6766eb5b137769bf741c35929296c71a12d")
 s=rep(s,"AutoUpdate 0.2.0","AutoUpdate 0.2.1")
@@ -136,7 +145,3 @@ s=rep(s,"subprocess.run([binary,'--dry-run'],check=True,timeout=10); assert not 
 s=rep(s,"expected=['ps5upload','kstuff-ng'","expected=['ps5upload','hiddenkernel-4stores','kstuff-ng'")
 p.write_text(s)
 
-# Registration is kept behind the original physical-test/manual publish gate.
-p,s=load("register.py","df185ec611e9cd285e98549ee3c5b5ae7974e082c70c3fa92dcae2ac4207e4f8")
-s=rep(s,"incluidas betas catalogadas. No instala nuevos ni los ejecuta.","incluidas betas catalogadas. Refresca el catalogo mediante la API y registra resultados en /data/hiddenkernel-autoupdate.log. No instala nuevos ni los ejecuta.")
-p.write_text(s)
