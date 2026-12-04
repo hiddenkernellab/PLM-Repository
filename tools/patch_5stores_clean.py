@@ -55,7 +55,7 @@ static int add_copy(old_copy *old,int *count,const char *root,const char *name,i
  logline("FOUND: %s",path);return 0;
 }
 static int collect_root(const char *titleid,const char *filename,int zip,old_copy *old,int *count,const char *r,const char *volume){
- const char *suffixes[]={".ffpkg",".exfat",".ffpfs",".ffpfsc"};
+ const char *suffixes[]={".ffpkg",".exfat",".ffpfs",".ffpfsc",".zip"};
  int k=real_kind(r);
  if(!k)return 0;
  if(k!=2)return -1;
@@ -75,9 +75,11 @@ static int collect_root(const char *titleid,const char *filename,int zip,old_cop
       add_copy(old,count,r,"Overdrive.ffpkg",1,volume))return -1;
   }
   if(!strcmp(titleid,"PPSA11453")){
-   if(add_copy(old,count,r,"PPSA01453",2,volume)||
-      add_copy(old,count,r,"PPSA01453.ffpkg",1,volume)||
-      add_copy(old,count,r,"PPSA01453.exfat",1,volume))return -1;
+   if(add_copy(old,count,r,"PPSA01453",2,volume))return -1;
+   for(unsigned j=0;j<sizeof(suffixes)/sizeof(suffixes[0]);j++){
+    char name[128];if(snprintf(name,sizeof name,"PPSA01453%s",suffixes[j])>=(int)sizeof name)return -1;
+    if(add_copy(old,count,r,name,1,volume))return -1;
+   }
   }
   if(!strcmp(titleid,"PPSA99177")||!strcmp(titleid,"PPSA11453")){
    /* Shared historical ID: do not guess ownership. */
@@ -144,7 +146,7 @@ static int clean_install(const char *part,const char *filename,const char *title
     snprintf(dest,sizeof dest,"%s/%s",ROOT,zip?titleid:filename)>=(int)sizeof dest)goto done;
  /* Download digest has already been checked. Extract and verify before moving any old copy. */
  if(zip){
-  if(mkdir(stage,0700)||unzip_prospero(part,stage)){logline("ZIP staging failed");goto done;}
+  if(mkdir(stage,0700)||unzip_store(part,stage,titleid)){logline("ZIP staging failed");goto done;}
  }else{
   if(rename(part,stage)||file_sha(stage,check)||strcmp(check,digest)){logline("Image staging failed");goto done;}
  }
@@ -186,22 +188,49 @@ done:
 
 ''' + s[end:]
 s = s.replace('"Overdrive.exfat","Overdrive",0', '"Overdrive.exfat","PPSA99058",0')
-s = s.replace('"PPSA01453.ffpkg","PPSA01453",0', '"PPSA11453.exfat","PPSA11453",0')
+s = s.replace('"PPSA01453.ffpkg","PPSA01453",0', '"PPSA11453.zip","PPSA11453",1')
+# Generalize the existing checked ZIP extraction to a single expected Title ID.
+s = s.replace("static int unzip_prospero(const char*zip,const char*staged){", "static int unzip_store(const char*zip,const char*staged,const char*titleid){\n char prefix[32],eboot[64];\n if(strlen(titleid)!=9||snprintf(prefix,sizeof prefix,\"%s/\",titleid)!=10||snprintf(eboot,sizeof eboot,\"%s/eboot.bin\",titleid)!=19)return -1;")
+s = s.replace('strncmp(rel,"PPSA99000/",10)', 'strncmp(rel,prefix,10)')
+s = s.replace('strcmp(rel,"PPSA99000/eboot.bin")','strcmp(rel,eboot)')
+s = s.replace('Prospero ZIP missing eboot.bin','Store ZIP missing eboot.bin')
+assert "static int unzip_store(" in s and "strncmp(rel,prefix,10)" in s and "strcmp(rel,eboot)" in s
+
 # Do not silently downgrade when a new release changes its asset name.
 s = s.replace('/releases?per_page=12', '/releases/latest')
 start = s.index(" const char *root=ROOT;int other_format=0;")
 end = s.index(" if(get_asset(",start)
 s = s[:start]+s[end:]
+# Use the known official full-install ZIP first; fall back only to a full image
+# with the same current ID in the latest release. Never use update.zip or ELF.
+old = ' if(get_asset(e->repo,e->file,url,expect)){logline("Cannot locate official release of %s",e->title);return -1;}'
+new = r''' const char *file=e->file;int zip=e->zip;
+ if(get_asset(e->repo,file,url,expect)){
+  if(strcmp(e->titleid,"PPSA11453")){
+   logline("Cannot locate official release of %s",e->title);return -1;
+  }
+  file="PPSA11453.ffpkg";zip=0;
+  if(get_asset(e->repo,file,url,expect)){
+   file="PPSA11453.exfat";
+   if(get_asset(e->repo,file,url,expect)){
+    logline("Cannot locate full official release of %s",e->title);return -1;
+   }
+  }
+ }
+ logline("SELECTED ASSET: %s",file);'''
+assert old in s
+s=s.replace(old,new)
+s=s.replace('TMP_ROOT "/%s.part",e->file','TMP_ROOT "/%s.part",file')
 start = s.index(" int rc;\n if(e->zip){",s.index("static int install_one"))
 end = s.index(" return rc;",start)
-s = s[:start]+r''' int rc=clean_install(part,e->file,e->titleid,e->zip,actual);
+s = s[:start]+r''' int rc=clean_install(part,file,e->titleid,zip,actual);
  unlink(part);
  if(rc==0)logline("INSTALLED: %s",e->title);
  else logline("FAILED: %s; see recovery log",e->title);
  char msg[160];snprintf(msg,sizeof msg,"%s: %s",e->title,rc?"ERROR":"instalacion limpia OK");notify(msg);
 '''+s[end:]
 s = s.replace('if(ensure_dir(ROOT)||ensure_dir(TMP_ROOT))','if(ensure_dir(ROOT)||real_kind(ROOT)!=2||ensure_dir(TMP_ROOT)||real_kind(TMP_ROOT)!=2||chmod(TMP_ROOT,0700))')
-s = s.replace('5 Stores v1.2 dual-path','5 Stores v1.3.1 external-scan')
+s = s.replace('5 Stores v1.2 dual-path','5 Stores v1.3.2 BlackBox formats')
 s = s.replace('for(unsigned i=0;i<sizeof(targets)/sizeof(targets[0]);i++){\n  if(install_one(&targets[i]))fail++;else ok++;\n }', '''for(unsigned i=0;i<sizeof(targets)/sizeof(targets[0]);i++){
   if(install_one(&targets[i]))fail++;else ok++;
  }''')
