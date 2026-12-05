@@ -16,34 +16,6 @@
       "id": "hkl-manager-updater"
     },
     {
-      "id": "kstuff-lite",
-      "icon_key": "kstuff-lite",
-      "name": "KStuff Lite (EchoStretch)",
-      "version": "v1.11",
-      "filename": "kstuff-lite-1.11.elf",
-      "url": "https://github.com/EchoStretch/kstuff-lite/releases/download/v1.11/kstuff.elf",
-      "source_direct": "https://github.com/EchoStretch/kstuff-lite/releases/download/v1.11/kstuff.elf",
-      "source": "https://github.com/EchoStretch/kstuff-lite/releases",
-      "checksum": "ab9a6cb4d3b1daf139d4d646e402b1cf569071acd64599c936d7a3a6164dc779",
-      "last_update": "2026-09-20",
-      "category": "ESENCIALES",
-      "description": "KStuff Lite de EchoStretch. v1.11: firmware 1.00-13.60 declarado por el autor; no equivale a compatibilidad universal de aplicaciones. BETA. No ejecutar dos versiones de KStuff ni combinar con un HEN que ya lo cargue. Para diagnosticar fallos, probar por separado en una sesión limpia, sin autoload. No sustituye a un gestor de montaje. Rama Drakmor 1.15 Test3 NO recomendada: reportes de kernel panic y corrupción de almacenamiento; sin validación propia."
-    },
-    {
-      "id": "kstuff-lite-110",
-      "icon_key": "kstuff-lite-110",
-      "name": "KStuff Lite 1.10 (alternativa)",
-      "version": "v1.10",
-      "filename": "kstuff-lite-1.10.elf",
-      "url": "https://github.com/EchoStretch/kstuff-lite/releases/download/v1.10/kstuff.elf",
-      "source_direct": "https://github.com/EchoStretch/kstuff-lite/releases/download/v1.10/kstuff.elf",
-      "source": "https://github.com/EchoStretch/kstuff-lite/releases",
-      "checksum": "82cbb1e70f8a562317d6b65269cf6aa0d7d94e22df4f1ac89a260ca0ec261252",
-      "last_update": "2026-08-12",
-      "category": "ESENCIALES",
-      "description": "Alternativa oficial anterior de EchoStretch; v1.10 Beta, firmware 3.00-12.70 declarado por el autor. Sólo alternativa de diagnóstico si 1.11 resulta inestable. No garantiza compatibilidad de aplicaciones. No ejecutar junto a otro KStuff ni a un HEN que lo incorpore. No autocargar sin prueba."
-    },
-    {
       "name": "nanoDNS",
       "filename": "nanoDNS_0.4.elf",
       "url": "https://github.com/drakmor/nanoDNS/releases/download/0.4/nanodns.elf",
@@ -72,48 +44,6 @@
       "id": "shadowmountplus"
     },
     {
-      "id": "davinci-core",
-      "icon_key": "davinci-core",
-      "name": "DaVinci Core (EXPERIMENTAL)",
-      "version": "v1.0.1",
-      "filename": "Davinci-Core-v1.0.elf",
-      "url": "https://github.com/B4ckd0orl/davinci-core/releases/download/v1.0.1/Davinci-Core-v1.0.elf",
-      "source_direct": "https://github.com/B4ckd0orl/davinci-core/releases/download/v1.0.1/Davinci-Core-v1.0.elf",
-      "source": "https://github.com/B4ckd0orl/davinci-core/releases",
-      "checksum": "756ab6da634fe148f96d02ec0558a3283cc6304f834f1b90938f4d712ba0c505",
-      "last_update": "2026-11-29",
-      "category": "HEN / AIO",
-      "description": "EXPERIMENTAL, NO AUTOCARGAR. AIO con motor nativo de FPKG de depuración compatibles, biblioteca, montajes, instalador desde USB/disco externo y panel web 8097. v1.0.0 integra y arranca KStuff Lite 1.11 y ShadowMountPlus 1.7beta10. Requiere jailbreak y elfldr; no cargar junto a KStuff, ShadowMountPlus, Kraken u otro HEN/montador equivalente. Comenzar en sesión limpia. No garantiza compatibilidad universal de firmware, firmas ni juegos. No admite de forma general PKG comerciales cifrados ni fusión de actualizaciones/DLC. No se ha probado en nuestra PS5. Revisar notas de cada nueva versión antes de usar."
-    },
-    {
-      "name": "etaHEN",
-      "filename": "etaHEN_2.5B.bin",
-      "url": "https://github.com/etaHEN/etaHEN/releases/download/2.5B/etaHEN-2.5B.bin",
-      "source": "https://github.com/etaHEN/etaHEN/releases",
-      "source_direct": "https://github.com/etaHEN/etaHEN/releases/download/2.5B/etaHEN-2.5B.bin",
-      "description": "HEN AIO con Toolbox, plugins, trucos y servicios integrados. ESTADO: ESTABILIDAD NO DOCUMENTADA. COMPATIBILIDAD: hasta FW 10.01.",
-      "last_update": "2025-12-25",
-      "version": "2.5B",
-      "category": "HEN / AIO",
-      "checksum": "4845cac45095361b8983b14d6690622183b0dcfbf6d7fda16e161aa91ff0531e",
-      "icon_key": "etahen",
-      "id": "etahen"
-    },
-    {
-      "id": "hyperhen",
-      "icon_key": "hyperhen",
-      "name": "HyperHEN (EXPERIMENTAL)",
-      "version": "HYPERHEN_V0_9_5",
-      "filename": "HyperHEN-v0.9.5.elf",
-      "url": "https://github.com/Michele-M-Media/HYPERHEN/releases/download/HYPERHEN_V0_9_5/HyperHEN-v0.9.5.elf",
-      "source_direct": "https://github.com/Michele-M-Media/HYPERHEN/releases/download/HYPERHEN_V0_9_5/HyperHEN-v0.9.5.elf",
-      "source": "https://github.com/Michele-M-Media/HYPERHEN/releases",
-      "checksum": "dbdecc6187bd43a1f3e84c47874c50c8546673accc969918340c7522a3bb299e",
-      "last_update": "2026-11-03",
-      "category": "HEN / AIO",
-      "description": "EXPERIMENTAL, NO AUTOCARGAR. HEN/AIO con HyperCore, Toolbox, automontaje, HyperDPI y HyperDeck. v0.9.5 integra ShadowMountPlus 1.7 beta11 y declara 67 perfiles exactos, no todos probados. Requiere jailbreak y elfldr; 9.40, 12.70, 13.00, 13.20 y 13.60 requieren Bypervisor específico y su secuencia de reposo/reanudación según documentación oficial. 11.60-12.60: perfiles exactos sin PPR; 13.40/13.42: modo Lite restringido. No combinar con otros HEN, KStuff ni montadores independientes. Desactivar Hyper (asistente IA) antes de juegos exigentes; consumo de RAM y latencia experimental. Revisar notas de cada release y firmware; sin prueba propia en PS5."
-    },
-    {
       "name": "OnionHEN",
       "filename": "OnionHEN.elf",
       "url": "https://github.com/aydencharles/onionHEN/releases/download/v0.9.0/OnionHEN.elf",
@@ -126,20 +56,6 @@
       "checksum": "1f1f7c883d5d998be1d95d7d80b718f85180f8156f257661b0f445a7c6b7c212",
       "id": "onionhen",
       "icon_key": "onionhen"
-    },
-    {
-      "id": "elfldr",
-      "icon_key": "elfldr",
-      "name": "elfldr (cargador de payloads)",
-      "version": "v0.28",
-      "filename": "elfldr-ps5.elf",
-      "url": "https://github.com/ps5-payload-dev/elfldr/releases/download/v0.28/elfldr-ps5.elf",
-      "source_direct": "https://github.com/ps5-payload-dev/elfldr/releases/download/v0.28/elfldr-ps5.elf",
-      "source": "https://github.com/ps5-payload-dev/elfldr/releases",
-      "checksum": "66968bae6159d8fb06125fcd43fb99cf64d6bfdf730c70f37a6f5d056ff63458",
-      "last_update": "2026-11-19",
-      "category": "SISTEMA",
-      "description": "Cargador ELF oficial de ps5-payload-dev (puerto 9021). No es necesario si ya está activo. No relanzar ni autocargar sin comprobar la configuración."
     },
     {
       "id": "fan-target-80c",
@@ -282,48 +198,6 @@
       "id": "pkg-manager"
     },
     {
-      "name": "APR Emu Updater",
-      "filename": "apr_emu_updater_v2.0.6.elf",
-      "url": "https://github.com/tsuramatsu1/apr-emu-updater/releases/download/v2.0.6/apr_emu_updater_v2.0.6.elf",
-      "source": "https://github.com/tsuramatsu1/apr-emu-updater/releases",
-      "source_direct": "https://github.com/tsuramatsu1/apr-emu-updater/releases/download/v2.0.6/apr_emu_updater_v2.0.6.elf",
-      "description": "Gestiona APR Emu por juego y su uso junto con ShadowMountPlus. ESTADO: ESTABILIDAD NO DOCUMENTADA.",
-      "last_update": "2026-08-29",
-      "version": "v2.0.6",
-      "category": "JUEGOS / COMPATIBILIDAD",
-      "checksum": "4f04464283a6a551883e40e36b59134ecad0e38ecbb7ea89cbec3f91a3bd9122",
-      "icon_key": "apr-emu-updater",
-      "id": "apr-emu-updater"
-    },
-    {
-      "id": "ps5-60fps",
-      "icon_key": "ps5-60fps",
-      "name": "fps60 (PS5 60 FPS)",
-      "filename": "fps60.elf",
-      "version": "v1.0.0",
-      "url": "https://github.com/eladharels/ps5-60FPS/releases/download/v1.0.0/fps60.elf",
-      "source": "https://github.com/eladharels/ps5-60FPS/releases",
-      "source_direct": "https://github.com/eladharels/ps5-60FPS/releases/download/v1.0.0/fps60.elf",
-      "checksum": "5331ebf1b69cd272a0491f899b14ca5d59240adee2e69078631473070ddeca9b",
-      "last_update": "2026-10-16",
-      "category": "JUEGOS / COMPATIBILIDAD",
-      "description": "Aplica en memoria parches de 60 FPS para versiones concretas de juegos PS4/PS5; panel web puerto 8060, sin alterar archivos. El autor confirma pruebas reales en Gravity Rush 2 (01.11) y The Order: 1886 (01.02, posibles softlocks). Otros parches comunitarios no probados; usar manualmente."
-    },
-    {
-      "id": "gtavi-fps-unlocker",
-      "icon_key": "gtavi-fps-unlocker",
-      "name": "GTA VI FPS Unlocker (HSgod)",
-      "version": "v1.32",
-      "filename": "GTAVI.UnlockFPS_v1.32.elf",
-      "url": "https://github.com/HSgod/ps5-fpsunlocker-gta6/releases/download/v1.32/GTAVI.UnlockFPS_v1.32.elf",
-      "source_direct": "https://github.com/HSgod/ps5-fpsunlocker-gta6/releases/download/v1.32/GTAVI.UnlockFPS_v1.32.elf",
-      "source": "https://github.com/HSgod/ps5-fpsunlocker-gta6/releases",
-      "checksum": "4bd91739f26f1ac02bd8ca89ff2daccf1131e7b15ef500e7b3c8a62bde320992",
-      "last_update": "2026-12-02",
-      "category": "JUEGOS / COMPATIBILIDAD",
-      "description": "EXPERIMENTAL: parche en memoria de GTA VI de HSgod. v1.13 documenta PPSA01547, PPSA29660 y PPSA38500, juego v01.002.001. Configura objetivo de 30-120 FPS y resolución interna (25-100%; 0 original), corrige delta-time y ofrece modo daemon opcional. No garantiza 60 FPS constantes. Usar antes de iniciar el juego, con daemon=0 y reflexiones RT activadas inicialmente. Desactivar RT es experimental y puede producir errores visuales. No autocargar ni combinar con otros parches FPS del mismo juego. Verificar versión del juego, compatibilidad y notas de cada release; sin prueba propia en PS5."
-    },
-    {
       "id": "kraken-mount",
       "name": "Kraken Mount",
       "filename": "kraken-mount.elf",
@@ -332,24 +206,10 @@
       "url": "https://github.com/quer3q/kraken-mount/releases/download/v0.4.4/kraken-mount.elf",
       "source_direct": "https://github.com/quer3q/kraken-mount/releases/download/v0.4.4/kraken-mount.elf",
       "source": "https://github.com/quer3q/kraken-mount/releases",
-      "description": "Kraken Mount v0.4.4, gestor de biblioteca y montaje. Desde v0.4.0: biblioteca de aplicaciones instaladas, mejoras de interfaz y gestión de compatibilidad. No ejecutar simultáneamente con ShadowMountPlus u otro gestor equivalente sin validación. Requiere entorno homebrew y elfldr. No autocargar sin prueba.",
+      "description": "Kraken Mount v0.4.4, gestor de biblioteca y montaje. Desde v0.4.0: biblioteca de aplicaciones instaladas, mejoras de interfaz y gestión de compatibilidad. No ejecutar simultáneamente con ShadowMountPlus u otro gestor equivalente sin validación. Requiere entorno homebrew y elfldr. No autocargar sin prueba. EN VIGILANCIA: no autocargar; revisar estabilidad, compatibilidad y aceptación comunitaria antes de recomendar.",
       "last_update": "2026-12-02",
       "checksum": "196d13b899063901ddad9fa0b9f571a6db9c363874feceb2bbada1ad7b91e820",
       "icon_key": "kraken-mount"
-    },
-    {
-      "name": "LZ4 Compression",
-      "filename": "lz4-compression.elf",
-      "url": "https://github.com/theghostonline/PS5-LZ4-Compression/releases/download/v1.5.0/lz4-compression.elf",
-      "source": "https://github.com/theghostonline/PS5-LZ4-Compression/releases",
-      "source_direct": "https://github.com/theghostonline/PS5-LZ4-Compression/releases/download/v1.5.0/lz4-compression.elf",
-      "description": "Compresion LZ4 de juegos PS5 para APR-EMU. Requiere app PPSA99420 del ZIP oficial; el ELF no instala la interfaz. No borrar originales sin comprobar; no autocargar.",
-      "last_update": "2026-10-14",
-      "version": "v1.5.0",
-      "category": "JUEGOS / COMPATIBILIDAD",
-      "checksum": "edb4f2c5922bea293cc5c5354bd301fb0bde48856c0d2a8d115801d3c778b3f1",
-      "icon_key": "lz4-compression",
-      "id": "lz4-compression"
     },
     {
       "name": "PS4Mount",
@@ -394,20 +254,6 @@
       "description": "Gestor de archivos e imágenes para copias de seguridad propias en PS5. Ediciones o conversiones pueden ser irreversibles; verificar respaldos y espacio libre. No autocargar."
     },
     {
-      "name": "PS5 Game Compressor",
-      "filename": "PS5-Game-Compressor_v1.1.1.elf",
-      "url": "https://github.com/gcoding97/PS5-Game-Compressor/releases/download/v1.1.1/game-compressor.elf",
-      "source": "https://github.com/gcoding97/PS5-Game-Compressor/releases",
-      "source_direct": "https://github.com/gcoding97/PS5-Game-Compressor/releases/download/v1.1.1/game-compressor.elf",
-      "description": "Fork mantenido de PS5 Game Compressor para comprimir, descomprimir, validar y reparar juegos usados con ShadowMountPlus. ESTADO: ESTABLE.",
-      "last_update": "2026-10-02",
-      "version": "v1.1.1",
-      "category": "JUEGOS / COMPATIBILIDAD",
-      "checksum": "5fec05b8a3cb89bafbc97970d5d68d9f31e6fcde873b5523243890e50836592b",
-      "icon_key": "ps5-game-compressor",
-      "id": "ps5-game-compressor"
-    },
-    {
       "name": "HiddenKernel 5 Stores",
       "filename": "HiddenKernel-4Stores.elf",
       "url": "https://github.com/hiddenkernellab/PLM-Repository/releases/download/hiddenkernel-4stores-current/HiddenKernel-4Stores.elf",
@@ -420,20 +266,6 @@
       "checksum": "4a167211210f9f1bb6f823fe497552426217bc5f1d92fb59241b8c0074be4d2f",
       "icon_key": "hiddenkernel-4stores",
       "id": "hiddenkernel-4stores"
-    },
-    {
-      "name": "Orbit Store",
-      "filename": "orbit_store.elf",
-      "url": "https://github.com/saawant12/orbit-store-ps5/releases/download/v1.9.7/orbit_store.elf",
-      "source": "https://github.com/saawant12/orbit-store-ps5/releases",
-      "source_direct": "https://github.com/saawant12/orbit-store-ps5/releases/download/v1.9.7/orbit_store.elf",
-      "description": "Orbit Store v1.9.7: gestor de descargas con extraccion ZIP/RAR/7z, control de descargas y soporte USB. ESTADO: BETA; revisar los cambios upstream antes de autocargar.",
-      "last_update": "2026-11-23",
-      "version": "v1.9.7",
-      "category": "DESCARGAS / TIENDAS",
-      "checksum": "4e62fd3f7ab9f81686b22d0f641048ea8a044206fa6a00dc1c87ad7a2ad97f99",
-      "icon_key": "orbit-store",
-      "id": "orbit-store"
     },
     {
       "name": "PatchDL",
@@ -478,90 +310,6 @@
       "description": "Instalador de tienda de ports recompilados, emuladores y homebrew. Requiere K-Stuff, elfldr 9021 y ShadowMountPlus 1.7 beta5 o superior. Los juegos requieren sus propios archivos legales. Consultar las notas de la version actual antes de autocargar."
     },
     {
-      "name": "FBNeo PS5",
-      "filename": "FBNeoPS5-v2.4.elf",
-      "url": "https://github.com/MisterTemaki/fbneo-ps5/releases/download/v2.4/FBNeoPS5-v2.4.elf",
-      "source": "https://github.com/MisterTemaki/fbneo-ps5/releases",
-      "source_direct": "https://github.com/MisterTemaki/fbneo-ps5/releases/download/v2.4/FBNeoPS5-v2.4.elf",
-      "description": "Emulador arcade nativo PS5. Desde v1.9, ID PPSA99924; conserva datos en /data/fbneo. Si existe el antiguo PPSA99012, identificarlo antes de borrar. El catálogo anterior requiere elfldr y ShadowMountPlus; verificar dependencias y compatibilidad de la release actual.",
-      "last_update": "2026-11-10",
-      "version": "v2.4",
-      "category": "EMULADORES",
-      "checksum": "cc666b4a6282ad3c49182e28e7356934b444d661372d450a42521a34ce39a41e",
-      "id": "fbneo-ps5",
-      "icon_key": "fbneo-ps5"
-    },
-    {
-      "name": "Genesis Plus GX PS5",
-      "filename": "GenesisPlusGXPS5-v2.2.2.elf",
-      "url": "https://github.com/MisterTemaki/genplusgxPS5/releases/download/v2.2.2/GenesisPlusGXPS5-v2.2.2.elf",
-      "source": "https://github.com/MisterTemaki/genplusgxPS5/releases",
-      "source_direct": "https://github.com/MisterTemaki/genplusgxPS5/releases/download/v2.2.2/GenesisPlusGXPS5-v2.2.2.elf",
-      "description": "Emulador nativo Mega Drive, Sega CD, Master System y Game Gear. Incluye instalador y helper. El catálogo anterior requiere KStuff y ShadowMountPlus; verificar dependencias actuales. No autocargar sin prueba.",
-      "last_update": "2026-11-29",
-      "version": "v2.2.2",
-      "category": "EMULADORES",
-      "checksum": "c1902688add945de0a029302cdef80b5328a6cc7f8d1d14e254329110cc907c7",
-      "icon_key": "genesis-plus-gx-ps5",
-      "id": "genesis-plus-gx-ps5"
-    },
-    {
-      "name": "PS5SX2 Helper",
-      "filename": "PS5SXHelper.elf",
-      "url": "https://github.com/Swordpdf/PS5SX2/releases/download/vk-285-171/PS5SXHelper.elf",
-      "source": "https://github.com/Swordpdf/PS5SX2/releases",
-      "source_direct": "https://github.com/Swordpdf/PS5SX2/releases/download/vk-285-171/PS5SXHelper.elf",
-      "description": "PS5SX2 2.10: helper para permisos, montaje /data y mosaicos de DVD PS2 con ShadowMountPlus. Sustituye el bot 2.03. Cargar despues de ShadowMountPlus. No cargar varios helpers a la vez; no apagar con disco insertado: riesgo kernel panic.",
-      "last_update": "2026-10-14",
-      "version": "2.10 (vk-285-171)",
-      "category": "EMULADORES",
-      "checksum": "9fa809eb10e1fe5149b2d031f55497d7b050e950ec5aec38bac7ebe1ef6da153",
-      "icon_key": "ps5sx2-helper",
-      "id": "ps5sx2-helper"
-    },
-    {
-      "name": "PS5SX2 Installer",
-      "filename": "PS5SX2Installer.elf",
-      "url": "https://github.com/Swordpdf/PS5SX2/releases/download/vk-285-171/PS5SX2Installer.elf",
-      "source": "https://github.com/Swordpdf/PS5SX2/releases",
-      "source_direct": "https://github.com/Swordpdf/PS5SX2/releases/download/vk-285-171/PS5SX2Installer.elf",
-      "description": "Instalador oficial PS5SX2 2.10. Descarga e instala la aplicacion; usar junto con PS5SXHelper.elf. No autocargar.",
-      "last_update": "2026-10-14",
-      "version": "2.10 (vk-285-171)",
-      "category": "EMULADORES",
-      "checksum": "6b1be3ea24ec8144b27b2a1f3e279cd17574f3093e9431abf8579dcc6c0bfae9",
-      "icon_key": "ps5sx2-installer",
-      "id": "ps5sx2-installer"
-    },
-    {
-      "name": "Snes9x PS5",
-      "filename": "Snes9xPS5-v2.11.elf",
-      "url": "https://github.com/MisterTemaki/snes9xPS5/releases/download/v2.11/Snes9xPS5-v2.11.elf",
-      "source": "https://github.com/MisterTemaki/snes9xPS5/releases",
-      "source_direct": "https://github.com/MisterTemaki/snes9xPS5/releases/download/v2.11/Snes9xPS5-v2.11.elf",
-      "description": "Instalador y helper del emulador nativo Super Nintendo para PS5. v2.2: descarga de caratulas en segundo plano, inicio inmediato y sin reinicios. Incluye shaders CRT y ScaleFX, MSU-1, DualSense, guardados y ROMs USB. Requiere kstuff, ShadowMountPlus y elfldr. ESTADO: EN PRUEBAS. Consultar las notas de la version actual antes de autocargar.",
-      "last_update": "2026-10-31",
-      "version": "v2.11",
-      "category": "EMULADORES",
-      "checksum": "bb3d2fcb53500551bf9b0314444939fee08970c29ef11f07bbe12737bd8c9c83",
-      "icon_key": "snes9x-ps5",
-      "id": "snes9x-ps5"
-    },
-    {
-      "name": "XPSemu Helper",
-      "filename": "xpsemu-helper.elf",
-      "url": "https://github.com/ZiZc3/XPSemu/releases/download/Alpha-2.1/helper.elf",
-      "source": "https://github.com/ZiZc3/XPSemu/releases",
-      "source_direct": "https://github.com/ZiZc3/XPSemu/releases/download/Alpha-2.1/helper.elf",
-      "description": "Helper para XPSemu, emulador nativo de Xbox original en PS5. Alpha 2 elimina whitelist y admite juegos en USB. Cargar junto con kstuff; evitar cargar simultaneamente helpers equivalentes. ESTADO: EXPERIMENTAL.",
-      "last_update": "2026-10-10",
-      "version": "Alpha-2.1",
-      "category": "EMULADORES",
-      "checksum": "31c8a3479937e310f758d36d87c937c91ae942921fa4645473b3d228a7d88959",
-      "icon_key": "xpsemu-helper",
-      "id": "xpsemu-helper"
-    },
-    {
       "id": "hearbridge",
       "icon_key": "hearbridge",
       "name": "HearBridge PS5",
@@ -590,34 +338,6 @@
       "id": "librepadps5"
     },
     {
-      "name": "PoorDS4",
-      "filename": "PoorDS4_v0.2.0.elf",
-      "url": "https://nexgen999.github.io/evoX-CoreOS/payloads/ps5_pad_utility/PoorDS4/v0.2.0/PoorDS4_v0.2.0.elf",
-      "source": "https://github.com/ItsBlurf/PoorDS4/releases",
-      "source_direct": "https://nexgen999.github.io/evoX-CoreOS/payloads/ps5_pad_utility/PoorDS4/v0.2.0/PoorDS4_v0.2.0.elf",
-      "description": "PoorDS4 v0.2.0: puente para usar mandos DualShock 4 en juegos y homebrew PS5. Corrige desconexiones falsas, asignacion de mandos entre jugadores, reconexion y compatibilidad con emuladores. Atajo L1+R1+L2+R2 para reiniciar deteccion. Antes de actualizar una instancia activa, detenerla con PoorDS4-stop.elf de la MISMA version. Probado en FW 11.60; en otros firmwares comprobar manualmente. No autocargar hasta verificar. SHA-256 del espejo evoX-CoreOS.",
-      "last_update": "2026-10-21",
-      "version": "v0.2.0",
-      "category": "MANDOS / AUDIO",
-      "checksum": "c5f257ca2bf2f95949d09f95dd6feb3353b2ad37e24c972d09fccc3beb11301c",
-      "icon_key": "poords4",
-      "id": "poords4"
-    },
-    {
-      "name": "CheatRunner",
-      "filename": "CheatRunner.elf",
-      "url": "https://github.com/notmaj0r/CheatRunner/releases/download/v0.18.1/CheatRunner.elf",
-      "source": "https://github.com/notmaj0r/CheatRunner/releases",
-      "source_direct": "https://github.com/notmaj0r/CheatRunner/releases/download/v0.18.1/CheatRunner.elf",
-      "description": "Trainer de cheats con interfaz web local, separado de los HEN/AIO. ESTADO: ESTABILIDAD NO DOCUMENTADA. Consultar las notas de la version actual antes de autocargar.",
-      "last_update": "2026-11-03",
-      "version": "v0.18.1",
-      "category": "TRUCOS / PARTIDAS",
-      "checksum": "80535260027983f09fc9d131e11e13591de61ef5eeea458825598263862d2ce8",
-      "icon_key": "cheatrunner",
-      "id": "cheatrunner"
-    },
-    {
       "name": "garlic-savemgr",
       "filename": "garlic-savemgr.elf",
       "url": "https://github.com/earthonion/garlic-savemgr/releases/download/v2.0.2/garlic-savemgr.elf",
@@ -630,20 +350,6 @@
       "checksum": "b1d8c2b4f8f3f97273a774e4efeda32273ede6217de1be171c816224b98ac277",
       "icon_key": "garlic-savemgr",
       "id": "garlic-savemgr"
-    },
-    {
-      "id": "gta6-web-menu",
-      "icon_key": "gta6-web-menu",
-      "name": "GTA VI Web Menu (EXPERIMENTAL)",
-      "filename": "gta6-web-menu.elf",
-      "version": "v0.3.0",
-      "category": "TRUCOS / PARTIDAS",
-      "source": "https://github.com/firmanjml/gta6-web-menu/releases",
-      "url": "https://github.com/firmanjml/gta6-web-menu/releases/download/v0.3.0/gta6-web-menu.elf",
-      "source_direct": "https://github.com/firmanjml/gta6-web-menu/releases/download/v0.3.0/gta6-web-menu.elf",
-      "checksum": "96ed25e95ca4ee391d95d7c7518f725f64b45ebf651b5a539e9a712d3902604f",
-      "last_update": "2026-11-29",
-      "description": "EXPERIMENTAL. NO AUTOCARGAR. Menú web para GTA VI modo historia. En v0.3.0: PPSA38500 v01.002.001, ps5debug-NG 1.3.2 previo y elfldr; panel en puerto 8744 sin autenticación, usar sólo en LAN de confianza. Dinero, salud, resistencia, clima, hora, vehículos (254 modelos) y búsqueda policial. Pruebas físicas limitadas a FW 10.60; corrección de vehículos flotantes aún sin confirmar en consola; creación de peatones deshabilitada por cierres. No combinar con otros trainers/parches en la misma sesión. Guardar antes. Consultar notas de la versión instalada; sin prueba física propia."
     },
     {
       "id": "leonida-menu",
@@ -702,20 +408,6 @@
       "description": "EXPERIMENTAL, NO AUTOCARGAR. Parches de GTA VI de ZiZc3. v1.5 documenta 40/60 FPS, 1080p, primera persona, clima y correcciones gráficas; PPSA38500, juego 01.002.001. Para 40 FPS requiere salida a 120 Hz. No garantiza FPS constantes. No combinar con XML de VI-Patch, HSgod ni otros parches equivalentes. Revisar compatibilidad del juego y notas de la release instalada. Sin prueba física en PS5."
     },
     {
-      "name": "Common FPS for PS5",
-      "filename": "Common_FPS_PS5_v1.2.6.elf",
-      "url": "https://github.com/porhe911/Common-FPS-for-PS5/releases/download/v1.2.6/Common_FPS_PS5_v1.2.6.elf",
-      "source": "https://github.com/porhe911/Common-FPS-for-PS5/releases",
-      "source_direct": "https://github.com/porhe911/Common-FPS-for-PS5/releases/download/v1.2.6/Common_FPS_PS5_v1.2.6.elf",
-      "description": "Muestra los FPS en tiempo real en juegos PS4/PS5. Disponible como ELF y como plugin para etaHEN. ESTADO: ESTABILIDAD NO DOCUMENTADA. Consultar las notas de la version actual antes de autocargar.",
-      "last_update": "2026-11-25",
-      "version": "v1.2.6",
-      "category": "UTILIDADES",
-      "checksum": "9b647d6f38d395beaf613c1311d41bda72216cfc381fb17ec62ed4b6943eef5a",
-      "icon_key": "common-fps-for-ps5",
-      "id": "common-fps-for-ps5"
-    },
-    {
       "id": "hiddenkernel-autoupdate",
       "icon_key": "hiddenkernel-autoupdate",
       "name": "HiddenKernel AutoUpdate (EXPERIMENTAL)",
@@ -728,34 +420,6 @@
       "last_update": "2026-12-05",
       "category": "UTILIDADES",
       "description": "Actualiza payloads instalados desde HiddenKernel con PLDMGR 0.6.5+. Refresco de catalogo, reintentos, notificacion y registro de errores. No instala ni ejecuta nuevos payloads. Version experimental; probar manualmente antes de autocargar."
-    },
-    {
-      "id": "mediaplayerclassic-ps5",
-      "icon_key": "mediaplayerclassic-ps5",
-      "name": "Media Player Classic PS5 v1.7.1 EXPERIMENTAL",
-      "filename": "MediaPlayerClassicPS5-v1.7.1.elf",
-      "version": "v1.7.1",
-      "category": "UTILIDADES",
-      "source": "https://github.com/MisterTemaki/MediaPlayerClassicPS5/releases",
-      "url": "https://github.com/MisterTemaki/MediaPlayerClassicPS5/releases/download/v1.7.1/MediaPlayerClassicPS5-v1.7.1.elf",
-      "source_direct": "https://github.com/MisterTemaki/MediaPlayerClassicPS5/releases/download/v1.7.1/MediaPlayerClassicPS5-v1.7.1.elf",
-      "checksum": "1763401f7d4c5adaeb1e192e21d61e55bcc53b70da6b3cd88d5731c7459503d3",
-      "last_update": "2026-11-25",
-      "description": "Reproductor multimedia nativo. Para v1.7.1 el autor documenta pruebas en firmware 13.60; compatibilidad con 7.20, 11.40 y 11.60 pendiente. Revisar requisitos de cada version. NO AUTOCARGAR. Sin prueba física propia."
-    },
-    {
-      "id": "prefbar",
-      "icon_key": "prefbar",
-      "name": "PrefBar (monitor de rendimiento)",
-      "filename": "Prefbar_V0.3.1.elf",
-      "version": "v0.3.1",
-      "category": "UTILIDADES",
-      "source": "https://github.com/X1NONs/PrefBar/releases",
-      "url": "https://github.com/X1NONs/PrefBar/releases/download/v0.3.1/Prefbar_V0.3.1.elf",
-      "source_direct": "https://github.com/X1NONs/PrefBar/releases/download/v0.3.1/Prefbar_V0.3.1.elf",
-      "checksum": "b876836d4597e28e519ae6bc80df0eeceefde2e8648491c66d4983a779dff134",
-      "last_update": "2026-11-24",
-      "description": "NO AUTOCARGAR hasta probar. Monitor de FPS, frametime, 1% lows, temperaturas, frecuencias, ventilador, consumo y memoria. Desde v0.3.1 incluye configuración web en puerto 8998 sin autenticación; utilizar sólo en LAN de confianza. El autor declara compatibilidad prevista FW 4.xx–13.xx para v0.3.1. No combinar con otro overlay sin comprobar estabilidad. Sin prueba física propia."
     },
     {
       "name": "PS5 Date & Time Sync",
@@ -800,48 +464,6 @@
       "checksum": "a3527dff53bfc783b4321ae42a8a691944f8d7ac4246c2a3c46ea31b6dc1d4ff"
     },
     {
-      "id": "chronicinjector",
-      "icon_key": "chronicinjector",
-      "name": "ChronicInjector (SPRX loader)",
-      "filename": "chronicinjector.elf",
-      "version": "v1.0.0",
-      "category": "DESARROLLO / AVANZADO",
-      "source": "https://github.com/StonedModder/ChronicInjector/releases",
-      "url": "https://github.com/StonedModder/ChronicInjector/releases/download/v1.0.0/chronicinjector.elf",
-      "source_direct": "https://github.com/StonedModder/ChronicInjector/releases/download/v1.0.0/chronicinjector.elf",
-      "checksum": "c484a534990ea19c7cc3231255b8329779bc688e1616a5eeb284287c31b591ac",
-      "last_update": "2026-11-28",
-      "description": "EXPERIMENTAL. NO AUTOCARGAR. Cargador autónomo de plugins SPRX en juegos en ejecución, derivado de sprxinj; no requiere HEN adicional si elfldr y lectura/escritura de kernel están disponibles. En v1.0.0 sólo probado en FW 13.60; otros firmwares sin validar. Catálogo INI y control local 9188; mantener desactivado el puerto remoto de desarrollo 9189. No incluye menús de GTA VI ni plugins. Usar exclusivamente plugins de confianza y no duplicar cargadores. Consultar notas de la versión instalada; sin prueba física propia."
-    },
-    {
-      "id": "kstuff-dr-test8-rest",
-      "icon_key": "kstuff-dr-test8-rest",
-      "name": "KStuff 1.13 DR Test8 REST (EXPERIMENTAL)",
-      "filename": "kstuff1.13-fpkg-dr-test8-rest.elf",
-      "version": "1.13-fpkg-dr-test8-rest",
-      "category": "DESARROLLO / AVANZADO",
-      "url": "https://raw.githubusercontent.com/cacharrearconjuan/mis-payloads-ps5/089b89bf767bc27eed81f4a01fdb995ebc246e9d/hosted/kstuff_fpkg/kstuff1.13-fpkg-dr-test8-rest.elf",
-      "source": "https://github.com/cacharrearconjuan/mis-payloads-ps5/tree/089b89bf767bc27eed81f4a01fdb995ebc246e9d/hosted/kstuff_fpkg",
-      "checksum": "127332652374157b8ee0f5eb1128976f9055b88df5da89c0c54183e9c326fc7f",
-      "last_update": "2026-11-04",
-      "source_direct": "https://raw.githubusercontent.com/cacharrearconjuan/mis-payloads-ps5/089b89bf767bc27eed81f4a01fdb995ebc246e9d/hosted/kstuff_fpkg/kstuff1.13-fpkg-dr-test8-rest.elf",
-      "description": "EXPERIMENTAL, NO AUTOCARGAR. Copia comunitaria de Juan fijada por commit y contrastada con su SHA-256. Compatibilidad hasta 11.60 según el catálogo de Juan; no verificada en consola. No duplicar KStuff ni mezclar con un HEN que lo incluya; detener pruebas si hay KP. No es una release oficial de Drakmor."
-    },
-    {
-      "id": "kstuff-dr-experimental",
-      "icon_key": "kstuff-dr-experimental",
-      "name": "KStuff 1.15 DR Test3 (EXPERIMENTAL)",
-      "filename": "kstuff-1.15-dr-test3-stable.elf",
-      "version": "1.15-dr-test3-stable",
-      "category": "DESARROLLO / AVANZADO",
-      "url": "https://raw.githubusercontent.com/Wamphyre/wamphyre-autoloader/b1f1f286ad468efa3d30d7c83b158e30aa02fe61/payloads/default/kstuff-1.15-dr-test3-stable.elf",
-      "source_direct": "https://raw.githubusercontent.com/Wamphyre/wamphyre-autoloader/b1f1f286ad468efa3d30d7c83b158e30aa02fe61/payloads/default/kstuff-1.15-dr-test3-stable.elf",
-      "source": "https://github.com/Wamphyre/wamphyre-autoloader/blob/b1f1f286ad468efa3d30d7c83b158e30aa02fe61/payloads/default/kstuff-VENDOR.md",
-      "checksum": "6c3758c2cc84e3aa7e3c41952371fd04e641647d46d03f8d4bea2ab77c16ecf5",
-      "last_update": "2026-11-26",
-      "description": "EXPERIMENTAL, NO AUTOCARGAR. Binario de pruebas de Drakmor distribuido fuera de sus releases; copia de Wamphyre fijada por commit. SHA-256 coincidente con el ELF aportado por el usuario. El nombre stable no implica estabilidad. Reportes de KP en FW 12.20 y de corrupción de almacenamiento; no recomendado para uso habitual. No duplicar KStuff ni usar junto con un HEN que ya lo cargue. Para diagnóstico, aislar otros payloads y gestores de montaje; no está demostrada una incompatibilidad universal con ShadowMountPlus o Kraken. Detener las pruebas si aparece KP. No sustituye a un gestor de montaje. Compatibilidad y autenticidad del autor no verificadas de forma independiente."
-    },
-    {
       "id": "kstuff-ng",
       "icon_key": "kstuff-ng",
       "name": "KStuff-NG v1.04 EXPERIMENTAL",
@@ -870,20 +492,6 @@
       "id": "lapy-jb-daemon"
     },
     {
-      "id": "lpz-framegen",
-      "icon_key": "lpz-framegen",
-      "name": "LPZ Framegen v1.3.3 EXPERIMENTAL",
-      "filename": "lpz_framegen.elf",
-      "version": "v1.3.3",
-      "category": "DESARROLLO / AVANZADO",
-      "source": "https://github.com/Lilpez/LPZ-Framegen/releases",
-      "url": "https://github.com/Lilpez/LPZ-Framegen/releases/download/v1.3.3/lpz_framegen.elf",
-      "source_direct": "https://github.com/Lilpez/LPZ-Framegen/releases/download/v1.3.3/lpz_framegen.elf",
-      "checksum": "5eec7e41b02d955b07a0c2c146a424a6ba47f5770d4c8f8e2ed782cbdfada04b",
-      "last_update": "2026-12-03",
-      "description": "Experimental: PS5 base, GTA VI PPSA38500 01.002.001; HDR desactivado. No combinar con otros generadores o desbloqueadores FPS. NO AUTOCARGAR. Sin prueba física propia."
-    },
-    {
       "name": "np-fake-signin",
       "filename": "np-fake-signin.elf",
       "url": "https://github.com/earthonion/np-fake-signin/releases/download/1.1/np-fake-signin-ps5.elf",
@@ -896,20 +504,6 @@
       "checksum": "6a38ee251b2252ae6752bf23f4f22d970d449731cfe69c1f513f18670efd5314",
       "icon_key": "np-fake-signin",
       "id": "np-fake-signin"
-    },
-    {
-      "id": "ps5-fsr-framegen",
-      "icon_key": "ps5-fsr-framegen",
-      "name": "PS5 FSR Framegen v0.4.0 EXPERIMENTAL",
-      "filename": "ps5-fsr-framegen-v0.4.0.elf",
-      "version": "v0.4.0",
-      "category": "DESARROLLO / AVANZADO",
-      "source": "https://github.com/Darkatek7/ps5-fsr-framegen/releases",
-      "url": "https://github.com/Darkatek7/ps5-fsr-framegen/releases/download/v0.4.0/ps5-fsr-framegen-v0.4.0.elf",
-      "source_direct": "https://github.com/Darkatek7/ps5-fsr-framegen/releases/download/v0.4.0/ps5-fsr-framegen-v0.4.0.elf",
-      "checksum": "077d44ee0bfe9d2dd0b8bc6c747283b3395c8f7d1eb58dc25124dfc2f7cb2be0",
-      "last_update": "2026-12-05",
-      "description": "Experimental FSR 3: 30 a 60 FPS interpolados, HDR/SDR. GTA VI PPSA38500 01.002.001. Solo probado en Slim 13.00; otros FW sin confirmar. Requiere config.txt oficial en /data/lpz/config.txt (ver release); comparte configuracion con LPZ, conservar copia. No combinar generadores ni desbloqueadores FPS. NO AUTOCARGAR. Sin prueba física propia."
     },
     {
       "id": "ps5-mvfg-base",

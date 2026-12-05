@@ -56,7 +56,41 @@ RETIRED = {
     'payload-manager',
     # Retiradas temporales aprobadas el 04-12-2026; revisar antes de reincorporar.
     'ps5-memcard', 'ps5-kbm-bridge',
+    # Limpieza aprobada 05-12-2026; no reincorporar sin autorización.
+    'apr-emu-updater',
+    'cheatrunner',
+    'chronicinjector',
+    'common-fps-for-ps5',
+    'davinci-core',
+    'elfldr',
+    'etahen',
+    'fbneo-ps5',
+    'genesis-plus-gx-ps5',
+    'gta6-web-menu',
+    'gtavi-fps-unlocker',
+    'hyperhen',
+    'kstuff-dr-experimental',
+    'kstuff-dr-test8-rest',
+    'kstuff-lite',
+    'kstuff-lite-110',
+    'lpz-framegen',
+    'lz4-compression',
+    'mediaplayerclassic-ps5',
+    'orbit-store',
+    'poords4',
+    'prefbar',
+    'ps5-60fps',
+    'ps5-fsr-framegen',
+    'ps5-game-compressor',
+    'ps5sx2-helper',
+    'ps5sx2-installer',
+    'snes9x-ps5',
+    'xpsemu-helper',
 }
+
+def is_retired(item):
+    return item.get('id') in RETIRED or item.get('category') == 'EMULADORES'
+
 # La auditoría sólo informa: nunca incorpora IDs a RETIRED por antigüedad.
 REVIEW_DAYS = 90
 CANDIDATE_DAYS = 180
@@ -473,7 +507,8 @@ def clean_description(item):
         d = (f'Kraken Mount {version}, gestor de biblioteca y montaje. Desde v0.4.0: '
              'biblioteca de aplicaciones instaladas, mejoras de interfaz y gestión de compatibilidad. '
              'No ejecutar simultáneamente con ShadowMountPlus u otro gestor equivalente '
-             'sin validación. Requiere entorno homebrew y elfldr. No autocargar sin prueba.')
+             'sin validación. Requiere entorno homebrew y elfldr. No autocargar sin prueba. '
+             'EN VIGILANCIA: no autocargar; revisar estabilidad, compatibilidad y aceptación comunitaria antes de recomendar.')
     elif ident == 'onionhen':
         d = ('OnionHEN: HEN con Toolbox, overlay y servicios. La v0.9.0 incorpora KStuff Lite '
              '1.11 y declara compatibilidad ampliada hasta 13.60. No cargar otro KStuff '
@@ -557,8 +592,8 @@ def validate(catalog, icons):
             raise ValueError(f'Metadatos incompletos: {ident}')
         if key not in icons['icons']:
             raise ValueError(f'Icono ausente: {ident}')
-    required = {'nanodns', 'apr-emu-updater', 'ftpsrv', 'hiddenkernel-4stores', 'np-fake-signin', *PINS, EXPERIMENTAL['id']}
-    if not required.issubset(ids) or RETIRED & ids:
+    required = {'nanodns', 'ftpsrv', 'hiddenkernel-4stores', 'np-fake-signin', *PINS, EXPERIMENTAL['id']} - RETIRED
+    if not required.issubset(ids) or any(is_retired(x) for x in items):
         raise ValueError(f'Entradas esenciales ausentes o retiradas presentes: {required-ids}')
     if len(json.dumps(icons, ensure_ascii=False).encode()) > 4*1024*1024:
         raise ValueError('icons.json supera 4 MiB')
@@ -640,7 +675,7 @@ def transform_base(catalog, icon_data, offline=False, *, refresh_item=None):
             raise ValueError(f'ID vacío o duplicado: {ident}')
         entries[ident] = x
     retired_keys = set(RETIRED)
-    for ident in sorted(RETIRED):
+    for ident in sorted(RETIRED | {i for i, x in entries.items() if is_retired(x)}):
         removed = entries.pop(ident, None)
         if removed is not None:
             retired_keys.add(removed.get('icon_key') or ident)
@@ -659,6 +694,8 @@ def transform_base(catalog, icon_data, offline=False, *, refresh_item=None):
         if warning not in str(old.get('description', '')):
             old['description'] = str(old.get('description', '')).strip() + warning
     for ident, spec in PINS.items():
+        if ident in RETIRED:
+            continue
         previous = entries.get(ident)
         if previous:
             tag = str(previous.get('version', ''))
@@ -667,11 +704,12 @@ def transform_base(catalog, icon_data, offline=False, *, refresh_item=None):
         entries[ident] = pin_entry(ident, spec, previous)
     # Entrada separada: no reutilizar el ID de un KStuff previamente autocargado.
     exp_id = EXPERIMENTAL['id']
-    if exp_id not in entries:
-        entries[exp_id] = dict(EXPERIMENTAL)
-    elif entries[exp_id].get('version') == EXPERIMENTAL['version']:
-        entries[exp_id].update(EXPERIMENTAL)
-    if not offline and TEST8['id'] not in entries:
+    if exp_id not in RETIRED:
+        if exp_id not in entries:
+            entries[exp_id] = dict(EXPERIMENTAL)
+        elif entries[exp_id].get('version') == EXPERIMENTAL['version']:
+            entries[exp_id].update(EXPERIMENTAL)
+    if not offline and TEST8['id'] not in RETIRED and TEST8['id'] not in entries:
         try:
             verified_elf(TEST8['url'], TEST8['checksum'])
             entries[TEST8['id']] = dict(TEST8)
@@ -728,6 +766,8 @@ def audit_catalog(catalog, today=None):
             level = 'CANDIDATO A REVISIÓN' if age >= CANDIDATE_DAYS else 'REVISAR'
             candidates.append((age, item['id'], level, item.get('source', '')))
     print('AUDITORÍA (sólo informativa; ninguna retirada automática):')
+    if any(x['id'] == 'kraken-mount' for x in catalog['payloads']):
+        print('  EN VIGILANCIA: kraken-mount; revisar estabilidad, compatibilidad y adopción.')
     for age, ident, level, source in sorted(candidates, reverse=True):
         print(f'  {level}: {ident}, {age} días desde versión catalogada; {source}')
     if not candidates:
@@ -859,6 +899,8 @@ def entry(old, ident, name, filename, version, category, source, url, digest, da
 
 def update_prefbar(entries):
     ident = 'prefbar'
+    if ident in RETIRED:
+        return
     old = entries.get(ident)
     for key, tag, day, name, url, digest, size in release_options(
             PREF_REPO, PREF_PIN,
@@ -1004,6 +1046,8 @@ NEW_SPECS = (
 
 def update_new_elfs(entries):
     for ident, title, repo, pin, filename, category, allow_pre, desc in NEW_SPECS:
+        if is_retired({'id': ident, 'category': category}):
+            continue
         old = entries.get(ident)
         try:
             options = release_options(repo, pin, lambda n, t: n == filename,
@@ -1041,6 +1085,8 @@ PROJECTS = [
 def update_project(entries, project):
     ident,repo,title,pattern,minimum,beta,detail,*metadata=project
     category = metadata[0] if metadata else 'DESARROLLO / AVANZADO'
+    if is_retired({'id': ident, 'category': category}):
+        return
     exact_name = metadata[1] if len(metadata) > 1 else None
     old=entries.get(ident)
     try:
@@ -1141,7 +1187,7 @@ def exclude_retired(catalog, icons):
     removed_keys = set(RETIRED)
     kept = []
     for item in catalog['payloads']:
-        if item['id'] in RETIRED:
+        if is_retired(item):
             removed_keys.add(item['icon_key'])
         else:
             kept.append(item)
