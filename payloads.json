@@ -2,12 +2,12 @@
   "name": "HiddenKernel Store",
   "payloads": [
     {
-      "name": "HiddenKernel Manager Updater",
+      "name": "HK plmngr update",
       "filename": "HK-Manager-Updater.elf",
       "url": "https://github.com/hiddenkernellab/PLDMGR-install-update/releases/download/v0.3.2-beta/HK-Manager-Updater.elf",
       "source": "https://github.com/hiddenkernellab/PLDMGR-install-update/releases",
       "source_direct": "https://github.com/hiddenkernellab/PLDMGR-install-update/releases/download/v0.3.2-beta/HK-Manager-Updater.elf",
-      "description": "EXPERIMENTAL. Utilidad auxiliar que descarga la ultima release estable oficial de Payload Manager, verifica el SHA-256 publicado por GitHub y conserva la configuracion de autoload existente. DNS independiente; no inicia nanoDNS. NO AUTOCARGAR; sin prueba fisica PS5. La actualizacion integrada desde el repositorio oficial sigue siendo la via recomendada.",
+      "description": "EXPERIMENTAL. Utilidad auxiliar que descarga la ultima release estable oficial de Payload Manager, verifica el SHA-256 publicado por GitHub y conserva la configuracion de autoload existente. DNS independiente; no inicia nanoDNS. NO AUTOCARGAR; sin prueba fisica PS5. La actualizacion integrada desde el repositorio oficial sigue siendo la via recomendada. Gestiona /data/ps5_autoloader/autoload.txt: conserva las entradas existentes y añade pldmgr.elf si falta, o crea el TXT si no existe. No autocargar el actualizador.",
       "last_update": "2026-12-03",
       "version": "v0.3.2-beta",
       "category": "ESENCIALES",

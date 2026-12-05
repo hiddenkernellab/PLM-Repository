@@ -1166,7 +1166,7 @@ def update_manager_updater(entries):
             key = tuple(map(int, match.group(1, 2, 3))) + (match.group(4) is None,)
             options.append((key, tag, published, url, digest[7:], size))
         if not options:
-            print('HiddenKernel Manager Updater: sin release compatible verificable')
+            print('HK plmngr update: sin release compatible verificable')
             return
         _, tag, published, url, digest, size = max(options)
         data = fetch_asset(url, digest, size, MAX_ELF)
@@ -1176,20 +1176,20 @@ def update_manager_updater(entries):
         item = dict(old or {})
         item.update({
             'id': ident, 'icon_key': ident,
-            'name': 'HiddenKernel Manager Updater',
+            'name': 'HK plmngr update',
             'filename': filename, 'version': tag,
             'category': 'ESENCIALES',
             'source': f'https://github.com/{repo}/releases',
             'url': url, 'source_direct': url,
             'checksum': digest,
             'last_update': published,
-            'description': 'EXPERIMENTAL. Utilidad auxiliar que descarga la ultima release estable oficial de Payload Manager, verifica el SHA-256 publicado por GitHub y conserva la configuracion de autoload existente. DNS independiente; no inicia nanoDNS. NO AUTOCARGAR; sin prueba fisica PS5. La actualizacion integrada desde el repositorio oficial sigue siendo la via recomendada.'
+            'description': 'EXPERIMENTAL. Utilidad auxiliar que descarga la ultima release estable oficial de Payload Manager, verifica el SHA-256 publicado por GitHub y conserva la configuracion de autoload existente. DNS independiente; no inicia nanoDNS. NO AUTOCARGAR; sin prueba fisica PS5. La actualizacion integrada desde el repositorio oficial sigue siendo la via recomendada. Gestiona /data/ps5_autoloader/autoload.txt: conserva las entradas existentes y añade pldmgr.elf si falta, o crea el TXT si no existe. No autocargar el actualizador.'
         })
         entries[ident] = item
         entries.pop('pldmgr-install-update', None)
-        print(f'HiddenKernel Manager Updater {tag}: ELF verificado y catalogado')
+        print(f'HK plmngr update {tag}: ELF verificado y catalogado')
     except (OSError, ValueError, TypeError, KeyError) as exc:
-        print(f'AVISO HiddenKernel Manager Updater: {exc}')
+        print(f'AVISO HK plmngr update: {exc}')
 
 def exclude_retired(catalog, icons):
     removed_keys = set(RETIRED)
