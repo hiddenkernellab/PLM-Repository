@@ -56,6 +56,13 @@ RETIRED = {
     'payload-manager',
     # Retiradas temporales aprobadas el 04-12-2026; revisar antes de reincorporar.
     'ps5-memcard', 'ps5-kbm-bridge',
+    # Segunda limpieza aprobada 05-12-2026.
+    'ps4mount',
+    'ps5-app-dumper',
+    'ps5-dump-forge',
+    'ps5-library',
+    'recompstore',
+    'tom-ps5-usbnet',
     # Limpieza aprobada 05-12-2026; no reincorporar sin autorización.
     'apr-emu-updater',
     'cheatrunner',
@@ -766,8 +773,9 @@ def audit_catalog(catalog, today=None):
             level = 'CANDIDATO A REVISIÓN' if age >= CANDIDATE_DAYS else 'REVISAR'
             candidates.append((age, item['id'], level, item.get('source', '')))
     print('AUDITORÍA (sólo informativa; ninguna retirada automática):')
-    if any(x['id'] == 'kraken-mount' for x in catalog['payloads']):
-        print('  EN VIGILANCIA: kraken-mount; revisar estabilidad, compatibilidad y adopción.')
+    for item in catalog['payloads']:
+        if item['id'] in {'kraken-mount', 'ps5-medic', 'ps5-payload-websrv'}:
+            print(f'  EN VIGILANCIA: {item["id"]}; revisar estabilidad, compatibilidad y adopción.')
     for age, ident, level, source in sorted(candidates, reverse=True):
         print(f'  {level}: {ident}, {age} días desde versión catalogada; {source}')
     if not candidates:
@@ -1071,7 +1079,7 @@ def update_new_elfs(entries):
             print(f'AVISO {ident}: {exc}; se conserva el catálogo anterior.')
 
 PROJECTS = [
- ('kstuff-ng','EchoStretch/kstuff-ng','KStuff-NG',r'kstuff(?:[-_]?ng)?(?:[-_]v?\d+(?:\.\d+){1,3})?\.elf','v1.00',True,'Rama independiente BETA. No combinar con otro KStuff o HEN que lo incluya.'),
+ ('kstuff-ng','EchoStretch/kstuff-ng','KStuff-NG',r'kstuff(?:[-_]?ng)?(?:[-_]v?\d+(?:\.\d+){1,3})?\.elf','v1.00',True,'Rama independiente BETA. No combinar con otro KStuff o HEN que lo incluya.','ESENCIALES'),
  ('lpz-framegen','Lilpez/LPZ-Framegen','LPZ Framegen',r'lpz_framegen\.elf','v1.2.1',False,'Experimental: PS5 base, GTA VI PPSA38500 01.002.001; HDR desactivado. No combinar con otros generadores o desbloqueadores FPS.'),
  ('ps5-mvfg-base','Swordpdf/ps5-mvfg','PS5-MVFG Base',r'baseps5\.elf','v0.5',False,'Experimental. Consultar requisitos de memoria GPU y Lossless.dll propia en la documentación oficial. No combinar con LPZ.'),
  ('ps5-fsr-framegen','Darkatek7/ps5-fsr-framegen','PS5 FSR Framegen',r'ps5-fsr-framegen-v\d+(?:\.\d+){1,3}\.elf','v0.2.0',True,'Experimental FSR 3: 30 a 60 FPS interpolados, HDR/SDR. GTA VI PPSA38500 01.002.001. Solo probado en Slim 13.00; otros FW sin confirmar. Requiere config.txt oficial en /data/lpz/config.txt (ver release); comparte configuracion con LPZ, conservar copia. No combinar generadores ni desbloqueadores FPS.','DESARROLLO / AVANZADO','ps5-fsr-framegen-{tag}.elf'),
@@ -1229,6 +1237,13 @@ def transform(catalog, icons, offline=False):
                 newicons['icons']['hkl-manager-updater'] = old_icon
             newicons['icons'].pop('pldmgr-install-update', None)
     apply_review_warning(entries)
+    if 'kstuff-ng' in entries:
+        entries['kstuff-ng']['category'] = 'ESENCIALES'
+    for ident in ('ps5-medic', 'ps5-payload-websrv'):
+        item = entries.get(ident)
+        warning = 'EN VIGILANCIA: revisar compatibilidad y estabilidad antes de recomendar; no autocargar sin prueba.'
+        if item and warning not in str(item.get('description', '')):
+            item['description'] = str(item.get('description', '')).strip() + ' ' + warning
     order = {c: i for i, c in enumerate(CATEGORIES)}
     newcat['payloads'] = sorted(entries.values(), key=lambda x: (
         order.get(x.get('category'), 999), str(x.get('name', '')).casefold()))

@@ -16,6 +16,20 @@
       "id": "hkl-manager-updater"
     },
     {
+      "id": "kstuff-ng",
+      "icon_key": "kstuff-ng",
+      "name": "KStuff-NG v1.04 EXPERIMENTAL",
+      "filename": "kstuff.elf",
+      "version": "v1.04",
+      "category": "ESENCIALES",
+      "source": "https://github.com/EchoStretch/kstuff-ng/releases",
+      "url": "https://github.com/EchoStretch/kstuff-ng/releases/download/v1.04/kstuff.elf",
+      "source_direct": "https://github.com/EchoStretch/kstuff-ng/releases/download/v1.04/kstuff.elf",
+      "checksum": "e026e08c000faba8a9efc22e37380f689f4978133ed2bfaff7f2f7d863bb0d00",
+      "last_update": "2026-12-04",
+      "description": "Rama independiente BETA. No combinar con otro KStuff o HEN que lo incluya. NO AUTOCARGAR. Sin prueba física propia."
+    },
+    {
       "name": "nanoDNS",
       "filename": "nanoDNS_0.4.elf",
       "url": "https://github.com/drakmor/nanoDNS/releases/download/0.4/nanodns.elf",
@@ -119,7 +133,7 @@
       "url": "https://github.com/ps5-payload-dev/websrv/releases/download/v0.34/websrv-ps5.elf",
       "source": "https://github.com/ps5-payload-dev/websrv/releases",
       "source_direct": "https://github.com/ps5-payload-dev/websrv/releases/download/v0.34/websrv-ps5.elf",
-      "description": "Servidor web y lanzador de homebrew. Detecta aplicaciones en /data/homebrew, /mnt/usb*/homebrew y /mnt/ext*/homebrew y permite lanzarlas desde PS5, PC o telefono. ESTADO: ESTABILIDAD NO DOCUMENTADA.",
+      "description": "Servidor web y lanzador de homebrew. Detecta aplicaciones en /data/homebrew, /mnt/usb*/homebrew y /mnt/ext*/homebrew y permite lanzarlas desde PS5, PC o telefono. ESTADO: ESTABILIDAD NO DOCUMENTADA. EN VIGILANCIA: revisar compatibilidad y estabilidad antes de recomendar; no autocargar sin prueba.",
       "last_update": "2026-08-02",
       "version": "v0.34",
       "category": "SISTEMA",
@@ -170,20 +184,6 @@
       "icon_key": "ps5upload"
     },
     {
-      "id": "tom-ps5-usbnet",
-      "icon_key": "tom-ps5-usbnet",
-      "name": "tom-PS5-USBNet v0.5.0 EXPERIMENTAL",
-      "filename": "tom-ps5-usbnet.elf",
-      "version": "v0.5.0",
-      "category": "ARCHIVOS / RED",
-      "source": "https://github.com/wujiezero/tom-ps5-usbnet/releases",
-      "url": "https://github.com/wujiezero/tom-ps5-usbnet/releases/download/v0.5.0/tom-ps5-usbnet.elf",
-      "source_direct": "https://github.com/wujiezero/tom-ps5-usbnet/releases/download/v0.5.0/tom-ps5-usbnet.elf",
-      "checksum": "6ed4e5db0fbf3b901ba947dd9933ac854fdc1ae3f4dd85aa467ef231fe271654",
-      "last_update": "2026-12-03",
-      "description": "Utilidad de red local para adaptadores Ethernet USB, transferencias y acceso a archivos del NAS. Consultar adaptadores y requisitos en el origen. No exponer servicios a Internet; compatibilidad en nuestros firmwares pendiente. NO AUTOCARGAR. Sin prueba física propia."
-    },
-    {
       "name": "PKG Manager",
       "filename": "pkg-manager_v1.5.1.elf",
       "url": "https://github.com/itsPLK/ps5-pkg-manager/releases/download/v1.5.1/pkg-manager_v1.5.1.elf",
@@ -212,48 +212,6 @@
       "icon_key": "kraken-mount"
     },
     {
-      "name": "PS4Mount",
-      "filename": "ps4mount.elf",
-      "url": "https://github.com/gasb07/ps4mount/releases/download/v0.8.0/ps4mount.elf",
-      "source": "https://github.com/gasb07/ps4mount/releases",
-      "source_direct": "https://github.com/gasb07/ps4mount/releases/download/v0.8.0/ps4mount.elf",
-      "description": "PS4Mount v0.8.0: monta juegos PS4 FPKG y actualizaciones desde USB exFAT sin copiar al SSD interno; panel web en el puerto 8770. Desde 0.6.0 registra nuevos juegos mas rapido sin recorrer toda la biblioteca y corrige Stop para poder reiniciar el payload sin reiniciar la consola. Si se viene de 0.5.1 y se uso Stop, reiniciar la PS5 una vez antes de cargar la nueva version. ESTADO: EXPERIMENTAL; no autocargar. Consultar notas upstream para cambios posteriores.",
-      "last_update": "2026-11-13",
-      "version": "v0.8.0",
-      "category": "JUEGOS / COMPATIBILIDAD",
-      "checksum": "2f7d548cdb5c2beba631299fa9f1e5c18cca65c648443f9f36ffab9940a6a5ac",
-      "icon_key": "ps4mount",
-      "id": "ps4mount"
-    },
-    {
-      "name": "PS5 App Dumper",
-      "filename": "ps5-app-dumper_v2.10.elf",
-      "url": "https://github.com/EchoStretch/ps5-app-dumper/releases/download/v2.10/ps5-app-dumper_v2.10.elf",
-      "source": "https://github.com/EchoStretch/ps5-app-dumper/releases",
-      "source_direct": "https://github.com/EchoStretch/ps5-app-dumper/releases/download/v2.10/ps5-app-dumper_v2.10.elf",
-      "description": "Vuelca aplicaciones y juegos PS5 para copias de seguridad y flujos de compatibilidad. ESTADO: EN PRUEBAS.",
-      "last_update": "2026-10-03",
-      "version": "v2.10",
-      "category": "JUEGOS / COMPATIBILIDAD",
-      "checksum": "c850f1df6f2787824d6ddeeed69ce4144e00569b32135973401c2985cfb0345b",
-      "icon_key": "ps5-app-dumper",
-      "id": "ps5-app-dumper"
-    },
-    {
-      "id": "ps5-dump-forge",
-      "icon_key": "ps5-dump-forge",
-      "name": "PS5 Dump Forge",
-      "filename": "ps5-dump-forge-0.6.2-ps5.elf",
-      "version": "v0.6.2",
-      "url": "https://github.com/quer3q/ps5-dump-forge/releases/download/v0.6.2/ps5-dump-forge-0.6.2-ps5.elf",
-      "source": "https://github.com/quer3q/ps5-dump-forge/releases",
-      "source_direct": "https://github.com/quer3q/ps5-dump-forge/releases/download/v0.6.2/ps5-dump-forge-0.6.2-ps5.elf",
-      "checksum": "8923c555485134a77d1c860e998a279432a41d7ed39d29dcd0bd2f79caa152ec",
-      "last_update": "2026-12-05",
-      "category": "JUEGOS / COMPATIBILIDAD",
-      "description": "Gestor de archivos e imágenes para copias de seguridad propias en PS5. Ediciones o conversiones pueden ser irreversibles; verificar respaldos y espacio libre. No autocargar."
-    },
-    {
       "name": "HiddenKernel 5 Stores",
       "filename": "HiddenKernel-4Stores.elf",
       "url": "https://github.com/hiddenkernellab/PLM-Repository/releases/download/hiddenkernel-4stores-current/HiddenKernel-4Stores.elf",
@@ -280,34 +238,6 @@
       "checksum": "257cce632b9ad701094dad3f8c0206ff87ab6b417415a57ebfd558c5ee3b0c50",
       "id": "patchdl",
       "icon_key": "patchdl"
-    },
-    {
-      "name": "PS5 Library",
-      "filename": "ps5-library.elf",
-      "url": "https://github.com/deox1111/ps5-library/releases/download/v0.7.39/ps5-library.elf",
-      "source": "https://github.com/deox1111/ps5-library/releases",
-      "source_direct": "https://github.com/deox1111/ps5-library/releases/download/v0.7.39/ps5-library.elf",
-      "description": "Biblioteca y gestor de descargas/descompresión para PS5. Las notas de v0.7.32 documentaban resolución DNS alternativa (puede eludir bloqueos DNS intencionados) y modo reposo sólo con SSD interno, no USB/exFAT. En el catálogo anterior requería KStuff y ShadowMountPlus; verificar dependencias actuales. No confundir con el agente de rdiol12.",
-      "last_update": "2026-10-25",
-      "version": "v0.7.39",
-      "category": "DESCARGAS / TIENDAS",
-      "checksum": "d3e5b913833941cf36392e3ad056aca788edda093bce9be0b60be105d549e5ad",
-      "icon_key": "ps5-library",
-      "id": "ps5-library"
-    },
-    {
-      "id": "recompstore",
-      "icon_key": "recompstore",
-      "name": "RecompStore",
-      "filename": "RecompStore-Installer.elf",
-      "version": "v3.0.0",
-      "url": "https://github.com/elripalda/RecompStore/releases/download/v3.0.0/RecompStore-Installer.elf",
-      "source": "https://github.com/elripalda/RecompStore/releases",
-      "source_direct": "https://github.com/elripalda/RecompStore/releases/download/v3.0.0/RecompStore-Installer.elf",
-      "checksum": "daa791f5cec0db4f259f30f5d8f951619deaf029acf5a656c1786d8427b35345",
-      "last_update": "2026-11-30",
-      "category": "DESCARGAS / TIENDAS",
-      "description": "Instalador de tienda de ports recompilados, emuladores y homebrew. Requiere K-Stuff, elfldr 9021 y ShadowMountPlus 1.7 beta5 o superior. Los juegos requieren sus propios archivos legales. Consultar las notas de la version actual antes de autocargar."
     },
     {
       "id": "hearbridge",
@@ -447,7 +377,7 @@
       "source_direct": "https://github.com/strongt1me/ps5-medic-ui-tool/releases/download/v0.6.3/ps5medic-launcher.elf",
       "checksum": "8cb79439744606785a0100f4c4bdef15818bd88d806dee4ad132d97664b19fa4",
       "last_update": "2026-12-01",
-      "description": "Instalador de la aplicacion de diagnostico y comprobacion del sistema, con informes y reparaciones reversibles. Castellano. El autor documenta pruebas limitadas en 12.00; consultar dependencias y hacer copia antes de reparar. NO AUTOCARGAR. Sin prueba física propia."
+      "description": "Instalador de la aplicacion de diagnostico y comprobacion del sistema, con informes y reparaciones reversibles. Castellano. El autor documenta pruebas limitadas en 12.00; consultar dependencias y hacer copia antes de reparar. NO AUTOCARGAR. Sin prueba física propia. EN VIGILANCIA: revisar compatibilidad y estabilidad antes de recomendar; no autocargar sin prueba."
     },
     {
       "id": "ps5-web-file-manager",
@@ -462,20 +392,6 @@
       "version": "v1.15",
       "category": "UTILIDADES",
       "checksum": "a3527dff53bfc783b4321ae42a8a691944f8d7ac4246c2a3c46ea31b6dc1d4ff"
-    },
-    {
-      "id": "kstuff-ng",
-      "icon_key": "kstuff-ng",
-      "name": "KStuff-NG v1.04 EXPERIMENTAL",
-      "filename": "kstuff.elf",
-      "version": "v1.04",
-      "category": "DESARROLLO / AVANZADO",
-      "source": "https://github.com/EchoStretch/kstuff-ng/releases",
-      "url": "https://github.com/EchoStretch/kstuff-ng/releases/download/v1.04/kstuff.elf",
-      "source_direct": "https://github.com/EchoStretch/kstuff-ng/releases/download/v1.04/kstuff.elf",
-      "checksum": "e026e08c000faba8a9efc22e37380f689f4978133ed2bfaff7f2f7d863bb0d00",
-      "last_update": "2026-12-04",
-      "description": "Rama independiente BETA. No combinar con otro KStuff o HEN que lo incluya. NO AUTOCARGAR. Sin prueba física propia."
     },
     {
       "name": "Lapy JB Daemon",
