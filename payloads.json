@@ -646,6 +646,20 @@
       "description": "EXPERIMENTAL. NO AUTOCARGAR. Menú web para GTA VI modo historia. En v0.3.0: PPSA38500 v01.002.001, ps5debug-NG 1.3.2 previo y elfldr; panel en puerto 8744 sin autenticación, usar sólo en LAN de confianza. Dinero, salud, resistencia, clima, hora, vehículos (254 modelos) y búsqueda policial. Pruebas físicas limitadas a FW 10.60; corrección de vehículos flotantes aún sin confirmar en consola; creación de peatones deshabilitada por cierres. No combinar con otros trainers/parches en la misma sesión. Guardar antes. Consultar notas de la versión instalada; sin prueba física propia."
     },
     {
+      "id": "leonida-menu",
+      "icon_key": "leonida-menu",
+      "name": "Leonida Menu (GTA VI)",
+      "filename": "LeonidaLoader_v0.6.elf",
+      "version": "v0.6",
+      "source": "https://github.com/hiddenkernellab/PLM-Repository/blob/main/LeonidaLoader_v0.6.elf",
+      "url": "https://raw.githubusercontent.com/hiddenkernellab/PLM-Repository/main/LeonidaLoader_v0.6.elf",
+      "source_direct": "https://raw.githubusercontent.com/hiddenkernellab/PLM-Repository/main/LeonidaLoader_v0.6.elf",
+      "checksum": "c4024da2a8e6e1958fb61c83de31e1427ddce7d9740f81f20db515cd6a8dccf0",
+      "last_update": "2026-12-05",
+      "category": "TRUCOS / PARTIDAS",
+      "description": "NO AUTOCARGAR. Menú para el modo historia de GTA VI 01.002.001, loader 1.9; el autor indica pruebas en FW 11.40 y 13.42. Incluye ViceOnline experimental, monitor de rendimiento y corrección de cierre del juego. Copia de seguridad antes de modificar partidas. Evitar parches equivalentes simultáneos. Distribución manual desde ZIP recibido; actualizaciones revisadas individualmente. Sin prueba física propia."
+    },
+    {
       "id": "ps5save",
       "icon_key": "ps5save",
       "name": "PS5Save v4 EXPERIMENTAL",

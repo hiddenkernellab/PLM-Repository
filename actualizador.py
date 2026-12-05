@@ -62,7 +62,8 @@ REVIEW_DAYS = 90
 CANDIDATE_DAYS = 180
 # Conservar las decisiones anteriores para ramas especiales. No confundir
 # instaladores y helpers, builds PS4/PS5, forks o releases de nomenclatura distinta.
-MANUAL = {'ps5sx2-helper', 'ps5sx2-installer',
+# Leonida: archivo recibido manualmente, sin feed de releases oficial verificable.
+MANUAL = {'leonida-menu', 'ps5sx2-helper', 'ps5sx2-installer',
           'pldmgr-install-update', 'ps5-hardware-overlay', 'ps5-linux-loader',
           'hiddenkernel-4stores', 'kstuff-fpkg', 'kstuff-lite-110',
           'kstuff-dr-experimental', 'kstuff-dr-test8-rest', 'etahen', 'onionhen', 'np-fake-signin'}
