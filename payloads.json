@@ -657,7 +657,7 @@
       "checksum": "c4024da2a8e6e1958fb61c83de31e1427ddce7d9740f81f20db515cd6a8dccf0",
       "last_update": "2026-12-05",
       "category": "TRUCOS / PARTIDAS",
-      "description": "NO AUTOCARGAR. Menú para el modo historia de GTA VI 01.002.001, loader 1.9; el autor indica pruebas en FW 11.40 y 13.42. Incluye ViceOnline experimental, monitor de rendimiento y corrección de cierre del juego. Copia de seguridad antes de modificar partidas. Evitar parches equivalentes simultáneos. Distribución manual desde ZIP recibido; actualizaciones revisadas individualmente. Sin prueba física propia."
+      "description": "NO AUTOCARGAR. REQUIERE PS5DEBUG activo y cargador ELF. Ejecutar Leonida desde el menú de PS5 o la pantalla de título ANTES de entrar en el modo historia para que funcione Close game fix. El loader v0.6 espera a PS5Debug si aún no está activo. Menú para el modo historia de GTA VI 01.002.001, loader 1.9; el autor indica pruebas en FW 11.40 y 13.42. Incluye ViceOnline experimental, monitor de rendimiento y corrección de cierre del juego. Copia de seguridad antes de modificar partidas. Evitar parches equivalentes simultáneos. Distribución manual desde ZIP recibido; actualizaciones revisadas individualmente. Sin prueba física propia."
     },
     {
       "id": "ps5save",
