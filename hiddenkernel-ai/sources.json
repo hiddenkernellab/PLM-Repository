@@ -1,0 +1,62 @@
+{
+  "sources": [
+    {
+      "id": "mistertemaki",
+      "maintainer": "MisterTemaki",
+      "url": "https://github.com/MisterTemaki",
+      "review_scope": "Emuladores y reproductores multimedia para PS5.",
+      "projects": [
+        {
+          "id": "fbneo-ps5",
+          "url": "https://github.com/MisterTemaki/fbneo-ps5",
+          "category": "emulation",
+          "catalog_id": "fbneo-ps5"
+        },
+        {
+          "id": "genesis-plus-gx-ps5",
+          "url": "https://github.com/MisterTemaki/genplusgxPS5",
+          "category": "emulation",
+          "catalog_id": "genesis-plus-gx-ps5"
+        },
+        {
+          "id": "snes9x-ps5",
+          "url": "https://github.com/MisterTemaki/snes9xPS5",
+          "category": "emulation",
+          "catalog_id": "snes9x-ps5"
+        },
+        {
+          "id": "mediaplayerclassic-ps5",
+          "url": "https://github.com/MisterTemaki/MediaPlayerClassicPS5",
+          "category": "media",
+          "catalog_id": "mediaplayerclassic-ps5"
+        }
+      ]
+    },
+    {
+      "id": "synopiia",
+      "maintainer": "SynoPiia",
+      "url": "https://github.com/SynoPiia",
+      "review_scope": "Emulacion de PlayStation original; seguimiento de app, sin cambios de carga ni privilegios.",
+      "projects": [
+        {
+          "id": "psxs5",
+          "url": "https://github.com/SynoPiia/PSXS5",
+          "category": "emulation"
+        }
+      ]
+    },
+    {
+      "id": "kastroe",
+      "maintainer": "Kastroe",
+      "url": "https://github.com/kastroe",
+      "review_scope": "Emulacion Game Boy, Game Boy Color y Game Boy Advance; seguimiento de app.",
+      "projects": [
+        {
+          "id": "gbcxy",
+          "url": "https://github.com/kastroe/GBCXY-Releases",
+          "category": "emulation"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,108 @@
+{
+  "candidates": [
+    {
+      "id": "fbneo-ps5",
+      "family": "emulators",
+      "reviewed_on": "2026-12-02",
+      "release": {
+        "version": "v2.4",
+        "channel": "stable",
+        "published_on": "2026-11-10",
+        "evidence": [
+          {
+            "url": "https://github.com/MisterTemaki/fbneo-ps5/releases/tag/v2.4",
+            "note": "GPU Vulkan/RADV, filtros CRT y netplay experimental; el autor indica que no ha validado netplay entre dos PS5 físicas. SHA-256 declarado por la API de GitHub; binario no descargado ni auditado."
+          }
+        ],
+        "sha256": "cc666b4a6282ad3c49182e28e7356934b444d661372d450a42521a34ce39a41e",
+        "artifact_name": "FBNeoPS5-v2.4.elf"
+      }
+    },
+    {
+      "id": "genesis-plus-gx-ps5",
+      "family": "emulators",
+      "reviewed_on": "2026-12-02",
+      "release": {
+        "version": "v2.2.2",
+        "channel": "stable",
+        "published_on": "2026-11-29",
+        "evidence": [
+          {
+            "url": "https://github.com/MisterTemaki/genplusgxPS5/releases/tag/v2.2.2",
+            "note": "Corrección de caché de shaders; el autor informa de 695 pruebas host y prueba en PS5, sin identificar firmware prioritario en las notas consultadas. SHA-256 declarado por la API de GitHub; binario no descargado ni auditado."
+          }
+        ],
+        "sha256": "c1902688add945de0a029302cdef80b5328a6cc7f8d1d14e254329110cc907c7",
+        "artifact_name": "GenesisPlusGXPS5-v2.2.2.elf"
+      }
+    },
+    {
+      "id": "snes9x-ps5",
+      "family": "emulators",
+      "reviewed_on": "2026-12-02",
+      "release": {
+        "version": "v2.11",
+        "channel": "stable",
+        "published_on": "2026-10-31",
+        "evidence": [
+          {
+            "url": "https://github.com/MisterTemaki/snes9xPS5/releases/tag/v2.11",
+            "note": "Añade RetroAchievements; la aprobación de hardcore por RetroAchievements aún estaba pendiente según las notas de la versión. SHA-256 declarado por la API de GitHub; binario no descargado ni auditado."
+          }
+        ],
+        "sha256": "bb3d2fcb53500551bf9b0314444939fee08970c29ef11f07bbe12737bd8c9c83",
+        "artifact_name": "Snes9xPS5-v2.11.elf"
+      }
+    },
+    {
+      "id": "mediaplayerclassic-ps5",
+      "family": "media-players",
+      "reviewed_on": "2026-12-02",
+      "release": {
+        "version": "v1.7.1",
+        "channel": "stable",
+        "published_on": "2026-11-25",
+        "evidence": [
+          {
+            "url": "https://github.com/MisterTemaki/MediaPlayerClassicPS5/releases/tag/v1.7.1",
+            "note": "Corrige inicio con logotipo únicamente y añade recuperación de arranque GPU. La compatibilidad con los firmwares prioritarios no se ha verificado. SHA-256 declarado por la API de GitHub; binario no descargado ni auditado."
+          }
+        ],
+        "sha256": "1763401f7d4c5adaeb1e192e21d61e55bcc53b70da6b3cd88d5731c7459503d3",
+        "artifact_name": "MediaPlayerClassicPS5-v1.7.1.elf"
+      }
+    },
+    {
+      "id": "psxs5",
+      "family": "ps1-emulators",
+      "reviewed_on": "2026-12-02",
+      "release": {
+        "version": "v2.0.0",
+        "channel": "stable",
+        "published_on": "2026-10-07",
+        "evidence": [
+          {
+            "url": "https://github.com/SynoPiia/PSXS5/releases/tag/v2.0.0",
+            "note": "Release oficial GPL-3.0 con emulacion PS1 y renderizado Vulkan. Solo ZIP de app y simbolos; no ELF independiente. No se verifico compatibilidad con los tres firmwares prioritarios. No incorporar al catalogo ELF."
+          }
+        ]
+      }
+    },
+    {
+      "id": "gbcxy",
+      "family": "gameboy-emulators",
+      "reviewed_on": "2026-12-02",
+      "release": {
+        "version": "v2.1.1",
+        "channel": "stable",
+        "published_on": "2026-11-25",
+        "evidence": [
+          {
+            "url": "https://github.com/kastroe/GBCXY-Releases/releases/tag/v2.1.1",
+            "note": "Release oficial con mejoras en biblioteca local y NFS; ZIP de app, sin ELF independiente. Autor informa de prueba en PS5 sin especificar firmware. Licencia no identificada en metadatos del repositorio; no incorporar al catalogo ELF."
+          }
+        ]
+      }
+    }
+  ]
+}
