@@ -236,11 +236,19 @@ jobs:
              if(source_stale(j,arr)){report("Catalog stale: %s; cannot confirm updates\n",id);errors++;break;}
              char slot[256];int found=0;
              for(int k=arr+1;k<j->t[arr].end;k=j->t[k].end){if(eligible(j,k,id,slot)){found=1;break;}}
-             if(!found){if(!changed)current++;break;}
+             if(!found){
+               int blocked=0;char source[512],kind[16];
+               for(int k=arr+1;k<j->t[arr].end;k=j->t[k].end){
+                if(strfield(j,k,"kind",kind,sizeof(kind))&&!strcmp(kind,"repo")&&strfield(j,k,"source_url",source,sizeof(source))&&allowed_source(source)&&(!truth(j,k,"updatable",'t')||(!truth(j,k,"update_available",'t')&&!truth(j,k,"update_available",'f'))))blocked=1;
+               }
+               if(blocked){report("Not updatable: %s; inspect PLM status\n",id);errors++;}
+               else if(!changed)current++;
+               break;
+              }
              report("Eligible: %s (%s)%s\n",id,slot,dry?" [dry-run]":"");
              if(dry)break;
              int result=update_slot(slot,r,j);
-             if(result==-2){if(retry++<2){report("Temporary error: %s; retrying after fresh status\n",id);sleep(3);continue;}errors++;break;}
+             if(result==-2){if(retry++<2){report("Temporary error: %s; retrying after fresh status\n",id);sleep(3);continue;}report("Temporary error exhausted: %s\n",id);errors++;break;}
              if(result<0){errors++;goto done;}
              if(result==0){if(!changed)current++;break;}
              updates++;changed=1;retry=0;
@@ -329,7 +337,7 @@ jobs:
               s.stale=False;s.refreshes=[]
               subprocess.run([binary],check=True,timeout=20)
               assert len(s.refreshes)==1 and s.busy_seen
-              expected=['ps5upload','kstuff-ng','vi-patch','shadowmountplus','same-checksum-change','new-project','hiddenkernel-autoupdate']
+              expected=['ps5upload','kstuff-ng','vi-patch','shadowmountplus','stale','same-checksum-change','new-project','hiddenkernel-autoupdate']
               assert s.posts==['repo/'+i+'@abcdef' for i in expected],s.posts
               assert set(s.checked)==set(IDS)-{'payload-manager','missing-digest'}
               print('PASS: dynamic catalog, beta, all installed categories, new IDs, checksum changes, source restriction, stale, local, no downgrade (PLM decision), dry-run, self last, no launch')
