@@ -719,15 +719,15 @@
       "id": "hiddenkernel-autoupdate",
       "icon_key": "hiddenkernel-autoupdate",
       "name": "HiddenKernel AutoUpdate (EXPERIMENTAL)",
-      "version": "v0.2.0",
+      "version": "v0.2.1",
       "filename": "HiddenKernel-AutoUpdate.elf",
-      "url": "https://github.com/hiddenkernellab/PLM-Repository/releases/download/hiddenkernel-autoupdate-v0.2.0/HiddenKernel-AutoUpdate.elf",
-      "source_direct": "https://github.com/hiddenkernellab/PLM-Repository/releases/download/hiddenkernel-autoupdate-v0.2.0/HiddenKernel-AutoUpdate.elf",
+      "url": "https://github.com/hiddenkernellab/PLM-Repository/releases/download/hiddenkernel-autoupdate-v0.2.1/HiddenKernel-AutoUpdate.elf",
+      "source_direct": "https://github.com/hiddenkernellab/PLM-Repository/releases/download/hiddenkernel-autoupdate-v0.2.1/HiddenKernel-AutoUpdate.elf",
       "source": "https://github.com/hiddenkernellab/PLM-Repository",
-      "checksum": "865ecf0a2125d8b198f7f2e6f3d61e0ccbae8c2e6eefe973c849acaf2fba784a",
-      "last_update": "2026-12-02",
+      "checksum": "65e32317e71203c79857f9600dcbcbaadfbf5d975f4ff1256719db7f60e68d46",
+      "last_update": "2026-12-05",
       "category": "UTILIDADES",
-      "description": "Actualiza todos los payloads instalados desde HiddenKernel que la API oficial PLDMGR 0.6.5+ permita, incluidas betas catalogadas. No instala nuevos ni los ejecuta. Payload Manager se actualiza por separado. Experimental: probar manualmente antes de habilitar autoload; las entradas ya autocargadas usarán la nueva versión al reiniciar."
+      "description": "Actualiza payloads instalados desde HiddenKernel con PLDMGR 0.6.5+. Refresco de catalogo, reintentos, notificacion y registro de errores. No instala ni ejecuta nuevos payloads. Version experimental; probar manualmente antes de autocargar."
     },
     {
       "id": "mediaplayerclassic-ps5",
