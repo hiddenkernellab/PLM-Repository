@@ -251,7 +251,7 @@
       "checksum": "cc3ed39ee208ab76d0da2b3e99596a7037474f6d7238f98452c23130bdc7f379",
       "last_update": "2026-11-19",
       "category": "MANDOS / AUDIO",
-      "description": "Puente de audio PS5 a auriculares Bluetooth A2DP, panel web y perfiles. Posibles conflictos de reconexión con mandos y cortes de audio; no autocargar hasta confirmar estabilidad. Alternativa a FGG PlayPods."
+      "description": "Puente de audio PS5 a auriculares Bluetooth A2DP, panel web y perfiles. Compatible con adaptadores USB Realtek RTL8761BU y CSR8510; preferir adaptador separado para evitar conflictos con DualSense. Posibles conflictos de reconexión y cortes de audio con Bluetooth interno; no autocargar hasta confirmar estabilidad. Alternativa a FGG PlayPods."
     },
     {
       "name": "LibrePadPS5",
@@ -266,6 +266,20 @@
       "checksum": "9feabb53297aed906d7f7583829d9224dca56f42f41b65057150b5970cc13e8e",
       "icon_key": "librepadps5",
       "id": "librepadps5"
+    },
+    {
+      "id": "omnipad-ce",
+      "icon_key": "omnipad-ce",
+      "name": "OmniPad CE v1.7.3 EXPERIMENTAL",
+      "filename": "OmniPad-CE.elf",
+      "version": "v1.7.3",
+      "category": "MANDOS / AUDIO",
+      "source": "https://github.com/jpemendonca/OmniPad-CE/releases",
+      "url": "https://github.com/jpemendonca/OmniPad-CE/releases/download/v1.7.3/OmniPad-CE.elf",
+      "source_direct": "https://github.com/jpemendonca/OmniPad-CE/releases/download/v1.7.3/OmniPad-CE.elf",
+      "checksum": "05dc69c9047d2fe916aba72d390cdb7a4eebd392f819d1e2d9ea88f2bfac0ab0",
+      "last_update": "2026-12-05",
+      "description": "Mandos adicionales por USB, receptor 2.4 GHz o adaptador Bluetooth USB separado; conserva la radio interna para DualSense. FW 7.00-13.60 declarado; pruebas principalmente en 13.60. No combinar con LibrePadPS5 ni compartir el adaptador USB Bluetooth con HearBridge. NO AUTOCARGAR. Sin prueba física propia."
     },
     {
       "name": "garlic-savemgr",
