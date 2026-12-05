@@ -545,7 +545,7 @@ def clean_description(item):
              'No confundir con el agente de rdiol12.')
     elif ident == 'hearbridge':
         d = ('Puente de audio PS5 a auriculares Bluetooth A2DP, panel web y perfiles. '
-             'Posibles conflictos de reconexión con mandos y cortes de audio; no autocargar '
+             'Compatible con adaptadores USB Realtek RTL8761BU y CSR8510; preferir adaptador separado para evitar conflictos con DualSense. Posibles conflictos de reconexión y cortes de audio con Bluetooth interno; no autocargar '
              'hasta confirmar estabilidad. Alternativa a FGG PlayPods.')
     elif ident == 'fbneo-ps5':
         d = ('Emulador arcade nativo PS5. Desde v1.9, ID PPSA99924; conserva datos en '
@@ -1079,6 +1079,7 @@ def update_new_elfs(entries):
             print(f'AVISO {ident}: {exc}; se conserva el catálogo anterior.')
 
 PROJECTS = [
+ ('omnipad-ce','jpemendonca/OmniPad-CE','OmniPad CE',r'OmniPad-CE\.elf','v1.7.3',False,'Mandos adicionales por USB, receptor 2.4 GHz o adaptador Bluetooth USB separado; conserva la radio interna para DualSense. FW 7.00-13.60 declarado; pruebas principalmente en 13.60. No combinar con LibrePadPS5 ni compartir el adaptador USB Bluetooth con HearBridge.','MANDOS / AUDIO'),
  ('kstuff-ng','EchoStretch/kstuff-ng','KStuff-NG',r'kstuff(?:[-_]?ng)?(?:[-_]v?\d+(?:\.\d+){1,3})?\.elf','v1.00',True,'Rama independiente BETA. No combinar con otro KStuff o HEN que lo incluya.','ESENCIALES'),
  ('lpz-framegen','Lilpez/LPZ-Framegen','LPZ Framegen',r'lpz_framegen\.elf','v1.2.1',False,'Experimental: PS5 base, GTA VI PPSA38500 01.002.001; HDR desactivado. No combinar con otros generadores o desbloqueadores FPS.'),
  ('ps5-mvfg-base','Swordpdf/ps5-mvfg','PS5-MVFG Base',r'baseps5\.elf','v0.5',False,'Experimental. Consultar requisitos de memoria GPU y Lossless.dll propia en la documentación oficial. No combinar con LPZ.'),
