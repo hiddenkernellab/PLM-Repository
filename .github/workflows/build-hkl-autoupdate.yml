@@ -1,4 +1,4 @@
-# HiddenKernel AutoUpdate v0.2.0 — workflow autónomo (catálogo dinámico; actualiza todos los instalados).
+# HiddenKernel AutoUpdate v0.2.1 — workflow autónomo (catálogo dinámico; actualiza todos los instalados).
 # Primera ejecución: publish=false. Publicar solo después de probar el ELF en PS5.
 name: Build HiddenKernel AutoUpdate
 on:
@@ -25,144 +25,245 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p autoupdate
-          base64 -d <<'HKL_SOURCE' > autoupdate/main.c
-          LyogSGlkZGVuS2VybmVsIEF1dG9VcGRhdGUgMC4yLjAgLSBpbnN0YWxsZWQgSGlkZGVuS2VybmVsIGVudHJpZXM7IG5ldmVyIGxh
-          dW5jaC4gKi8KI2RlZmluZSBfUE9TSVhfQ19TT1VSQ0UgMjAwODA5TAojaW5jbHVkZSA8Y3VybC9jdXJsLmg+CiNpbmNsdWRlIDxj
-          dHlwZS5oPgojaW5jbHVkZSA8ZXJybm8uaD4KI2luY2x1ZGUgPGZjbnRsLmg+CiNpbmNsdWRlIDxzaWduYWwuaD4KI2luY2x1ZGUg
-          PHN0ZGlvLmg+CiNpbmNsdWRlIDxzdGRsaWIuaD4KI2luY2x1ZGUgPHN0cmluZy5oPgojaW5jbHVkZSA8c3lzL3R5cGVzLmg+CiNp
-          bmNsdWRlIDx1bmlzdGQuaD4KCiNkZWZpbmUgQ0FQICgxMDI0KjEwMjQpCiNkZWZpbmUgVE9LIDY1NTM2CiNkZWZpbmUgTUFYX0lE
-          UyAxMDI0CiNpbmNsdWRlICJjYV9idW5kbGUuaCIKI2lmbmRlZiBIS0xfTE9DSwojZGVmaW5lIEhLTF9MT0NLICIvZGF0YS9oaWRk
-          ZW5rZXJuZWwtYXV0b3VwZGF0ZS5sb2NrIgojZW5kaWYKdHlwZWRlZiBzdHJ1Y3QgeyBjaGFyIGlkWzEyOF07IH0gaXRlbV9pZDsK
-          I2lmZGVmIEhLTF9IT1NUX1RFU1QKI2RlZmluZSBDQVRBTE9HX1VSTCAiaHR0cDovLzEyNy4wLjAuMTo4MDg0L3Rlc3QtY2F0YWxv
-          ZyIKI2Vsc2UKI2RlZmluZSBDQVRBTE9HX1VSTCAiaHR0cHM6Ly9yYXcuZ2l0aHVidXNlcmNvbnRlbnQuY29tL2hpZGRlbmtlcm5l
-          bGxhYi9QTE0tUmVwb3NpdG9yeS9tYWluL3BheWxvYWRzLmpzb24iCiNlbmRpZgpzdGF0aWMgY29uc3QgY2hhciAqc291cmNlc1td
-          PXsKICJodHRwczovL3Jhdy5naXRodWJ1c2VyY29udGVudC5jb20vaGlkZGVua2VybmVsbGFiL1BMTS1SZXBvc2l0b3J5L21haW4v
-          cGF5bG9hZHMuanNvbiIsCiAiaHR0cHM6Ly9yYXcuZ2l0aHVidXNlcmNvbnRlbnQuY29tL2hpZGRlbmtlcm5lbGxhYi9QTE0tUmVw
-          b3NpdG9yeS9yZWZzL2hlYWRzL21haW4vcGF5bG9hZHMuanNvbiIsCiAiaHR0cHM6Ly9oaWRkZW5rZXJuZWxsYWIuZ2l0aHViLmlv
-          L1BMTS1SZXBvc2l0b3J5L3BheWxvYWRzLmpzb24iCn07Ci8qIFRpbnkgYm91bmRlZCBKU09OIHJlYWRlci4gU3RyaW5ncyB3aXRo
-          IGVzY2FwZXMgYXJlIGRlbGliZXJhdGVseSBub3QgYWNjZXB0ZWQKICAgZm9yIHNlY3VyaXR5LXNlbnNpdGl2ZSBJRHMgYW5kIFVS
-          THM7IHVucmVsYXRlZCBzdHJpbmdzIG1heSBjb250YWluIGVzY2FwZXMuICovCnR5cGVkZWYgc3RydWN0IHtpbnQgYSxiLGVuZDsg
-          Y2hhciB0eXBlO30gdG9rZW47CnR5cGVkZWYgc3RydWN0IHtjb25zdCBjaGFyICpzOyBpbnQgcCxuOyB0b2tlbiB0W1RPS107fSBq
-          c29uOwpzdGF0aWMgdm9pZCB3cyhqc29uICpqKXt3aGlsZShpc3NwYWNlKCh1bnNpZ25lZCBjaGFyKWotPnNbai0+cF0pKWotPnAr
-          Kzt9CnN0YXRpYyBpbnQgdmFsKGpzb24gKmosaW50IGRlcHRoKXsKIGlmKGRlcHRoPjMyfHxqLT5uPj1UT0spcmV0dXJuIC0xOwog
-          d3Moaik7aW50IGk9ai0+bisrOyBjaGFyIGM9ai0+c1tqLT5wXTtqLT50W2ldPSh0b2tlbil7ai0+cCwwLDAsY307CiBpZihjPT0n
-          IicpewogIGotPnArKzt3aGlsZSgoYz1qLT5zW2otPnBdKSYmYyE9JyInKXsKICAgaWYoKHVuc2lnbmVkIGNoYXIpYzwzMilyZXR1
-          cm4gLTE7CiAgIGlmKGM9PSdcXCcpe2otPnArKztpZighai0+c1tqLT5wXSlyZXR1cm4gLTE7fQogICBqLT5wKys7CiAgfWlmKGMh
-          PSciJylyZXR1cm4gLTE7ai0+cCsrOwogfWVsc2UgaWYoYz09J3snfHxjPT0nWycpewogIGNoYXIgY2xvc2U9Yz09J3snPyd9Jzon
-          XSc7ai0+cCsrO3dzKGopOwogIGlmKGotPnNbai0+cF0hPWNsb3NlKXtmb3IoOzspewogICAgaWYoYz09J3snKXt3cyhqKTtpZihq
-          LT5zW2otPnBdIT0nIid8fHZhbChqLGRlcHRoKzEpPDApcmV0dXJuIC0xO3dzKGopO2lmKGotPnNbai0+cCsrXSE9JzonKXJldHVy
-          biAtMTt9CiAgICBpZih2YWwoaixkZXB0aCsxKTwwKXJldHVybiAtMTsKICAgIHdzKGopO2lmKGotPnNbai0+cF09PWNsb3NlKWJy
-          ZWFrO2lmKGotPnNbai0+cCsrXSE9JywnKXJldHVybiAtMTsKICAgfX1qLT5wKys7CiB9ZWxzZSBpZihjPT0ndCd8fGM9PSdmJ3x8
-          Yz09J24nKXsKICBjb25zdCBjaGFyICp2PWM9PSd0Jz8idHJ1ZSI6Yz09J2YnPyJmYWxzZSI6Im51bGwiO3NpemVfdCBuPXN0cmxl
-          bih2KTsKICBpZihzdHJuY21wKGotPnMrai0+cCx2LG4pKXJldHVybiAtMTsKICBqLT5wKz0oaW50KW47CiB9ZWxzZXsKICBpZihj
-          PT0nLScpai0+cCsrOwogIGlmKCFpc2RpZ2l0KCh1bnNpZ25lZCBjaGFyKWotPnNbai0+cF0pKXJldHVybiAtMTsKICBpZihqLT5z
-          W2otPnBdPT0nMCcpai0+cCsrO2Vsc2Ugd2hpbGUoaXNkaWdpdCgodW5zaWduZWQgY2hhcilqLT5zW2otPnBdKSlqLT5wKys7CiAg
-          aWYoai0+c1tqLT5wXT09Jy4nKXtqLT5wKys7aWYoIWlzZGlnaXQoKHVuc2lnbmVkIGNoYXIpai0+c1tqLT5wXSkpcmV0dXJuIC0x
-          O3doaWxlKGlzZGlnaXQoKHVuc2lnbmVkIGNoYXIpai0+c1tqLT5wXSkpai0+cCsrO30KICBpZihqLT5zW2otPnBdPT0nZSd8fGot
-          PnNbai0+cF09PSdFJyl7ai0+cCsrO2lmKGotPnNbai0+cF09PScrJ3x8ai0+c1tqLT5wXT09Jy0nKWotPnArKztpZighaXNkaWdp
-          dCgodW5zaWduZWQgY2hhcilqLT5zW2otPnBdKSlyZXR1cm4gLTE7d2hpbGUoaXNkaWdpdCgodW5zaWduZWQgY2hhcilqLT5zW2ot
-          PnBdKSlqLT5wKys7fQogfQogai0+dFtpXS5iPWotPnA7ai0+dFtpXS5lbmQ9ai0+bjtyZXR1cm4gaTsKfQpzdGF0aWMgaW50IHBh
-          cnNlKGpzb24gKmosY29uc3QgY2hhciAqcyl7ai0+cz1zO2otPnA9ai0+bj0wO2lmKHZhbChqLDApIT0wKXJldHVybiAwO3dzKGop
-          O3JldHVybiBqLT5zW2otPnBdPT0wJiZqLT50WzBdLnR5cGU9PSd7Jzt9CnN0YXRpYyBpbnQgZXEoY29uc3QganNvbiAqaixpbnQg
-          aSxjb25zdCBjaGFyICpzKXtyZXR1cm4gaT49MCYmai0+dFtpXS50eXBlPT0nIicmJmotPnRbaV0uYi1qLT50W2ldLmE9PShpbnQp
-          c3RybGVuKHMpKzImJiFtZW1jbXAoai0+cytqLT50W2ldLmErMSxzLHN0cmxlbihzKSk7fQpzdGF0aWMgaW50IGZpZWxkKGNvbnN0
-          IGpzb24gKmosaW50IG8sY29uc3QgY2hhciAqa2V5KXtpZihvPDB8fGotPnRbb10udHlwZSE9J3snKXJldHVybiAtMTtpbnQgZm91
-          bmQ9LTE7Zm9yKGludCBrPW8rMTtrPGotPnRbb10uZW5kOyl7aW50IHY9aysxO2lmKGVxKGosayxrZXkpKXtpZihmb3VuZD49MCly
-          ZXR1cm4gLTE7Zm91bmQ9djt9az1qLT50W3ZdLmVuZDt9cmV0dXJuIGZvdW5kO30Kc3RhdGljIGludCB0cnV0aChjb25zdCBqc29u
-          ICpqLGludCBvLGNvbnN0IGNoYXIgKmssY2hhciBleHBlY3RlZCl7aW50IGk9ZmllbGQoaixvLGspO3JldHVybiBpPj0wJiZqLT50
-          W2ldLnR5cGU9PWV4cGVjdGVkO30Kc3RhdGljIGludCBzdHJmaWVsZChjb25zdCBqc29uICpqLGludCBvLGNvbnN0IGNoYXIgKmss
-          Y2hhciAqb3V0LHNpemVfdCBjYXApe2ludCBpPWZpZWxkKGosbyxrKTtpZihpPDB8fGotPnRbaV0udHlwZSE9JyInKXJldHVybiAw
-          O2ludCBuPWotPnRbaV0uYi1qLT50W2ldLmEtMjtpZihuPDF8fChzaXplX3Qpbj49Y2FwKXJldHVybiAwO2NvbnN0IGNoYXIgKnM9
-          ai0+cytqLT50W2ldLmErMTtpZihtZW1jaHIocywnXFwnLChzaXplX3QpbikpcmV0dXJuIDA7bWVtY3B5KG91dCxzLChzaXplX3Qp
-          bik7b3V0W25dPTA7cmV0dXJuIDE7fQpzdGF0aWMgaW50IGFsbG93ZWRfc291cmNlKGNvbnN0IGNoYXIgKnMpe2ZvcihzaXplX3Qg
-          aT0wO2k8c2l6ZW9mKHNvdXJjZXMpL3NpemVvZigqc291cmNlcyk7aSsrKWlmKCFzdHJjbXAocyxzb3VyY2VzW2ldKSlyZXR1cm4g
-          MTtyZXR1cm4gMDt9CnR5cGVkZWYgc3RydWN0IHtjaGFyIGRhdGFbQ0FQXTtzaXplX3Qgbjt9IHJlc3BvbnNlOwpzdGF0aWMgc2l6
-          ZV90IHJlY2VpdmUoY2hhciAqcCxzaXplX3QgYSxzaXplX3QgYix2b2lkICphcmcpe3Jlc3BvbnNlICpyPWFyZztpZihhJiZiPihD
-          QVAtMS1yLT5uKS9hKXJldHVybiAwO3NpemVfdCBuPWEqYjttZW1jcHkoci0+ZGF0YStyLT5uLHAsbik7ci0+bis9bjtyLT5kYXRh
-          W3ItPm5dPTA7cmV0dXJuIG47fQpzdGF0aWMgbG9uZyBmZXRjaChjb25zdCBjaGFyICp1cmwsaW50IHBvc3QsaW50IGNhdGFsb2cs
-          cmVzcG9uc2UgKnIpewogQ1VSTCAqYz1jdXJsX2Vhc3lfaW5pdCgpO2lmKCFjKXJldHVybiAwOwogci0+bj0wO3ItPmRhdGFbMF09
-          MDtzdHJ1Y3QgY3VybF9zbGlzdCAqaD1OVUxMOwogaWYocG9zdCl7aD1jdXJsX3NsaXN0X2FwcGVuZChOVUxMLCJYLVBMRE1HUi1S
-          ZXF1ZXN0OiAxIik7aWYoIWgpe2N1cmxfZWFzeV9jbGVhbnVwKGMpO3JldHVybiAwO31jdXJsX2Vhc3lfc2V0b3B0KGMsQ1VSTE9Q
-          VF9IVFRQSEVBREVSLGgpO2N1cmxfZWFzeV9zZXRvcHQoYyxDVVJMT1BUX1BPU1QsMUwpO2N1cmxfZWFzeV9zZXRvcHQoYyxDVVJM
-          T1BUX1BPU1RGSUVMRFMsIiIpO2N1cmxfZWFzeV9zZXRvcHQoYyxDVVJMT1BUX1BPU1RGSUVMRFNJWkUsMEwpO30KIGN1cmxfZWFz
-          eV9zZXRvcHQoYyxDVVJMT1BUX1VSTCx1cmwpO2N1cmxfZWFzeV9zZXRvcHQoYyxDVVJMT1BUX1BST1hZLCIiKTtjdXJsX2Vhc3lf
-          c2V0b3B0KGMsQ1VSTE9QVF9GT0xMT1dMT0NBVElPTiwwTCk7Y3VybF9lYXN5X3NldG9wdChjLENVUkxPUFRfQ09OTkVDVFRJTUVP
-          VVQsY2F0YWxvZz8xNUw6M0wpO2N1cmxfZWFzeV9zZXRvcHQoYyxDVVJMT1BUX1RJTUVPVVQsMTIwTCk7Y3VybF9lYXN5X3NldG9w
-          dChjLENVUkxPUFRfTk9TSUdOQUwsMUwpO2N1cmxfZWFzeV9zZXRvcHQoYyxDVVJMT1BUX1dSSVRFRlVOQ1RJT04scmVjZWl2ZSk7
-          Y3VybF9lYXN5X3NldG9wdChjLENVUkxPUFRfV1JJVEVEQVRBLHIpOwojaWZuZGVmIEhLTF9IT1NUX1RFU1QKIHN0cnVjdCBjdXJs
-          X2Jsb2IgY2E9eyh2b2lkICopaGtsX2NhX2J1bmRsZSxoa2xfY2FfYnVuZGxlX2xlbixDVVJMX0JMT0JfQ09QWX07CiBpZihjYXRh
-          bG9nKXtjdXJsX2Vhc3lfc2V0b3B0KGMsQ1VSTE9QVF9TU0xfVkVSSUZZUEVFUiwxTCk7Y3VybF9lYXN5X3NldG9wdChjLENVUkxP
-          UFRfU1NMX1ZFUklGWUhPU1QsMkwpO2lmKGN1cmxfZWFzeV9zZXRvcHQoYyxDVVJMT1BUX0NBSU5GT19CTE9CLCZjYSkhPUNVUkxF
-          X09LKXtjdXJsX3NsaXN0X2ZyZWVfYWxsKGgpO2N1cmxfZWFzeV9jbGVhbnVwKGMpO3JldHVybiAwO319CiNlbmRpZgogbG9uZyBj
-          b2RlPTA7aWYoY3VybF9lYXN5X3BlcmZvcm0oYyk9PUNVUkxFX09LKWN1cmxfZWFzeV9nZXRpbmZvKGMsQ1VSTElORk9fUkVTUE9O
-          U0VfQ09ERSwmY29kZSk7CiBjdXJsX3NsaXN0X2ZyZWVfYWxsKGgpO2N1cmxfZWFzeV9jbGVhbnVwKGMpO3JldHVybiBjb2RlOwp9
-          CnN0YXRpYyBsb25nIHJlcXVlc3QoY29uc3QgY2hhciAqcGF0aCxpbnQgcG9zdCxyZXNwb25zZSAqcil7CiBjaGFyIHVybFsxMDI0
-          XTtpbnQgbj1zbnByaW50Zih1cmwsc2l6ZW9mKHVybCksImh0dHA6Ly8xMjcuMC4wLjE6ODA4NC9hcGkvdjEvJXMiLHBhdGgpO2lm
-          KG48MHx8KHNpemVfdCluPj1zaXplb2YodXJsKSlyZXR1cm4gMDtyZXR1cm4gZmV0Y2godXJsLHBvc3QsMCxyKTsKfQpzdGF0aWMg
-          aW50IHZhbGlkX2lkKGNvbnN0IGNoYXIgKmlkKXtpZighKmlkKXJldHVybiAwO2Zvcig7KmlkO2lkKyspe3Vuc2lnbmVkIGNoYXIg
-          Y2g9KHVuc2lnbmVkIGNoYXIpKmlkO2lmKCEoKGNoPj0nYScmJmNoPD0neicpfHwoY2g+PScwJyYmY2g8PSc5Jyl8fGNoPT0nLSd8
-          fGNoPT0nXyd8fGNoPT0nLicpKXJldHVybiAwO31yZXR1cm4gMTt9CnN0YXRpYyBpbnQgZGlnZXN0X29rKGNvbnN0IGNoYXIgKnMp
-          e2lmKHN0cmxlbihzKSE9NjQpcmV0dXJuIDA7Zm9yKDsqcztzKyspaWYoIWlzeGRpZ2l0KCh1bnNpZ25lZCBjaGFyKSpzKSlyZXR1
-          cm4gMDtyZXR1cm4gMTt9Ci8qIERvd25sb2FkIG9ubHkgb3VyIGNhdGFsb2cgb3ZlciBhdXRoZW50aWNhdGVkIEhUVFBTLiBVc2Ug
-          SURzIGR5bmFtaWNhbGx5OwogICBhY3R1YWwgZG93bmxvYWRzIGFuZCB2ZXJzaW9uIGRlY2lzaW9ucyBzdGF5IGluc2lkZSBQTERN
-          R1IuICovCnN0YXRpYyBpbnQgY2F0YWxvZ19pZHMocmVzcG9uc2UgKnIsanNvbiAqaixpdGVtX2lkICppdGVtcyl7CiBpZihmZXRj
-          aChDQVRBTE9HX1VSTCwwLDEscikhPTIwMHx8IXBhcnNlKGosci0+ZGF0YSkpcmV0dXJuIC0xOwogaW50IGFycj1maWVsZChqLDAs
-          InBheWxvYWRzIiksbj0wO2lmKGFycjwwfHxqLT50W2Fycl0udHlwZSE9J1snKXJldHVybiAtMTsKIGZvcihpbnQgaz1hcnIrMTtr
-          PGotPnRbYXJyXS5lbmQ7az1qLT50W2tdLmVuZCl7CiAgY2hhciBpZFsxMjhdLHNoYVs2NV07aWYoIXN0cmZpZWxkKGosaywiaWQi
-          LGlkLHNpemVvZihpZCkpfHwhdmFsaWRfaWQoaWQpfHxuPj1NQVhfSURTKXJldHVybiAtMTsKICBmb3IoaW50IG09MDttPG47bSsr
-          KWlmKCFzdHJjbXAoaXRlbXNbbV0uaWQsaWQpKXJldHVybiAtMTsKICBpZighc3RyZmllbGQoaixrLCJjaGVja3N1bSIsc2hhLHNp
-          emVvZihzaGEpKXx8IWRpZ2VzdF9vayhzaGEpKXtmcHJpbnRmKHN0ZGVyciwiU2tpcHBpbmcgJXM6IG1pc3NpbmcgdmFsaWQgU0hB
-          LTI1NlxuIixpZCk7Y29udGludWU7fQogIHN0cmNweShpdGVtc1tuKytdLmlkLGlkKTsKIH0KIHJldHVybiBuOwp9CnN0YXRpYyBp
-          bnQgZ2V0X3N0YXR1cyhjb25zdCBjaGFyICppZCxyZXNwb25zZSAqcixqc29uICpqKXtjaGFyIHBhdGhbMjU2XTtzbnByaW50Zihw
-          YXRoLHNpemVvZihwYXRoKSwic3RhdHVzP2lkPSVzIixpZCk7cmV0dXJuIHJlcXVlc3QocGF0aCwwLHIpPT0yMDAmJnBhcnNlKGos
-          ci0+ZGF0YSkmJnRydXRoKGosMCwib2siLCd0JykmJmVxKGosZmllbGQoaiwwLCJpZCIpLGlkKTt9CnN0YXRpYyBpbnQgYXBpX3Jl
-          YWR5KHJlc3BvbnNlICpyLGpzb24gKmope2lmKHJlcXVlc3QoImluZm8iLDAscikhPTIwMHx8IXBhcnNlKGosci0+ZGF0YSl8fCF0
-          cnV0aChqLDAsIm9rIiwndCcpfHwhdHJ1dGgoaiwwLCJlbmFibGVkIiwndCcpKXJldHVybiAwO2ludCBpPWZpZWxkKGosMCwiYXBp
-          Iik7aWYoaTwwKXJldHVybiAwO2NvbnN0IHRva2VuIHQ9ai0+dFtpXTtpZih0LmItdC5hPjQpcmV0dXJuIDA7aW50IG49MDtmb3Io
-          aW50IHA9dC5hO3A8dC5iO3ArKyl7aWYoIWlzZGlnaXQoKHVuc2lnbmVkIGNoYXIpai0+c1twXSkpcmV0dXJuIDA7bj1uKjEwK2ot
-          PnNbcF0tJzAnO31yZXR1cm4gbj49MTt9CnN0YXRpYyBpbnQgZWxpZ2libGUoY29uc3QganNvbiAqaixpbnQgbyxjb25zdCBjaGFy
-          ICppZCxjaGFyIHNsb3RbMjU2XSl7CiBjaGFyIHNvdXJjZVs1MTJdLGtpbmRbMTZdO3NpemVfdCBuPXN0cmxlbihpZCk7CiByZXR1
-          cm4gc3RyZmllbGQoaixvLCJraW5kIixraW5kLHNpemVvZihraW5kKSkmJiFzdHJjbXAoa2luZCwicmVwbyIpJiZzdHJmaWVsZChq
-          LG8sInNvdXJjZV91cmwiLHNvdXJjZSxzaXplb2Yoc291cmNlKSkmJmFsbG93ZWRfc291cmNlKHNvdXJjZSkmJnRydXRoKGosbywi
-          dXBkYXRhYmxlIiwndCcpJiZ0cnV0aChqLG8sInVwZGF0ZV9hdmFpbGFibGUiLCd0JykmJnRydXRoKGosbywic3RhbGUiLCdmJykm
-          JnN0cmZpZWxkKGosbywic2xvdCIsc2xvdCwyNTYpJiYhc3RybmNtcChzbG90LCJyZXBvLyIsNSkmJiFzdHJuY21wKHNsb3QrNSxp
-          ZCxuKSYmc2xvdFs1K25dPT0nQCcmJnNsb3RbNituXSE9MDsKfQpzdGF0aWMgaW50IHVwZGF0ZV9zbG90KGNvbnN0IGNoYXIgKnNs
-          b3QscmVzcG9uc2UgKnIsanNvbiAqail7Q1VSTCAqYz1jdXJsX2Vhc3lfaW5pdCgpO2lmKCFjKXJldHVybiAtMTtjaGFyICplc2M9
-          Y3VybF9lYXN5X2VzY2FwZShjLHNsb3QsMCk7Y2hhciBwYXRoWzkwMF07aW50IG49ZXNjP3NucHJpbnRmKHBhdGgsc2l6ZW9mKHBh
-          dGgpLCJ1cGRhdGU/c2xvdD0lcyIsZXNjKTotMTtjdXJsX2ZyZWUoZXNjKTtjdXJsX2Vhc3lfY2xlYW51cChjKTtpZihuPDB8fChz
-          aXplX3Qpbj49c2l6ZW9mKHBhdGgpKXJldHVybiAtMTtsb25nIGNvZGU9cmVxdWVzdChwYXRoLDEscik7aWYoY29kZSE9MjAwfHwh
-          cGFyc2UoaixyLT5kYXRhKXx8IXRydXRoKGosMCwib2siLCd0Jykpe2ZwcmludGYoc3RkZXJyLCJVcGRhdGUgdW5jZXJ0YWluL2Zh
-          aWxlZCBIVFRQICVsZDsgc3RvcCwgY2hlY2sgUExNIGxvZ3Mvc3RhdHVzLlxuIixjb2RlKTtyZXR1cm4gLTE7fWlmKHRydXRoKGos
-          MCwidXBkYXRlZCIsJ3QnKSlyZXR1cm4gMTtpZih0cnV0aChqLDAsInVwZGF0ZWQiLCdmJykpcmV0dXJuIDA7cmV0dXJuIC0xO30K
-          aW50IG1haW4oaW50IGFyZ2MsY2hhciAqKmFyZ3YpewogaW50IGRyeT1hcmdjPjEmJiFzdHJjbXAoYXJndlsxXSwiLS1kcnktcnVu
-          Iik7aWYoYXJnYz4xJiYhZHJ5KXJldHVybiAyOwogc2lnbmFsKFNJR1BJUEUsU0lHX0lHTik7CiBpbnQgZmQ9b3BlbihIS0xfTE9D
-          SyxPX0NSRUFUfE9fUkRXUiwwNjAwKTsKIHN0cnVjdCBmbG9jayBsb2NrPXswfTsKIGxvY2subF90eXBlPUZfV1JMQ0s7bG9jay5s
-          X3doZW5jZT1TRUVLX1NFVDtsb2NrLmxfc3RhcnQ9MDtsb2NrLmxfbGVuPTA7CiBpZihmZDwwfHxmY250bChmZCxGX1NFVExLLCZs
-          b2NrKT09LTEpe2lmKGZkPj0wKWNsb3NlKGZkKTtmcHJpbnRmKHN0ZGVyciwiQXV0b1VwZGF0ZSBsb2NrZWQvdW5hdmFpbGFibGVc
-          biIpO3JldHVybiAxO30KIGlmKGN1cmxfZ2xvYmFsX2luaXQoQ1VSTF9HTE9CQUxfREVGQVVMVCkpe2Nsb3NlKGZkKTtyZXR1cm4g
-          MTt9CiByZXNwb25zZSAqcj1jYWxsb2MoMSxzaXplb2YoKnIpKTtqc29uICpqPWNhbGxvYygxLHNpemVvZigqaikpO2l0ZW1faWQg
-          Kml0ZW1zPWNhbGxvYyhNQVhfSURTLHNpemVvZigqaXRlbXMpKTtpbnQgcmM9MSx1cGRhdGVzPTAsZXJyb3JzPTA7aWYoIXJ8fCFq
-          fHwhaXRlbXMpZ290byBkb25lOwogaW50IHJlYWR5PTA7Zm9yKGludCBpPTA7aTwxMjtpKyspe2lmKGFwaV9yZWFkeShyLGopKXty
-          ZWFkeT0xO2JyZWFrO31pZihpIT0xMSlzbGVlcCg1KTt9aWYoIXJlYWR5KXtmcHJpbnRmKHN0ZGVyciwiUExNIEFQSSB1bmF2YWls
-          YWJsZSBvciBkaXNhYmxlZFxuIik7Z290byBkb25lO30KIGludCBjb3VudD1jYXRhbG9nX2lkcyhyLGosaXRlbXMpO2lmKGNvdW50
-          PD0wKXtmcHJpbnRmKHN0ZGVyciwiQ2F0YWxvZyB1bmF2YWlsYWJsZSwgaW52YWxpZCBvciBlbXB0eTsgbm8gdXBkYXRlcyBtYWRl
-          LlxuIik7Z290byBkb25lO30KIGZvcihpbnQgcGFzcz0wO3Bhc3M8MjtwYXNzKyspZm9yKGludCBpPTA7aTxjb3VudDtpKyspewog
-          IGNvbnN0IGNoYXIgKmlkPWl0ZW1zW2ldLmlkOwogIGlmKCFzdHJjbXAoaWQsInBheWxvYWQtbWFuYWdlciIpKXtpZighcGFzcylw
-          cmludGYoIlBheWxvYWQgTWFuYWdlcjogc2VsZi11cGRhdGUgYmxvY2tlZCBieSBvZmZpY2lhbCBBUEkuXG4iKTtjb250aW51ZTt9
-          CiAgaWYoKCFzdHJjbXAoaWQsImhpZGRlbmtlcm5lbC1hdXRvdXBkYXRlIikpIT1wYXNzKWNvbnRpbnVlOwogIC8qIFRha2UgYSBm
-          cmVzaCBzdGF0dXMgYWZ0ZXIgZWFjaCBzdWNjZXNzZnVsIHVwZGF0ZTsgbmV2ZXIgcmV1c2Ugb2xkIHNsb3QgZGF0YS4gKi8KICBm
-          b3IoaW50IHRyaWVzPTA7dHJpZXM8ODt0cmllcysrKXsKICAgaWYoIWdldF9zdGF0dXMoaWQscixqKSl7ZnByaW50ZihzdGRlcnIs
-          IkNhbm5vdCBjaGVjayAlczsgc2tpcHBpbmdcbiIsaWQpO2Vycm9ycysrO2JyZWFrO30KICAgaW50IGFycj1maWVsZChqLDAsInNs
-          b3RzIik7aWYoYXJyPDB8fGotPnRbYXJyXS50eXBlIT0nWycpYnJlYWs7CiAgIGNoYXIgc2xvdFsyNTZdO2ludCBmb3VuZD0wO2Zv
-          cihpbnQgaz1hcnIrMTtrPGotPnRbYXJyXS5lbmQ7az1qLT50W2tdLmVuZCl7aWYoZWxpZ2libGUoaixrLGlkLHNsb3QpKXtmb3Vu
-          ZD0xO2JyZWFrO319CiAgIGlmKCFmb3VuZClicmVhazsKICAgcHJpbnRmKCJFbGlnaWJsZTogJXMgKCVzKSVzXG4iLGlkLHNsb3Qs
-          ZHJ5PyIgW2RyeS1ydW5dIjoiIik7aWYoZHJ5KWJyZWFrOwogICBpbnQgcmVzdWx0PXVwZGF0ZV9zbG90KHNsb3QscixqKTtpZihy
-          ZXN1bHQ8MClnb3RvIGRvbmU7aWYocmVzdWx0PT0wKWJyZWFrO3VwZGF0ZXMrKzsKICB9CiB9CiBwcmludGYoIkhpZGRlbktlcm5l
-          bCBBdXRvVXBkYXRlOiAlZCB1cGRhdGVkOyAlZCBjaGVjayBlcnJvcnM7IG5vIHBheWxvYWQgbGF1bmNoZWQuXG4iLHVwZGF0ZXMs
-          ZXJyb3JzKTtyYz1lcnJvcnM/MTowOwogZG9uZTpmcmVlKGl0ZW1zKTtmcmVlKGopO2ZyZWUocik7Y3VybF9nbG9iYWxfY2xlYW51
-          cCgpO2Nsb3NlKGZkKTtyZXR1cm4gcmM7Cn0K
+          cat <<'HKL_SOURCE' > autoupdate/main.c
+          /* HiddenKernel AutoUpdate 0.2.1 - installed HiddenKernel entries; never launch. */
+          #define _POSIX_C_SOURCE 200809L
+          #include <curl/curl.h>
+          #include <ctype.h>
+          #include <errno.h>
+          #include <fcntl.h>
+          #include <signal.h>
+          #include <stdarg.h>
+          #include <stdio.h>
+          #include <stdlib.h>
+          #include <string.h>
+          #include <sys/types.h>
+          #include <unistd.h>
+          
+          #define CAP (1024*1024)
+          #define TOK 65536
+          #define MAX_IDS 1024
+          #include "ca_bundle.h"
+          #ifndef HKL_LOCK
+          #define HKL_LOCK "/data/hiddenkernel-autoupdate.lock"
+          #endif
+          typedef struct { char id[128]; } item_id;
+          #ifdef HKL_HOST_TEST
+          #define CATALOG_URL "http://127.0.0.1:8084/test-catalog"
+          #else
+          #define CATALOG_URL "https://raw.githubusercontent.com/hiddenkernellab/PLM-Repository/main/payloads.json"
+          #endif
+          static const char *sources[]={
+           "https://raw.githubusercontent.com/hiddenkernellab/PLM-Repository/main/payloads.json",
+           "https://raw.githubusercontent.com/hiddenkernellab/PLM-Repository/refs/heads/main/payloads.json",
+           "https://hiddenkernellab.github.io/PLM-Repository/payloads.json"
+          };
+          /* Tiny bounded JSON reader. Strings with escapes are deliberately not accepted
+             for security-sensitive IDs and URLs; unrelated strings may contain escapes. */
+          typedef struct {int a,b,end; char type;} token;
+          typedef struct {const char *s; int p,n; token t[TOK];} json;
+          static void ws(json *j){while(isspace((unsigned char)j->s[j->p]))j->p++;}
+          static int val(json *j,int depth){
+           if(depth>32||j->n>=TOK)return -1;
+           ws(j);int i=j->n++; char c=j->s[j->p];j->t[i]=(token){j->p,0,0,c};
+           if(c=='"'){
+            j->p++;while((c=j->s[j->p])&&c!='"'){
+             if((unsigned char)c<32)return -1;
+             if(c=='\\'){j->p++;if(!j->s[j->p])return -1;}
+             j->p++;
+            }if(c!='"')return -1;j->p++;
+           }else if(c=='{'||c=='['){
+            char close=c=='{'?'}':']';j->p++;ws(j);
+            if(j->s[j->p]!=close){for(;;){
+              if(c=='{'){ws(j);if(j->s[j->p]!='"'||val(j,depth+1)<0)return -1;ws(j);if(j->s[j->p++]!=':')return -1;}
+              if(val(j,depth+1)<0)return -1;
+              ws(j);if(j->s[j->p]==close)break;if(j->s[j->p++]!=',')return -1;
+             }}j->p++;
+           }else if(c=='t'||c=='f'||c=='n'){
+            const char *v=c=='t'?"true":c=='f'?"false":"null";size_t n=strlen(v);
+            if(strncmp(j->s+j->p,v,n))return -1;
+            j->p+=(int)n;
+           }else{
+            if(c=='-')j->p++;
+            if(!isdigit((unsigned char)j->s[j->p]))return -1;
+            if(j->s[j->p]=='0')j->p++;else while(isdigit((unsigned char)j->s[j->p]))j->p++;
+            if(j->s[j->p]=='.'){j->p++;if(!isdigit((unsigned char)j->s[j->p]))return -1;while(isdigit((unsigned char)j->s[j->p]))j->p++;}
+            if(j->s[j->p]=='e'||j->s[j->p]=='E'){j->p++;if(j->s[j->p]=='+'||j->s[j->p]=='-')j->p++;if(!isdigit((unsigned char)j->s[j->p]))return -1;while(isdigit((unsigned char)j->s[j->p]))j->p++;}
+           }
+           j->t[i].b=j->p;j->t[i].end=j->n;return i;
+          }
+          static int parse(json *j,const char *s){j->s=s;j->p=j->n=0;if(val(j,0)!=0)return 0;ws(j);return j->s[j->p]==0&&j->t[0].type=='{';}
+          static int eq(const json *j,int i,const char *s){return i>=0&&j->t[i].type=='"'&&j->t[i].b-j->t[i].a==(int)strlen(s)+2&&!memcmp(j->s+j->t[i].a+1,s,strlen(s));}
+          static int field(const json *j,int o,const char *key){if(o<0||j->t[o].type!='{')return -1;int found=-1;for(int k=o+1;k<j->t[o].end;){int v=k+1;if(eq(j,k,key)){if(found>=0)return -1;found=v;}k=j->t[v].end;}return found;}
+          static int truth(const json *j,int o,const char *k,char expected){int i=field(j,o,k);return i>=0&&j->t[i].type==expected;}
+          static int strfield(const json *j,int o,const char *k,char *out,size_t cap){int i=field(j,o,k);if(i<0||j->t[i].type!='"')return 0;int n=j->t[i].b-j->t[i].a-2;if(n<1||(size_t)n>=cap)return 0;const char *s=j->s+j->t[i].a+1;if(memchr(s,'\\',(size_t)n))return 0;memcpy(out,s,(size_t)n);out[n]=0;return 1;}
+          static int allowed_source(const char *s){for(size_t i=0;i<sizeof(sources)/sizeof(*sources);i++)if(!strcmp(s,sources[i]))return 1;return 0;}
+          typedef struct {char data[CAP];size_t n;} response;
+          static size_t receive(char *p,size_t a,size_t b,void *arg){response *r=arg;if(a&&b>(CAP-1-r->n)/a)return 0;size_t n=a*b;memcpy(r->data+r->n,p,n);r->n+=n;r->data[r->n]=0;return n;}
+          static long fetch(const char *url,int post,int catalog,response *r){
+           CURL *c=curl_easy_init();if(!c)return 0;
+           r->n=0;r->data[0]=0;struct curl_slist *h=NULL;
+           if(post){h=curl_slist_append(NULL,"X-PLDMGR-Request: 1");if(!h){curl_easy_cleanup(c);return 0;}curl_easy_setopt(c,CURLOPT_HTTPHEADER,h);curl_easy_setopt(c,CURLOPT_POST,1L);curl_easy_setopt(c,CURLOPT_POSTFIELDS,"");curl_easy_setopt(c,CURLOPT_POSTFIELDSIZE,0L);}
+           curl_easy_setopt(c,CURLOPT_URL,url);curl_easy_setopt(c,CURLOPT_PROXY,"");curl_easy_setopt(c,CURLOPT_FOLLOWLOCATION,0L);curl_easy_setopt(c,CURLOPT_CONNECTTIMEOUT,catalog?15L:3L);curl_easy_setopt(c,CURLOPT_TIMEOUT,120L);curl_easy_setopt(c,CURLOPT_NOSIGNAL,1L);curl_easy_setopt(c,CURLOPT_WRITEFUNCTION,receive);curl_easy_setopt(c,CURLOPT_WRITEDATA,r);
+          #ifndef HKL_HOST_TEST
+           struct curl_blob ca={(void *)hkl_ca_bundle,hkl_ca_bundle_len,CURL_BLOB_COPY};
+           if(catalog){curl_easy_setopt(c,CURLOPT_SSL_VERIFYPEER,1L);curl_easy_setopt(c,CURLOPT_SSL_VERIFYHOST,2L);if(curl_easy_setopt(c,CURLOPT_CAINFO_BLOB,&ca)!=CURLE_OK){curl_slist_free_all(h);curl_easy_cleanup(c);return 0;}}
+          #endif
+           long code=0;if(curl_easy_perform(c)==CURLE_OK)curl_easy_getinfo(c,CURLINFO_RESPONSE_CODE,&code);
+           curl_slist_free_all(h);curl_easy_cleanup(c);return code;
+          }
+          static long request(const char *path,int post,response *r){
+           char url[1024];int n=snprintf(url,sizeof(url),"http://127.0.0.1:8084/api/v1/%s",path);if(n<0||(size_t)n>=sizeof(url))return 0;return fetch(url,post,0,r);
+          }
+          static int valid_id(const char *id){if(!*id)return 0;for(;*id;id++){unsigned char ch=(unsigned char)*id;if(!((ch>='a'&&ch<='z')||(ch>='0'&&ch<='9')||ch=='-'||ch=='_'||ch=='.'))return 0;}return 1;}
+          static int digest_ok(const char *s){if(strlen(s)!=64)return 0;for(;*s;s++)if(!isxdigit((unsigned char)*s))return 0;return 1;}
+          /* Download only our catalog over authenticated HTTPS. Use IDs dynamically;
+             actual downloads and version decisions stay inside PLDMGR. */
+          static int catalog_ids(response *r,json *j,item_id *items){
+           if(fetch(CATALOG_URL,0,1,r)!=200||!parse(j,r->data))return -1;
+           int arr=field(j,0,"payloads"),n=0;if(arr<0||j->t[arr].type!='[')return -1;
+           for(int k=arr+1;k<j->t[arr].end;k=j->t[k].end){
+            char id[128],sha[65];if(!strfield(j,k,"id",id,sizeof(id))||!valid_id(id)||n>=MAX_IDS)return -1;
+            for(int m=0;m<n;m++)if(!strcmp(items[m].id,id))return -1;
+            if(!strfield(j,k,"checksum",sha,sizeof(sha))||!digest_ok(sha)){fprintf(stderr,"Skipping %s: missing valid SHA-256\n",id);continue;}
+            strcpy(items[n++].id,id);
+           }
+           return n;
+          }
+          static FILE *logfile;
+          static void report(const char *fmt,...){
+           va_list ap,copy;va_start(ap,fmt);va_copy(copy,ap);
+           vfprintf(stdout,fmt,ap);fflush(stdout);va_end(ap);
+           if(logfile){vfprintf(logfile,fmt,copy);fflush(logfile);}va_end(copy);
+          }
+          #ifndef HKL_HOST_TEST
+          typedef struct {char reserved[45];char message[3075];} hkl_notify_request;
+          int sceKernelSendNotificationRequest(int device,hkl_notify_request *request,size_t size,int unused);
+          #endif
+          static void notify_summary(const char *message){
+          #ifndef HKL_HOST_TEST
+           hkl_notify_request req;memset(&req,0,sizeof(req));snprintf(req.message,sizeof(req.message),"%s",message);
+           (void)sceKernelSendNotificationRequest(0,&req,sizeof(req),0);
+          #else
+           (void)message;
+          #endif
+          }
+          static int get_status(const char *id,int refresh,response *r,json *j){
+           char path[256];snprintf(path,sizeof(path),"status?id=%s%s",id,refresh?"&refresh=1":"");
+           for(int attempt=0;attempt<3;attempt++){
+            long code=request(path,0,r);
+            if(code==200&&parse(j,r->data)&&truth(j,0,"ok",'t')&&eq(j,field(j,0,"id"),id))return 1;
+            if(code>=400&&code<500&&code!=409)break;
+            if(attempt<2)sleep(2);
+           }
+           return 0;
+          }
+          static unsigned source_mask(const json *j,int arr){
+           unsigned mask=0;char source[512],kind[16];
+           if(arr<0||j->t[arr].type!='[')return 0;
+           for(int k=arr+1;k<j->t[arr].end;k=j->t[k].end){
+            if(!strfield(j,k,"kind",kind,sizeof(kind))||strcmp(kind,"repo")||!strfield(j,k,"source_url",source,sizeof(source)))continue;
+            for(size_t i=0;i<sizeof(sources)/sizeof(*sources);i++)if(!strcmp(source,sources[i]))mask|=1u<<i;
+           }
+           return mask;
+          }
+          static int source_stale(const json *j,int arr){
+           char source[512],kind[16];
+           if(arr<0||j->t[arr].type!='[')return 0;
+           for(int k=arr+1;k<j->t[arr].end;k=j->t[k].end){
+            if(strfield(j,k,"kind",kind,sizeof(kind))&&!strcmp(kind,"repo")&&strfield(j,k,"source_url",source,sizeof(source))&&allowed_source(source)&&!truth(j,k,"stale",'f'))return 1;
+           }
+           return 0;
+          }
+          static int api_ready(response *r,json *j){if(request("info",0,r)!=200||!parse(j,r->data)||!truth(j,0,"ok",'t')||!truth(j,0,"enabled",'t'))return 0;int i=field(j,0,"api");if(i<0)return 0;const token t=j->t[i];if(t.b-t.a>4)return 0;int n=0;for(int p=t.a;p<t.b;p++){if(!isdigit((unsigned char)j->s[p]))return 0;n=n*10+j->s[p]-'0';}return n>=1;}
+          static int eligible(const json *j,int o,const char *id,char slot[256]){
+           char source[512],kind[16];size_t n=strlen(id);
+           return strfield(j,o,"kind",kind,sizeof(kind))&&!strcmp(kind,"repo")&&strfield(j,o,"source_url",source,sizeof(source))&&allowed_source(source)&&truth(j,o,"updatable",'t')&&truth(j,o,"update_available",'t')&&truth(j,o,"stale",'f')&&strfield(j,o,"slot",slot,256)&&!strncmp(slot,"repo/",5)&&!strncmp(slot+5,id,n)&&slot[5+n]=='@'&&slot[6+n]!=0;
+          }
+          static int update_slot(const char *slot,response *r,json *j){
+           CURL *c=curl_easy_init();if(!c)return -1;
+           char *esc=curl_easy_escape(c,slot,0);char path[900];
+           int n=esc?snprintf(path,sizeof(path),"update?slot=%s",esc):-1;
+           curl_free(esc);curl_easy_cleanup(c);if(n<0||(size_t)n>=sizeof(path))return -1;
+           long code=request(path,1,r);
+           if(code==200&&parse(j,r->data)&&truth(j,0,"ok",'t')){
+            if(truth(j,0,"updated",'t'))return 1;
+            if(truth(j,0,"updated",'f'))return 0;
+           }
+           if((code==409||code==502)&&parse(j,r->data)&&truth(j,0,"ok",'f')){
+            int e=field(j,0,"error");if(eq(j,e,"busy")||eq(j,e,"download_failed"))return -2;
+           }
+           report("Update uncertain/failed HTTP %ld; stop, check PLM logs/status.\n",code);
+           return -1;
+          }
+          int main(int argc,char **argv){
+           int dry=argc>1&&!strcmp(argv[1],"--dry-run");if(argc>1&&!dry)return 2;
+           signal(SIGPIPE,SIG_IGN);
+           int fd=open(HKL_LOCK,O_CREAT|O_RDWR,0600);
+           struct flock lock={0};lock.l_type=F_WRLCK;lock.l_whence=SEEK_SET;
+           if(fd<0||fcntl(fd,F_SETLK,&lock)==-1){if(fd>=0)close(fd);fprintf(stderr,"AutoUpdate locked/unavailable\n");return 1;}
+          #ifndef HKL_HOST_TEST
+           logfile=fopen("/data/hiddenkernel-autoupdate.log","w");
+          #endif
+           report("HiddenKernel AutoUpdate v0.2.1%s\n",dry?" (dry-run)":"");
+           if(curl_global_init(CURL_GLOBAL_DEFAULT)){if(logfile)fclose(logfile);close(fd);return 1;}
+           response *r=calloc(1,sizeof(*r));json *j=calloc(1,sizeof(*j));item_id *items=calloc(MAX_IDS,sizeof(*items));
+           int rc=1,updates=0,errors=0,installed=0,current=0;unsigned refreshed=0;
+           if(!r||!j||!items){errors++;goto done;}
+           int ready=0;for(int i=0;i<12;i++){if(api_ready(r,j)){ready=1;break;}if(i!=11)sleep(5);}
+           if(!ready){report("PLM API unavailable or disabled\n");errors++;goto done;}
+           int count=catalog_ids(r,j,items);
+           if(count<=0){report("Catalog unavailable, invalid or empty; no updates made.\n");errors++;goto done;}
+           for(int pass=0;pass<2;pass++)for(int i=0;i<count;i++){
+            const char *id=items[i].id;
+            if(!strcmp(id,"payload-manager"))continue;
+            if((!strcmp(id,"hiddenkernel-autoupdate"))!=pass)continue;
+            int retry=0,seen=0,changed=0;
+            for(int tries=0;tries<8;tries++){
+             if(!get_status(id,0,r,j)){report("Cannot check %s; skipping\n",id);errors++;break;}
+             int arr=field(j,0,"slots");
+             if(arr<0||j->t[arr].type!='['){report("Invalid status: %s\n",id);errors++;break;}
+             unsigned mask=source_mask(j,arr);
+             if(!mask)break;
+             if(!seen){installed++;seen=1;}
+             if(mask&~refreshed){
+              report("Refreshing installed source for %s\n",id);
+              if(!get_status(id,1,r,j)){report("Cannot refresh %s; skipping\n",id);errors++;break;}
+              arr=field(j,0,"slots");
+              if(arr<0||j->t[arr].type!='['){errors++;break;}
+              if(!source_stale(j,arr))refreshed|=mask;
+             }
+             if(source_stale(j,arr)){report("Catalog stale: %s; cannot confirm updates\n",id);errors++;break;}
+             char slot[256];int found=0;
+             for(int k=arr+1;k<j->t[arr].end;k=j->t[k].end){if(eligible(j,k,id,slot)){found=1;break;}}
+             if(!found){
+               int blocked=0;char source[512],kind[16];
+               for(int k=arr+1;k<j->t[arr].end;k=j->t[k].end){
+                if(strfield(j,k,"kind",kind,sizeof(kind))&&!strcmp(kind,"repo")&&strfield(j,k,"source_url",source,sizeof(source))&&allowed_source(source)&&(!truth(j,k,"updatable",'t')||(!truth(j,k,"update_available",'t')&&!truth(j,k,"update_available",'f'))))blocked=1;
+               }
+               if(blocked){report("Not updatable: %s; inspect PLM status\n",id);errors++;}
+               else if(!changed)current++;
+               break;
+              }
+             report("Eligible: %s (%s)%s\n",id,slot,dry?" [dry-run]":"");
+             if(dry)break;
+             int result=update_slot(slot,r,j);
+             if(result==-2){if(retry++<2){report("Temporary error: %s; retrying after fresh status\n",id);sleep(3);continue;}report("Temporary error exhausted: %s\n",id);errors++;break;}
+             if(result<0){errors++;goto done;}
+             if(result==0){if(!changed)current++;break;}
+             updates++;changed=1;retry=0;
+             if(tries==7){report("Update limit reached for %s\n",id);errors++;}
+            }
+           }
+           rc=errors?1:0;
+           done:;
+           char summary[256];
+           snprintf(summary,sizeof(summary),"HiddenKernel 0.2.1: %d actualizados, %d al dia, %d errores; %d instalados comprobados%s.",updates,current,errors,installed,dry?" (prueba)":"");
+           report("%s\n",summary);notify_summary(summary);
+           if(logfile)fclose(logfile);
+           free(items);free(j);free(r);curl_global_cleanup();close(fd);return rc;
+          }
           HKL_SOURCE
-          echo "bfa2f02ca27878ad4c418a1fbd82b6766eb5b137769bf741c35929296c71a12d  autoupdate/main.c" | sha256sum -c -
           base64 -d <<'HKL_SOURCE' > autoupdate/Makefile
           U0RLID89IC9vcHQvcHM1LXBheWxvYWQtc2RrCkNDX1BTNSA6PSAkKFNESykvYmluL3Byb3NwZXJvLWNsYW5nClRBUkdFVCA6PSAk
           KFNESykvdGFyZ2V0CkVMRiA6PSBIaWRkZW5LZXJuZWwtQXV0b1VwZGF0ZS5lbGYKTElCUyA6PSAkKFRBUkdFVCkvbGliL2xpYmN1
@@ -181,60 +282,67 @@ jobs:
           c3QtdGVzdAo=
           HKL_SOURCE
           echo "7f853d7903a77916fc4181945e6d62bf95cfede300dbac132022ea621e0e9878  autoupdate/Makefile" | sha256sum -c -
-          base64 -d <<'HKL_SOURCE' > autoupdate/test_host.py
-          IiIiTW9jayBQTERNR1IgQVBJIGFuZCBjYXRhbG9nOyBubyByZWFsIFBTNSBpcyBjb250YWN0ZWQuIiIiCmltcG9ydCBmY250bCwg
-          aHR0cC5zZXJ2ZXIsIGpzb24sIG9zLCBzdWJwcm9jZXNzLCBzeXMsIHRocmVhZGluZywgdXJsbGliLnBhcnNlClNPVVJDRT0naHR0
-          cHM6Ly9yYXcuZ2l0aHVidXNlcmNvbnRlbnQuY29tL2hpZGRlbmtlcm5lbGxhYi9QTE0tUmVwb3NpdG9yeS9tYWluL3BheWxvYWRz
-          Lmpzb24nCklEUz1bJ3BzNXVwbG9hZCcsJ2tzdHVmZi1uZycsJ3ZpLXBhdGNoJywnc2hhZG93bW91bnRwbHVzJywndW5pbnN0YWxs
-          ZWQnLCdmb3JlaWduJywnbG9jYWwnLCdzdGFsZScsJ2Rvd25ncmFkZScsJ3NhbWUtY2hlY2tzdW0tY2hhbmdlJywnbmV3LXByb2pl
-          Y3QnLCdwYXlsb2FkLW1hbmFnZXInLCdoaWRkZW5rZXJuZWwtYXV0b3VwZGF0ZScsJ21pc3NpbmctZGlnZXN0J10KZGVmIHNsb3Qo
-          bmFtZSwgKiprd2FyZ3MpOgogICAgcmV0dXJuIGRpY3Qoc2xvdD0ncmVwby8nK25hbWUrJ0BhYmNkZWYnLGtpbmQ9J3JlcG8nLHNv
-          dXJjZV91cmw9U09VUkNFLGluc3RhbGxlZF92ZXJzaW9uPSd2MS4wLjAnLGxhdGVzdF92ZXJzaW9uPSd2MS4wLjEnLHVwZGF0ZV9h
-          dmFpbGFibGU9VHJ1ZSx1cGRhdGFibGU9VHJ1ZSxzdGFsZT1GYWxzZSkgfCBrd2FyZ3MKY2xhc3MgSGFuZGxlcihodHRwLnNlcnZl
-          ci5CYXNlSFRUUFJlcXVlc3RIYW5kbGVyKToKICAgIGRlZiBsb2dfbWVzc2FnZShzZWxmLCphcmdzKTogcGFzcwogICAgZGVmIHJl
-          cGx5KHNlbGYsb2JqLGNvZGU9MjAwKToKICAgICAgICBkYXRhPWpzb24uZHVtcHMob2JqKS5lbmNvZGUoKTsgc2VsZi5zZW5kX3Jl
-          c3BvbnNlKGNvZGUpOyBzZWxmLnNlbmRfaGVhZGVyKCdDb250ZW50LUxlbmd0aCcsc3RyKGxlbihkYXRhKSkpOyBzZWxmLmVuZF9o
-          ZWFkZXJzKCk7IHNlbGYud2ZpbGUud3JpdGUoZGF0YSkKICAgIGRlZiBkb19HRVQoc2VsZik6CiAgICAgICAgcD11cmxsaWIucGFy
-          c2UudXJsc3BsaXQoc2VsZi5wYXRoKTsgcT11cmxsaWIucGFyc2UucGFyc2VfcXMocC5xdWVyeSkKICAgICAgICBpZiBwLnBhdGg9
-          PScvdGVzdC1jYXRhbG9nJzoKICAgICAgICAgICAgaWYgc2VsZi5zZXJ2ZXIuYmFkX2NhdGFsb2c6IHJldHVybiBzZWxmLnJlcGx5
-          KHt9LDUwMykKICAgICAgICAgICAgcmV0dXJuIHNlbGYucmVwbHkoZGljdChwYXlsb2Fkcz1bZGljdChpZD1pLGNoZWNrc3VtPSdh
-          Jyo2NCBpZiBpIT0nbWlzc2luZy1kaWdlc3QnIGVsc2UgJycpIGZvciBpIGluIElEU10pKQogICAgICAgIGlmIHAucGF0aC5lbmRz
-          d2l0aCgnL2luZm8nKTogcmV0dXJuIHNlbGYucmVwbHkoZGljdChvaz1UcnVlLGFwaT0xLGVuYWJsZWQ9VHJ1ZSkpCiAgICAgICAg
-          YXNzZXJ0IHAucGF0aC5lbmRzd2l0aCgnL3N0YXR1cycpCiAgICAgICAgaWRlbnQ9cVsnaWQnXVswXTsgc2VsZi5zZXJ2ZXIuY2hl
-          Y2tlZC5hcHBlbmQoaWRlbnQpCiAgICAgICAgYXNzZXJ0IGlkZW50IG5vdCBpbiAoJ3BheWxvYWQtbWFuYWdlcicsJ21pc3Npbmct
-          ZGlnZXN0JykKICAgICAgICBlbnRyaWVzPXsKICAgICAgICAgICAgJ3VuaW5zdGFsbGVkJzpbXSwgJ2ZvcmVpZ24nOltzbG90KGlk
-          ZW50LHNvdXJjZV91cmw9J2h0dHBzOi8vZXhhbXBsZS5jb20vcGF5bG9hZHMuanNvbicpXSwKICAgICAgICAgICAgJ2xvY2FsJzpb
-          c2xvdChpZGVudCxraW5kPSdsb2NhbCcpXSwgJ3N0YWxlJzpbc2xvdChpZGVudCxzdGFsZT1UcnVlKV0sCiAgICAgICAgICAgICdk
-          b3duZ3JhZGUnOltzbG90KGlkZW50LGxhdGVzdF92ZXJzaW9uPSd2MC45LjknLHVwZGF0ZV9hdmFpbGFibGU9RmFsc2UpXSwKICAg
-          ICAgICAgICAgJ3NoYWRvd21vdW50cGx1cyc6W3Nsb3QoaWRlbnQsaW5zdGFsbGVkX3ZlcnNpb249JzEuN2JldGExMicsbGF0ZXN0
-          X3ZlcnNpb249JzEuN2JldGExMycpXSwKICAgICAgICAgICAgJ3NhbWUtY2hlY2tzdW0tY2hhbmdlJzpbc2xvdChpZGVudCxsYXRl
-          c3RfdmVyc2lvbj0ndjEuMC4wJyldLAogICAgICAgIH0uZ2V0KGlkZW50LFtzbG90KGlkZW50KV0pCiAgICAgICAgZm9yIGUgaW4g
-          ZW50cmllczoKICAgICAgICAgICAgaWYgZVsnc2xvdCddIGluIHNlbGYuc2VydmVyLnBvc3RzOmVbJ3VwZGF0ZV9hdmFpbGFibGUn
-          XT1GYWxzZQogICAgICAgIHJldHVybiBzZWxmLnJlcGx5KGRpY3Qob2s9VHJ1ZSxpZD1pZGVudCxpbnN0YWxsZWQ9Ym9vbChlbnRy
-          aWVzKSxzbG90cz1lbnRyaWVzKSkKICAgIGRlZiBkb19QT1NUKHNlbGYpOgogICAgICAgIHA9dXJsbGliLnBhcnNlLnVybHNwbGl0
-          KHNlbGYucGF0aCk7IHE9dXJsbGliLnBhcnNlLnBhcnNlX3FzKHAucXVlcnkpCiAgICAgICAgYXNzZXJ0IHAucGF0aC5lbmRzd2l0
-          aCgnL3VwZGF0ZScpIGFuZCBzZWxmLmhlYWRlcnNbJ1gtUExETUdSLVJlcXVlc3QnXT09JzEnCiAgICAgICAgc2VsZi5zZXJ2ZXIu
-          cG9zdHMuYXBwZW5kKHFbJ3Nsb3QnXVswXSk7IHNlbGYucmVwbHkoZGljdChvaz1UcnVlLHVwZGF0ZWQ9VHJ1ZSkpCmNsYXNzIFNl
-          cnZlcihodHRwLnNlcnZlci5UaHJlYWRpbmdIVFRQU2VydmVyKTogYWxsb3dfcmV1c2VfYWRkcmVzcz1UcnVlCnM9U2VydmVyKCgn
-          MTI3LjAuMC4xJyw4MDg0KSxIYW5kbGVyKTsgcy5wb3N0cz1bXTtzLmNoZWNrZWQ9W107cy5iYWRfY2F0YWxvZz1GYWxzZQp0PXRo
-          cmVhZGluZy5UaHJlYWQodGFyZ2V0PXMuc2VydmVfZm9yZXZlcixkYWVtb249VHJ1ZSk7dC5zdGFydCgpCnRyeToKICAgIGJpbmFy
-          eT1vcy5wYXRoLmFic3BhdGgoc3lzLmFyZ3ZbMV0pOwogICAgd2l0aCBvcGVuKCcvdG1wL2hrbC1hdXRvdXBkYXRlLXRlc3QubG9j
-          aycsJ2EnKSBhcyBsb2NrOgogICAgICAgIGZjbnRsLmxvY2tmKGxvY2ssZmNudGwuTE9DS19FWHxmY250bC5MT0NLX05CKQogICAg
-          ICAgIGJsb2NrZWQ9c3VicHJvY2Vzcy5ydW4oW2JpbmFyeV0sY2FwdHVyZV9vdXRwdXQ9VHJ1ZSx0aW1lb3V0PTEwKQogICAgICAg
-          IGFzc2VydCBibG9ja2VkLnJldHVybmNvZGU9PTEgYW5kIGInbG9ja2VkL3VuYXZhaWxhYmxlJyBpbiBibG9ja2VkLnN0ZGVycgog
-          ICAgICAgIGFzc2VydCBub3Qgcy5wb3N0cyBhbmQgbm90IHMuY2hlY2tlZAogICAgcy5iYWRfY2F0YWxvZz1UcnVlCiAgICBhc3Nl
-          cnQgc3VicHJvY2Vzcy5ydW4oW2JpbmFyeV0sdGltZW91dD0xMCkucmV0dXJuY29kZT09MSBhbmQgbm90IHMucG9zdHMKICAgIHMu
-          YmFkX2NhdGFsb2c9RmFsc2UKICAgIHN1YnByb2Nlc3MucnVuKFtiaW5hcnksJy0tZHJ5LXJ1biddLGNoZWNrPVRydWUsdGltZW91
-          dD0xMCk7IGFzc2VydCBub3Qgcy5wb3N0cwogICAgc3VicHJvY2Vzcy5ydW4oW2JpbmFyeV0sY2hlY2s9VHJ1ZSx0aW1lb3V0PTEw
-          KQogICAgZXhwZWN0ZWQ9WydwczV1cGxvYWQnLCdrc3R1ZmYtbmcnLCd2aS1wYXRjaCcsJ3NoYWRvd21vdW50cGx1cycsJ3NhbWUt
-          Y2hlY2tzdW0tY2hhbmdlJywnbmV3LXByb2plY3QnLCdoaWRkZW5rZXJuZWwtYXV0b3VwZGF0ZSddCiAgICBhc3NlcnQgcy5wb3N0
-          cz09WydyZXBvLycraSsnQGFiY2RlZicgZm9yIGkgaW4gZXhwZWN0ZWRdLHMucG9zdHMKICAgIGFzc2VydCBzZXQocy5jaGVja2Vk
-          KT09c2V0KElEUykteydwYXlsb2FkLW1hbmFnZXInLCdtaXNzaW5nLWRpZ2VzdCd9CiAgICBwcmludCgnUEFTUzogZHluYW1pYyBj
-          YXRhbG9nLCBiZXRhLCBhbGwgaW5zdGFsbGVkIGNhdGVnb3JpZXMsIG5ldyBJRHMsIGNoZWNrc3VtIGNoYW5nZXMsIHNvdXJjZSBy
-          ZXN0cmljdGlvbiwgc3RhbGUsIGxvY2FsLCBubyBkb3duZ3JhZGUgKFBMTSBkZWNpc2lvbiksIGRyeS1ydW4sIHNlbGYgbGFzdCwg
-          bm8gbGF1bmNoJykKZmluYWxseTogcy5zaHV0ZG93bigpO3Muc2VydmVyX2Nsb3NlKCkK
+          cat <<'HKL_SOURCE' > autoupdate/test_host.py
+          """Mock PLDMGR API and catalog; no real PS5 is contacted."""
+          import fcntl, http.server, json, os, subprocess, sys, threading, urllib.parse
+          SOURCE='https://raw.githubusercontent.com/hiddenkernellab/PLM-Repository/main/payloads.json'
+          IDS=['ps5upload','kstuff-ng','vi-patch','shadowmountplus','uninstalled','foreign','local','stale','downgrade','same-checksum-change','new-project','payload-manager','hiddenkernel-autoupdate','missing-digest']
+          def slot(name, **kwargs):
+              return dict(slot='repo/'+name+'@abcdef',kind='repo',source_url=SOURCE,installed_version='v1.0.0',latest_version='v1.0.1',update_available=True,updatable=True,stale=False) | kwargs
+          class Handler(http.server.BaseHTTPRequestHandler):
+              def log_message(self,*args): pass
+              def reply(self,obj,code=200):
+                  data=json.dumps(obj).encode(); self.send_response(code); self.send_header('Content-Length',str(len(data))); self.end_headers(); self.wfile.write(data)
+              def do_GET(self):
+                  p=urllib.parse.urlsplit(self.path); q=urllib.parse.parse_qs(p.query)
+                  if p.path=='/test-catalog':
+                      if self.server.bad_catalog: return self.reply({},503)
+                      return self.reply(dict(payloads=[dict(id=i,checksum='a'*64 if i!='missing-digest' else '') for i in IDS]))
+                  if p.path.endswith('/info'): return self.reply(dict(ok=True,api=1,enabled=True))
+                  assert p.path.endswith('/status')
+                  ident=q['id'][0]; self.server.checked.append(ident)
+                  if q.get('refresh')==['1']: self.server.refreshes.append(ident)
+                  assert ident not in ('payload-manager','missing-digest')
+                  entries={
+                      'uninstalled':[], 'foreign':[slot(ident,source_url='https://example.com/payloads.json')],
+                      'local':[slot(ident,kind='local')], 'stale':[slot(ident,stale=self.server.stale)],
+                      'downgrade':[slot(ident,latest_version='v0.9.9',update_available=False)],
+                      'shadowmountplus':[slot(ident,installed_version='1.7beta12',latest_version='1.7beta13')],
+                      'same-checksum-change':[slot(ident,latest_version='v1.0.0')],
+                  }.get(ident,[slot(ident)])
+                  for e in entries:
+                      if e['slot'] in self.server.posts:e['update_available']=False
+                  return self.reply(dict(ok=True,id=ident,installed=bool(entries),slots=entries))
+              def do_POST(self):
+                  p=urllib.parse.urlsplit(self.path); q=urllib.parse.parse_qs(p.query)
+                  assert p.path.endswith('/update') and self.headers['X-PLDMGR-Request']=='1'
+                  if q['slot'][0]=='repo/kstuff-ng@abcdef' and not self.server.busy_seen:
+                      self.server.busy_seen=True; return self.reply(dict(ok=False,error='busy'),409)
+                  self.server.posts.append(q['slot'][0]); self.reply(dict(ok=True,updated=True))
+          class Server(http.server.ThreadingHTTPServer): allow_reuse_address=True
+          s=Server(('127.0.0.1',8084),Handler); s.posts=[];s.checked=[];s.bad_catalog=False;s.refreshes=[];s.stale=True;s.busy_seen=False
+          t=threading.Thread(target=s.serve_forever,daemon=True);t.start()
+          try:
+              binary=os.path.abspath(sys.argv[1]);
+              with open('/tmp/hkl-autoupdate-test.lock','a') as lock:
+                  fcntl.lockf(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
+                  blocked=subprocess.run([binary],capture_output=True,timeout=10)
+                  assert blocked.returncode==1 and b'locked/unavailable' in blocked.stderr
+                  assert not s.posts and not s.checked
+              s.bad_catalog=True
+              assert subprocess.run([binary],timeout=10).returncode==1 and not s.posts
+              s.bad_catalog=False
+              assert subprocess.run([binary,'--dry-run'],timeout=20).returncode==1; assert not s.posts
+              assert s.refreshes, 'expected explicit refresh'
+              s.stale=False;s.refreshes=[]
+              subprocess.run([binary],check=True,timeout=20)
+              assert len(s.refreshes)==1 and s.busy_seen
+              expected=['ps5upload','kstuff-ng','vi-patch','shadowmountplus','stale','same-checksum-change','new-project','hiddenkernel-autoupdate']
+              assert s.posts==['repo/'+i+'@abcdef' for i in expected],s.posts
+              assert set(s.checked)==set(IDS)-{'payload-manager','missing-digest'}
+              print('PASS: dynamic catalog, beta, all installed categories, new IDs, checksum changes, source restriction, stale, local, no downgrade (PLM decision), dry-run, self last, no launch')
+          finally: s.shutdown();s.server_close()
           HKL_SOURCE
-          echo "0f82ed8d192857e32b9bbf61195b17941170654e3cd488e48a00fad0bd4ae882  autoupdate/test_host.py" | sha256sum -c -
       - name: Test mock API on Linux
         run: |
           sudo apt-get update
@@ -278,48 +386,35 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p autoupdate
-          base64 -d <<'HKL_SOURCE' > autoupdate/register.py
-          IiIiUmVnaXN0ZXIgYSB2ZXJpZmllZCwgYWxyZWFkeSBwdWJsaXNoZWQgcmVsZWFzZS4gUnVuIGF0IHJlcG9zaXRvcnkgcm9vdC4i
-          IiIKaW1wb3J0IGJhc2U2NCwgZGF0ZXRpbWUsIGhhc2hsaWIsIGpzb24sIG9zLCBwYXRobGliLCByZSwgc3lzCnJvb3Q9cGF0aGxp
-          Yi5QYXRoKCcuJyk7IGVsZj1yb290LydhdXRvdXBkYXRlL0hpZGRlbktlcm5lbC1BdXRvVXBkYXRlLmVsZicKdmVyc2lvbj1zeXMu
-          YXJndlsxXTsgYXNzZXJ0IHJlLmZ1bGxtYXRjaChyJ3ZcZCtcLlxkK1wuXGQrJyx2ZXJzaW9uKQpyZXBvPW9zLmVudmlyb25bJ0dJ
-          VEhVQl9SRVBPU0lUT1JZJ107IGFzc2VydCByZXBvLmxvd2VyKCk9PSdoaWRkZW5rZXJuZWxsYWIvcGxtLXJlcG9zaXRvcnknCnJh
-          dz1lbGYucmVhZF9ieXRlcygpOyBhc3NlcnQgcmF3Wzo1XT09YidceDdmRUxGXHgwMicgYW5kIHJhd1s1XT09MSBhbmQgaW50LmZy
-          b21fYnl0ZXMocmF3WzE4OjIwXSwnbGl0dGxlJyk9PTYyCnNoYT1oYXNobGliLnNoYTI1NihyYXcpLmhleGRpZ2VzdCgpOyB0YWc9
-          J2hpZGRlbmtlcm5lbC1hdXRvdXBkYXRlLScrdmVyc2lvbgp1cmw9ZidodHRwczovL2dpdGh1Yi5jb20ve3JlcG99L3JlbGVhc2Vz
-          L2Rvd25sb2FkL3t0YWd9L3tlbGYubmFtZX0nCmlkPSdoaWRkZW5rZXJuZWwtYXV0b3VwZGF0ZScKZW50cnk9ZGljdChpZD1pZCxp
-          Y29uX2tleT1pZCxuYW1lPSdIaWRkZW5LZXJuZWwgQXV0b1VwZGF0ZSAoRVhQRVJJTUVOVEFMKScsdmVyc2lvbj12ZXJzaW9uLGZp
-          bGVuYW1lPWVsZi5uYW1lLHVybD11cmwsc291cmNlX2RpcmVjdD11cmwsc291cmNlPWYnaHR0cHM6Ly9naXRodWIuY29tL3tyZXBv
-          fScsY2hlY2tzdW09c2hhLGxhc3RfdXBkYXRlPWRhdGV0aW1lLmRhdGV0aW1lLm5vdyhkYXRldGltZS50aW1lem9uZS51dGMpLmRh
-          dGUoKS5pc29mb3JtYXQoKSxjYXRlZ29yeT0nVVRJTElEQURFUycsZGVzY3JpcHRpb249J0FjdHVhbGl6YSB0b2RvcyBsb3MgcGF5
-          bG9hZHMgaW5zdGFsYWRvcyBkZXNkZSBIaWRkZW5LZXJuZWwgcXVlIGxhIEFQSSBvZmljaWFsIFBMRE1HUiAwLjYuNSsgcGVybWl0
-          YSwgaW5jbHVpZGFzIGJldGFzIGNhdGFsb2dhZGFzLiBObyBpbnN0YWxhIG51ZXZvcyBuaSBsb3MgZWplY3V0YS4gUGF5bG9hZCBN
-          YW5hZ2VyIHNlIGFjdHVhbGl6YSBwb3Igc2VwYXJhZG8uIEV4cGVyaW1lbnRhbDogcHJvYmFyIG1hbnVhbG1lbnRlIGFudGVzIGRl
-          IGhhYmlsaXRhciBhdXRvbG9hZDsgbGFzIGVudHJhZGFzIHlhIGF1dG9jYXJnYWRhcyB1c2Fyw6FuIGxhIG51ZXZhIHZlcnNpw7Nu
-          IGFsIHJlaW5pY2lhci4nKQpwPXJvb3QvJ3BheWxvYWRzLmpzb24nOyBqPWpzb24ubG9hZHMocC5yZWFkX3RleHQoKSk7IGl0ZW1z
-          PWpbJ3BheWxvYWRzJ107IGFzc2VydCBsZW4oe3hbJ2lkJ10gZm9yIHggaW4gaXRlbXN9KT09bGVuKGl0ZW1zKQpleGlzdGluZz1b
-          aSBmb3IgaSx4IGluIGVudW1lcmF0ZShpdGVtcykgaWYgeFsnaWQnXT09aWRdCmlmIGV4aXN0aW5nOgogICAgb2xkPXN0cihpdGVt
-          c1tleGlzdGluZ1swXV0uZ2V0KCd2ZXJzaW9uJywnJykpCiAgICBpZiBub3QgcmUuZnVsbG1hdGNoKHIndlxkK1wuXGQrXC5cZCsn
-          LG9sZCkgb3IgdHVwbGUobWFwKGludCxvbGRbMTpdLnNwbGl0KCcuJykpKSA+PSB0dXBsZShtYXAoaW50LHZlcnNpb25bMTpdLnNw
-          bGl0KCcuJykpKToKICAgICAgICByYWlzZSBTeXN0ZW1FeGl0KCdSZWZ1c2luZyBzYW1lL29sZGVyIG9yIHVua25vd24gdmVyc2lv
-          bicpCiAgICBpdGVtc1tleGlzdGluZ1swXV09ZW50cnkKZWxzZToKICAgIGluZGljZXM9W2kgZm9yIGkseCBpbiBlbnVtZXJhdGUo
-          aXRlbXMpIGlmIHguZ2V0KCdjYXRlZ29yeScpPT0nVVRJTElEQURFUyddOyBpdGVtcy5pbnNlcnQoaW5kaWNlc1stMV0rMSBpZiBp
-          bmRpY2VzIGVsc2UgbGVuKGl0ZW1zKSxlbnRyeSkKaXA9cm9vdC8naWNvbnMuanNvbic7IGljb25zPWpzb24ubG9hZHMoaXAucmVh
-          ZF90ZXh0KCkpOyBzdmc9JzxzdmcgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIiB3aWR0aD0iMTI4IiBoZWlnaHQ9
-          IjEyOCIgdmlld0JveD0iMCAwIDEyOCAxMjgiPjxyZWN0IHdpZHRoPSIxMjgiIGhlaWdodD0iMTI4IiByeD0iMjUiIGZpbGw9IiMx
-          MzI3NDYiLz48cGF0aCBkPSJNOTQgNTFBMzIgMzIgMCAxIDAgOTYgNzZNOTQgMjhWNTFINzEiIGZpbGw9Im5vbmUiIHN0cm9rZT0i
-          IzZjZTRkMCIgc3Ryb2tlLXdpZHRoPSI5IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48
-          cGF0aCBkPSJNNjQgNDRWODBNNDkgNjVMNjQgODBMNzkgNjUiIGZpbGw9Im5vbmUiIHN0cm9rZT0id2hpdGUiIHN0cm9rZS13aWR0
-          aD0iNiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PC9zdmc+JwppY29uc1snaWNvbnMn
-          XVtpZF09J2RhdGE6aW1hZ2Uvc3ZnK3htbDtiYXNlNjQsJytiYXNlNjQuYjY0ZW5jb2RlKHN2Zy5lbmNvZGUoKSkuZGVjb2RlKCkK
-          Zm9yIHBhdGgsb2JqIGluIFsocCxqKSwoaXAsaWNvbnMpXTogcGF0aC53cml0ZV90ZXh0KGpzb24uZHVtcHMob2JqLGVuc3VyZV9h
-          c2NpaT1GYWxzZSxpbmRlbnQ9MikrJ1xuJyxlbmNvZGluZz0ndXRmLTgnKQpwcmludCgnUmVnaXN0ZXJlZCcsaWQsc2hhKQo=
+          cat <<'HKL_SOURCE' > autoupdate/register.py
+          """Register a verified, already published release. Run at repository root."""
+          import base64, datetime, hashlib, json, os, pathlib, re, sys
+          root=pathlib.Path('.'); elf=root/'autoupdate/HiddenKernel-AutoUpdate.elf'
+          version=sys.argv[1]; assert re.fullmatch(r'v\d+\.\d+\.\d+',version)
+          repo=os.environ['GITHUB_REPOSITORY']; assert repo.lower()=='hiddenkernellab/plm-repository'
+          raw=elf.read_bytes(); assert raw[:5]==b'\x7fELF\x02' and raw[5]==1 and int.from_bytes(raw[18:20],'little')==62
+          sha=hashlib.sha256(raw).hexdigest(); tag='hiddenkernel-autoupdate-'+version
+          url=f'https://github.com/{repo}/releases/download/{tag}/{elf.name}'
+          id='hiddenkernel-autoupdate'
+          entry=dict(id=id,icon_key=id,name='HiddenKernel AutoUpdate (EXPERIMENTAL)',version=version,filename=elf.name,url=url,source_direct=url,source=f'https://github.com/{repo}',checksum=sha,last_update=datetime.datetime.now(datetime.timezone.utc).date().isoformat(),category='UTILIDADES',description='Actualiza payloads instalados desde HiddenKernel con PLDMGR 0.6.5+. Refresco de catalogo, reintentos, notificacion y registro de errores. No instala ni ejecuta nuevos payloads. Version experimental; probar manualmente antes de autocargar.')
+          p=root/'payloads.json'; j=json.loads(p.read_text()); items=j['payloads']; assert len({x['id'] for x in items})==len(items)
+          existing=[i for i,x in enumerate(items) if x['id']==id]
+          if existing:
+              old=str(items[existing[0]].get('version',''))
+              if not re.fullmatch(r'v\d+\.\d+\.\d+',old) or tuple(map(int,old[1:].split('.'))) >= tuple(map(int,version[1:].split('.'))):
+                  raise SystemExit('Refusing same/older or unknown version')
+              items[existing[0]]=entry
+          else:
+              indices=[i for i,x in enumerate(items) if x.get('category')=='UTILIDADES']; items.insert(indices[-1]+1 if indices else len(items),entry)
+          ip=root/'icons.json'; icons=json.loads(ip.read_text()); svg='<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128"><rect width="128" height="128" rx="25" fill="#132746"/><path d="M94 51A32 32 0 1 0 96 76M94 28V51H71" fill="none" stroke="#6ce4d0" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><path d="M64 44V80M49 65L64 80L79 65" fill="none" stroke="white" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+          icons['icons'][id]='data:image/svg+xml;base64,'+base64.b64encode(svg.encode()).decode()
+          for path,obj in [(p,j),(ip,icons)]: path.write_text(json.dumps(obj,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
+          print('Registered',id,sha)
           HKL_SOURCE
-          echo "df185ec611e9cd285e98549ee3c5b5ae7974e082c70c3fa92dcae2ac4207e4f8  autoupdate/register.py" | sha256sum -c -
       - name: Verify and register candidate locally
         run: |
           (cd autoupdate && sha256sum -c HiddenKernel-AutoUpdate.elf.sha256)
-          python3 autoupdate/register.py v0.2.0
+          python3 autoupdate/register.py v0.2.1
       - name: Publish immutable release and catalog
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -327,11 +422,11 @@ jobs:
           set -euo pipefail
           git fetch origin main
           test "$(git rev-parse HEAD)" = "$(git rev-parse origin/main)"
-          tag=hiddenkernel-autoupdate-v0.2.0
+          tag=hiddenkernel-autoupdate-v0.2.1
           if gh release view "$tag" >/dev/null 2>&1; then echo 'Release exists; review manually'; exit 1; fi
-          gh release create "$tag" autoupdate/HiddenKernel-AutoUpdate.elf autoupdate/HiddenKernel-AutoUpdate.elf.sha256 --target "$GITHUB_SHA" --title 'HiddenKernel AutoUpdate v0.2.0 (experimental)' --notes 'PLDMGR 0.6.5+; all eligible installed HiddenKernel payloads, including catalogued betas; no launch; manager itself excluded by API. Enable autoload only after testing.' --prerelease
+          gh release create "$tag" autoupdate/HiddenKernel-AutoUpdate.elf autoupdate/HiddenKernel-AutoUpdate.elf.sha256 --target "$GITHUB_SHA" --title 'HiddenKernel AutoUpdate v0.2.1 (experimental)' --notes 'PLDMGR 0.6.5+; all eligible installed HiddenKernel payloads, including catalogued betas; no launch; manager itself excluded by API. Enable autoload only after testing.' --prerelease
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add payloads.json icons.json
-          git commit -m 'Register HiddenKernel AutoUpdate v0.2.0'
+          git commit -m 'Register HiddenKernel AutoUpdate v0.2.1'
           git push origin HEAD:main
