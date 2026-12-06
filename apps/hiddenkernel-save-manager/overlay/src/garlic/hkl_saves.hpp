@@ -23,6 +23,26 @@ inline bool uid_valid(std::string_view s) {
 inline std::string slot(std::string_view s) {
     return std::string(s.starts_with("sdimg_") ? s.substr(6) : s);
 }
+// Garlic's backup flag marks the entry itself as a system backup.
+inline bool system_backup(const Save& s) {
+    return s.backup || slot(s.save_name).starts_with("sce_bu_");
+}
+inline std::string save_label(const Save& s) {
+    auto name=slot(s.save_name);
+    const bool backup=system_backup(s);
+    if(name.starts_with("sce_bu_"))name.erase(0,7);
+    std::string label=name;
+    if(name=="sce_sdmemory")label="Memoria del juego";
+    else if(name.starts_with("SAVEDATASARC") && name.size()>12) {
+        const auto suffix=name.substr(12);
+        if(std::all_of(suffix.begin(),suffix.end(),[](char c){return c>='0'&&c<='9';}))
+            label="Archivo de guardado "+suffix;
+    }
+    return backup?"Respaldo: "+label:label;
+}
+inline bool visible_save(const Save& s,bool show_backups,bool has_normal) {
+    return s.usb || show_backups || !has_normal || !system_backup(s);
+}
 inline std::string selected_user(const std::vector<User>& users, std::string_view preferred) {
     if (uid_valid(preferred) && std::count_if(users.begin(),users.end(),[&](const User& u){
         return u.id==preferred;

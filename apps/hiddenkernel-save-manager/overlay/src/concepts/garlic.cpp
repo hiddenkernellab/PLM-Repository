@@ -171,6 +171,7 @@ struct TitleEntry
     std::string type;
     int console_saves = 0;
     int usb_saves = 0;
+    int console_backups = 0;
 };
 
 const char *kTechniques[] = {
@@ -456,6 +457,9 @@ class Garlic final : public app::Concept
         saves_.clear();
         results_.clear();
         pending_artwork_.clear();
+        artwork_inflight_.clear();
+        show_backups_ = false;
+        hidden_backups_ = 0;
         fixture_delay_ = 0.0f;
         refresh_after_result_ = false;
         export_drives_ = false;
@@ -485,6 +489,8 @@ class Garlic final : public app::Concept
         clock_ += dt;
         page_age_ += dt;
         poll_results(dt, feedback);
+        if (!quitting_ && (page_ == Page::library || page_ == Page::saves))
+            request_next_artwork();
         loader_.update(dt);
         grid_.update(dt);
         preview_.update(dt);
@@ -600,6 +606,13 @@ class Garlic final : public app::Concept
                 set_page(Page::saves);
             return;
         }
+        if (input.is_pressed(Action::jump_next) && page_ == Page::saves && !source_usb_ && !busy() && !daemon_mounted_)
+        {
+            show_backups_ = !show_backups_;
+            update_saves(all_saves_);
+            feedback.play(audio::Cue::focus);
+            return;
+        }
         if (input.is_pressed(Action::north))
         {
             if (page_ == Page::library || page_ == Page::saves)
@@ -689,14 +702,17 @@ class Garlic final : public app::Concept
                 grid_.draw(scene);
                 draw_selection_panel(scene);
             }
-            draw_hints(list, {{ui::Button::cross, grid_.count() == 0       ? "Refresh"
-                                                  : page_ == Page::library ? "View title"
-                                                                           : "Manage save"},
-                              {ui::Button::triangle, "Refresh"},
-                              {ui::Button::square, source_usb_ ? "Partidas de consola" : "Copias USB"},
-                              {ui::Button::l1, "Previous user"},
-                              {ui::Button::r1, "Next user"},
-                              {ui::Button::options, "Close"}});
+            if (page_ == Page::saves && !source_usb_)
+                draw_hints(list, {{ui::Button::cross, "Gestionar"}, {ui::Button::triangle, "Actualizar"},
+                                  {ui::Button::square, "USB"}, {ui::Button::l1, "Usuario", ui::Button::r1},
+                                  {ui::Button::r2, show_backups_ ? "Ocultar respaldos" : "Ver respaldos"},
+                                  {ui::Button::options, "Salir"}});
+            else
+                draw_hints(list, {{ui::Button::cross, page_ == Page::library ? "Ver juego" : "Gestionar"},
+                                  {ui::Button::triangle, "Actualizar"},
+                                  {ui::Button::square, source_usb_ ? "Consola" : "USB"},
+                                  {ui::Button::l1, "Usuario anterior"}, {ui::Button::r1, "Usuario siguiente"},
+                                  {ui::Button::options, "Salir"}});
             break;
         case Page::details:
             draw_save_hero(scene);
@@ -827,28 +843,36 @@ class Garlic final : public app::Concept
     std::uint32_t artwork_for(const garlic::Save &save) const
     {
         auto found = artwork_.find(artwork_key(save.title_id, save.save_name));
-        if (found == artwork_.end())
-            found = artwork_.find(artwork_key(save.title_id));
-        return found == artwork_.end() ? 0 : found->second;
+        return found == artwork_.end() ? artwork_for_title(save.title_id) : found->second;
     }
 
     std::uint32_t artwork_for_title(std::string_view title_id) const
     {
-        const auto found = artwork_.find(artwork_key(title_id));
+        auto found = artwork_.find(artwork_key(title_id));
+        if (found == artwork_.end())
+        {
+            const auto fallback = title_artwork_fallback_.find(std::string(title_id));
+            if (fallback != title_artwork_fallback_.end())
+                found = artwork_.find(fallback->second);
+        }
         return found == artwork_.end() ? 0 : found->second;
     }
 
     float artwork_aspect_for(const garlic::Save &save) const
     {
         auto found = artwork_aspects_.find(artwork_key(save.title_id, save.save_name));
-        if (found == artwork_aspects_.end())
-            found = artwork_aspects_.find(artwork_key(save.title_id));
-        return found == artwork_aspects_.end() ? 16.0f / 9.0f : found->second;
+        return found == artwork_aspects_.end() ? artwork_aspect_for_title(save.title_id) : found->second;
     }
 
     float artwork_aspect_for_title(std::string_view title_id) const
     {
-        const auto found = artwork_aspects_.find(artwork_key(title_id));
+        auto found = artwork_aspects_.find(artwork_key(title_id));
+        if (found == artwork_aspects_.end())
+        {
+            const auto fallback = title_artwork_fallback_.find(std::string(title_id));
+            if (fallback != title_artwork_fallback_.end())
+                found = artwork_aspects_.find(fallback->second);
+        }
         return found == artwork_aspects_.end() ? 16.0f / 9.0f : found->second;
     }
 
@@ -860,13 +884,14 @@ class Garlic final : public app::Concept
                     context_.texture_destructor(texture);
         artwork_.clear();
         artwork_aspects_.clear();
+        title_artwork_fallback_.clear();
     }
 
     void queue_artwork()
     {
         for (const garlic::Save &save : all_saves_)
         {
-            if (artwork_.contains(artwork_key(save.title_id)))
+            if (artwork_.contains(artwork_key(save.title_id)) || artwork_inflight_ == save.title_id)
                 continue;
             const bool pending = std::any_of(pending_artwork_.begin(), pending_artwork_.end(),
                                              [&](const garlic::Save &candidate)
@@ -885,11 +910,17 @@ class Garlic final : public app::Concept
 
     void request_next_artwork()
     {
-        if (pending_artwork_.empty() || busy())
+        if (pending_artwork_.empty() || busy() || !artwork_inflight_.empty())
             return;
         const garlic::Save save = pending_artwork_.front();
         pending_artwork_.pop_front();
+        artwork_inflight_ = save.title_id;
+#if defined(__linux__)
         start({garlic::JobType::load_icon, -1, save.title_id});
+#else
+        if (!worker_.start({garlic::JobType::load_icon, -1, save.title_id}))
+            artwork_inflight_.clear();
+#endif
     }
 
     void apply_artwork(const garlic::Result &result)
@@ -908,21 +939,26 @@ class Garlic final : public app::Concept
                 ? context_.texture_factory(result.image.width, result.image.height,
                                            result.image.rgba.data())
                 : 0;
+        if (texture == 0)
+            return;
         const auto previous = artwork_.find(key);
         if (previous != artwork_.end() && previous->second != texture && previous->second != 0 &&
             context_.texture_destructor)
             context_.texture_destructor(previous->second);
         artwork_[key] = texture;
         artwork_aspects_[key] = aspect;
+        // A save icon is a fallback only; a real title image takes precedence.
+        // Store a key, not another owning texture handle.
+        if (result.mounted_icon && !artwork_.contains(artwork_key(result.title_id)))
+            title_artwork_fallback_.try_emplace(result.title_id, key);
         if (page_ == Page::library)
         {
             for (int i = 0; i < static_cast<int>(titles_.size()); ++i)
             {
-                if (titles_[static_cast<std::size_t>(i)].id == result.title_id &&
-                    !result.mounted_icon)
+                if (titles_[static_cast<std::size_t>(i)].id == result.title_id)
                 {
-                    grid_.item(i).texture = texture;
-                    grid_.item(i).image_aspect = aspect;
+                    grid_.item(i).texture = artwork_for_title(result.title_id);
+                    grid_.item(i).image_aspect = artwork_aspect_for_title(result.title_id);
                 }
             }
         }
@@ -931,11 +967,10 @@ class Garlic final : public app::Concept
             for (int i = 0; i < static_cast<int>(saves_.size()); ++i)
             {
                 const garlic::Save &save = saves_[static_cast<std::size_t>(i)];
-                if (save.title_id == result.title_id &&
-                    (!result.mounted_icon || save.save_name == result.save_name))
+                if (save.title_id == result.title_id)
                 {
-                    grid_.item(i).texture = texture;
-                    grid_.item(i).image_aspect = aspect;
+                    grid_.item(i).texture = artwork_for(save);
+                    grid_.item(i).image_aspect = artwork_aspect_for(save);
                 }
             }
         }
@@ -1160,7 +1195,7 @@ class Garlic final : public app::Concept
         files_.set_active(page == Page::files);
         toasts_.style.anchor =
             page == Page::details ? ui::ToastAnchor::top_left : ui::ToastAnchor::top_right;
-        const char *source = source_usb_ ? "USB titles" : "Console titles";
+        const char *source = source_usb_ ? "Juegos USB" : "Juegos de consola";
         switch (page)
         {
         case Page::loading:
@@ -1441,6 +1476,8 @@ class Garlic final : public app::Concept
         }
         if (result.type == garlic::JobType::load_icon)
         {
+            if (!result.mounted_icon && artwork_inflight_ == result.title_id)
+                artwork_inflight_.clear();
             if (result.error.empty())
                 apply_artwork(result);
             else
@@ -1628,10 +1665,10 @@ class Garlic final : public app::Concept
             for (const garlic::Save &save : saves_)
             {
                 ui::CardItem card;
-                card.title = save.save_name;
+                card.title = garlic::hkl::save_label(save);
                 card.subtitle = save.usb ? "USB" : "Memoria interna";
-                if (save.backup)
-                    card.subtitle += "  ·  backup available";
+                if (garlic::hkl::system_backup(save))
+                    card.subtitle += " · Respaldo del sistema";
                 card.badge = save.usb ? "USB" : uppercase(save.type);
                 card.top = save.type == "ps4" ? Color::rgb(0x59467f) : Color::rgb(0x28567b);
                 card.bottom = save.type == "ps4" ? Color::rgb(0x282448) : Color::rgb(0x172d4c);
@@ -1649,7 +1686,8 @@ class Garlic final : public app::Concept
                 const bool ps4 = title.type == "ps4";
                 ui::CardItem card;
                 card.title = title.name;
-                card.subtitle = std::to_string(title.console_saves) + " console · " +
+                card.subtitle = std::to_string(title.console_saves - title.console_backups) + " partidas · " +
+                                std::to_string(title.console_backups) + " respaldos · " +
                                 std::to_string(title.usb_saves) + " USB";
                 card.badge = source_usb_ ? "USB" : uppercase(title.type);
                 card.top = ps4 ? Color::rgb(0x59467f) : Color::rgb(0x28567b);
@@ -1667,9 +1705,9 @@ class Garlic final : public app::Concept
     void update_saves(const std::vector<garlic::Save> &saves)
     {
         const int previous_index = selected_;
-        std::string previous_name;
+        std::string previous_path;
         if (const garlic::Save *save = selected_save())
-            previous_name = save->save_name;
+            previous_path = save->path;
         all_saves_ = saves;
         titles_.clear();
         for (const garlic::Save &save : all_saves_)
@@ -1690,7 +1728,11 @@ class Garlic final : public app::Concept
             if (save.usb)
                 ++found->usb_saves;
             else
+            {
                 ++found->console_saves;
+                if (garlic::hkl::system_backup(save))
+                    ++found->console_backups;
+            }
         }
         std::erase_if(titles_, [&](const TitleEntry &title)
                       { return source_usb_ ? title.usb_saves == 0 : title.console_saves == 0; });
@@ -1715,23 +1757,37 @@ class Garlic final : public app::Concept
                 selected_title_ = titles_[static_cast<std::size_t>(selected_title_index_)].id;
         }
         saves_.clear();
+        hidden_backups_ = 0;
+        const bool has_normal = std::any_of(all_saves_.begin(), all_saves_.end(), [&](const garlic::Save& save){
+            return save.title_id == selected_title_ && source_matches(save) && !garlic::hkl::system_backup(save);
+        });
         for (const garlic::Save &save : all_saves_)
             if (save.title_id == selected_title_ && source_matches(save))
-                saves_.push_back(save);
+            {
+                if (garlic::hkl::visible_save(save,show_backups_,has_normal))
+                    saves_.push_back(save);
+                else
+                    ++hidden_backups_;
+            }
         std::sort(saves_.begin(), saves_.end(),
                   [](const garlic::Save &left, const garlic::Save &right)
-                  { return left.save_name < right.save_name; });
+                  {
+                      const bool lb=garlic::hkl::system_backup(left), rb=garlic::hkl::system_backup(right);
+                      if (lb!=rb) return !lb;
+                      if (left.save_name!=right.save_name) return left.save_name < right.save_name;
+                      return left.path < right.path;
+                  });
         selected_ = 0;
         if (previous_index >= 0)
             for (int i = 0; i < static_cast<int>(saves_.size()); ++i)
-                if (saves_[static_cast<std::size_t>(i)].save_name == previous_name)
+                if (!previous_path.empty() && saves_[static_cast<std::size_t>(i)].path == previous_path)
                 {
                     selected_ = i;
                     break;
                 }
         rebuild_grid();
         update_empty();
-        const char *source = source_usb_ ? "USB titles" : "Console titles";
+        const char *source = source_usb_ ? "Juegos USB" : "Juegos de consola";
         if (page_ == Page::library)
             crumbs_.set_path({"Biblioteca", source});
         else if (page_ == Page::saves)
@@ -1754,10 +1810,11 @@ class Garlic final : public app::Concept
             const bool artwork = artwork_for_title(title->id) != 0;
             preview_.set_bounds({1184, artwork ? 514.0f : 458.0f, 616, artwork ? 228.0f : 284.0f});
             preview_.set_items({
-                detail("Title ID", title->id),
-                detail("Partidas de consola", std::to_string(title->console_saves)),
+                detail("ID del juego", title->id),
+                detail("Partidas de consola", std::to_string(title->console_saves - title->console_backups)),
+                detail("Respaldos del sistema", std::to_string(title->console_backups)),
                 detail("Copias USB", std::to_string(title->usb_saves)),
-                detail("Open", "Cross to view saves"),
+                detail("Abrir", "X: Ver partidas"),
             });
             preview_.enter();
             return;
@@ -1771,10 +1828,10 @@ class Garlic final : public app::Concept
         const bool artwork = artwork_for(*save) != 0;
         preview_.set_bounds({1184, artwork ? 514.0f : 458.0f, 616, artwork ? 228.0f : 284.0f});
         preview_.set_items({
-            detail("Title ID", save->title_id),
-            detail("Format", uppercase(save->type)),
-            detail("Location", save->usb ? "USB" : "Memoria interna"),
-            detail("Backup", save->backup ? "Available" : "Not yet"),
+            detail("ID del juego", save->title_id),
+            detail("Formato", uppercase(save->type)),
+            detail("Ubicacion", save->usb ? "USB" : "Memoria interna"),
+            detail("Tipo de partida", garlic::hkl::system_backup(*save) ? "Respaldo del sistema" : "Guardado normal"),
         });
         preview_.enter();
     }
@@ -1855,6 +1912,7 @@ class Garlic final : public app::Concept
         if (title == nullptr)
             return;
         selected_title_ = title->id;
+        show_backups_ = false;
         selected_ = 0;
         update_saves(all_saves_);
         set_page(Page::saves);
@@ -1880,13 +1938,13 @@ class Garlic final : public app::Concept
             return;
         selected_ = grid_.focus();
         details_.set_items({
-            detail("Save information", "", true),
-            detail("Save name", save->save_name),
-            detail("Title ID", save->title_id),
-            detail("Format", uppercase(save->type)),
-            detail("Location", save->usb ? "USB" : "Memoria interna"),
-            detail("Backup copy", save->backup ? "Available" : "Not yet"),
-            detail("Mounted here", mounted_by_app_ ? "Yes" : "No"),
+            detail("Informacion de la partida", "", true),
+            detail("Nombre interno", save->save_name),
+            detail("ID del juego", save->title_id),
+            detail("Formato", uppercase(save->type)),
+            detail("Ubicacion", save->usb ? "USB" : "Memoria interna"),
+            detail("Tipo de partida", garlic::hkl::system_backup(*save) ? "Respaldo del sistema" : "Guardado normal"),
+            detail("Montada", mounted_by_app_ ? "Yes" : "No"),
         });
         actions_.set_items({
             {"Ver archivos (avanzado)", busy(), false, 0},
@@ -1985,24 +2043,25 @@ class Garlic final : public app::Concept
                 const Rect art{1196, 278, 192, 108};
                 list.image(texture, art, ui::cover_uv(gfx::kFullUv, aspect, art),
                            Color::rgb(0xffffff), 16);
-                ui::text(list, context_.fonts.semibold, "SELECTED TITLE", 1412, 310, 17, kAccent,
+                ui::text(list, context_.fonts.semibold, "JUEGO SELECCIONADO", 1412, 310, 17, kAccent,
                          gfx::Align::left, 2.6f);
             }
             else
             {
-                ui::text(list, context_.fonts.semibold, "SELECTED TITLE", 1196, 304, 17, kAccent,
+                ui::text(list, context_.fonts.semibold, "JUEGO SELECCIONADO", 1196, 304, 17, kAccent,
                          gfx::Align::left, 2.6f);
             }
             ui::text(list, context_.fonts.display,
                      context_.fonts.display.font->fit(title->name, 38, 592), 1196,
                      texture != 0 ? 440 : 372, 38, kInk);
             ui::text(list, context_.fonts.regular,
-                     std::to_string(title->console_saves) + " console · " +
+                     std::to_string(title->console_saves - title->console_backups) + " partidas · " +
+                         std::to_string(title->console_backups) + " respaldos · " +
                          std::to_string(title->usb_saves) + " USB",
                      1196, texture != 0 ? 484 : 416, 24, kMuted);
             preview_.draw(canvas);
             list.rounded_rect({1196, 794, 592, 1}, 0, kMuted.with_alpha(0.18f));
-            ui::text(list, context_.fonts.regular, "Cross to view this title's saves", 1196, 844,
+            ui::text(list, context_.fonts.regular, "X: Ver partidas del juego", 1196, 844,
                      23, kInk);
             ui::text(list, context_.fonts.regular,
                      std::to_string(titles_.size()) +
@@ -2019,27 +2078,27 @@ class Garlic final : public app::Concept
             const Rect art{1196, 278, 192, 108};
             list.image(texture, art, ui::cover_uv(gfx::kFullUv, artwork_aspect_for(*save), art),
                        Color::rgb(0xffffff), 16);
-            ui::text(list, context_.fonts.semibold, "SELECTED SAVE", 1412, 310, 17, kAccent,
+            ui::text(list, context_.fonts.semibold, "PARTIDA SELECCIONADA", 1412, 310, 17, kAccent,
                      gfx::Align::left, 2.6f);
         }
         else
         {
-            ui::text(list, context_.fonts.semibold, "SELECTED SAVE", 1196, 304, 17, kAccent,
+            ui::text(list, context_.fonts.semibold, "PARTIDA SELECCIONADA", 1196, 304, 17, kAccent,
                      gfx::Align::left, 2.6f);
         }
         ui::text(list, context_.fonts.display,
                  context_.fonts.display.font->fit(display_title(*save), 38, 592), 1196,
                  texture != 0 ? 440 : 372, 38, kInk);
         ui::text(list, context_.fonts.regular,
-                 context_.fonts.regular.font->fit(save->save_name, 24, 592), 1196,
+                 context_.fonts.regular.font->fit(garlic::hkl::save_label(*save), 24, 592), 1196,
                  texture != 0 ? 484 : 416, 24, kMuted);
         preview_.draw(canvas);
         list.rounded_rect({1196, 794, 592, 1}, 0, kMuted.with_alpha(0.18f));
-        ui::text(list, context_.fonts.regular, "Cross to mount, export or import", 1196, 844, 23,
+        ui::text(list, context_.fonts.regular, "X: Gestionar partida", 1196, 844, 23,
                  kInk);
         ui::text(list, context_.fonts.regular,
-                 std::to_string(saves_.size()) +
-                     (saves_.size() == 1 ? " save under this title" : " saves under this title"),
+                 std::to_string(saves_.size()) + " visibles" +
+                     (hidden_backups_ ? " · " + std::to_string(hidden_backups_) + " respaldos ocultos (R2)" : ""),
                  1196, 884, 21, kMuted);
     }
 
@@ -2133,6 +2192,8 @@ class Garlic final : public app::Concept
     bool source_usb_ = false;
     bool export_drives_ = false;
     bool pending_archive_ = false;
+    bool show_backups_ = false;
+    int hidden_backups_ = 0;
     bool refresh_after_result_ = false;
     bool import_overwrite_ = false;
     float fixture_delay_ = 0.0f;
@@ -2142,6 +2203,8 @@ class Garlic final : public app::Concept
     std::vector<garlic::Save> all_saves_;
     std::vector<garlic::Save> saves_;
     std::deque<garlic::Save> pending_artwork_;
+    std::string artwork_inflight_;
+    std::unordered_map<std::string,std::string> title_artwork_fallback_;
     std::vector<garlic::User> users_;
     std::string selected_uid_;
     std::string import_uid_;

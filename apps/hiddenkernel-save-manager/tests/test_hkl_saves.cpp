@@ -50,6 +50,18 @@ int main(){
     wrong=portable;wrong.path="/mnt/usb10/PS5/SAVEDATA/GARLIC";assert(portable_matches({wrong},ours,1)==0);
     wrong=portable;wrong.path="";assert(portable_matches({wrong},ours,1)==0);
     assert(portable_matches({portable,portable},ours,1)==2);
+    Save normal=ours; normal.save_name="sdimg_sce_sdmemory";
+    Save backup=normal; backup.save_name="sdimg_sce_bu_sce_sdmemory"; backup.backup=true;
+    assert(!system_backup(normal)&&system_backup(backup));
+    assert(save_label(normal)=="Memoria del juego");
+    assert(save_label(backup)=="Respaldo: Memoria del juego");
+    assert(!visible_save(backup,false,true)&&visible_save(backup,true,true));
+    assert(visible_save(backup,false,false));
+    backup.usb=true;assert(visible_save(backup,false,true));
+    backup.usb=false;backup.backup=false;assert(system_backup(backup));
+    normal.save_name="sdimg_SAVEDATASARC0002";
+    assert(save_label(normal)=="Archivo de guardado 0002");
+    normal.save_name="sdimg_unknown";assert(save_label(normal)=="unknown");
     auto zip=fixture_zip();assert(zip_structure(zip));
     assert(!zip_structure(zip.substr(0,zip.size()-1)));
     assert(!zip_structure("{\"error\":\"failure\"}"));
