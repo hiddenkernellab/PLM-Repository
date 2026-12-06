@@ -262,7 +262,7 @@ void Worker::run_metadata()
         result.type = JobType::load_icon;
         result.title_id = job.title_id;
         result.save_name = job.save_name;
-        if (!fetch_title_icon(job.title_id, &result.image, &result.error))
+        if (!fetch_title_icon(job.title_id, &result.image, &result.error,job.account_id,job.save_name))
             hui::sys::log("[Garlic] metadata artwork unavailable for %s: %s", job.title_id.c_str(),
                           result.error.c_str());
         {

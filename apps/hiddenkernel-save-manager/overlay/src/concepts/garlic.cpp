@@ -910,6 +910,13 @@ class Garlic final : public app::Concept
                 metadata.title_id = save.title_id;
                 metadata.title_name = save.title_name;
                 metadata.type = save.type;
+                const auto representative=std::find_if(all_saves_.begin(),all_saves_.end(),[&](const garlic::Save& candidate){
+                    return candidate.title_id==save.title_id&&!candidate.usb&&!garlic::hkl::system_backup(candidate)&&candidate.uid==selected_uid_&&garlic::hkl::uid_valid(candidate.uid);
+                });
+                if(representative!=all_saves_.end()){
+                    metadata.uid=representative->uid;
+                    metadata.save_name=representative->save_name;
+                }
                 pending_artwork_.push_back(std::move(metadata));
             }
         }
@@ -926,7 +933,7 @@ class Garlic final : public app::Concept
 #if defined(__linux__)
         start({garlic::JobType::load_icon, -1, save.title_id});
 #else
-        if (!worker_.start({garlic::JobType::load_icon, -1, save.title_id}))
+        if (!worker_.start({garlic::JobType::load_icon, -1, save.title_id,-1,garlic::UsbExportKind::decrypted_save,save.save_name,save.uid}))
             artwork_inflight_.clear();
 #endif
     }

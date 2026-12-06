@@ -211,8 +211,11 @@ bool download_png(const std::string &path, Image *out, std::string *error)
         return false;
     }
     std::string bytes;
-    if (!receive_image(data.fd, &bytes, error) || read_reply(control.fd, error) != 226)
+    if (!receive_image(data.fd, &bytes, error))
         return false;
+    close(data.fd);
+    data.fd=-1;
+    if(read_reply(control.fd,error)!=226)return false;
     (void)command(control.fd, "QUIT", error);
     return decode_png(bytes, out, error);
 }
@@ -279,19 +282,42 @@ std::string title_photo_path(std::string_view title_id)
     return metadata_path(title_id, "pic0.png");
 }
 
-bool fetch_title_icon(std::string_view title_id, Image *out, std::string *error)
+bool fetch_title_icon(std::string_view title_id, Image *out, std::string *error,std::string_view uid,std::string_view save_name)
 {
     if (out == nullptr)
         return false;
 #if defined(__linux__)
     (void)title_id;
+    (void)uid;
+    (void)save_name;
     *error = "Metadata download is unavailable in host previews";
     return false;
 #else
     *out = {};
     const auto photo=title_photo_path(title_id), icon=title_icon_path(title_id);
-    if (read_local_png(photo,out,error) || read_local_png(icon,out,error) ||
-        download_png(photo,out,error) || download_png(icon,out,error))
+    if (photo.empty() || icon.empty())return false;
+    std::vector<std::string> candidates{photo,icon};
+    for (const char* base:{"/user/app/","/mnt/ext0/user/app/","/mnt/ext1/user/app/"})
+    {
+        const auto dir=std::string(base)+std::string(title_id);
+        candidates.push_back(dir+"/sce_sys/pic0.png");
+        candidates.push_back(dir+"/sce_sys/icon0.png");
+        candidates.push_back(dir+"/icon0.png");
+    }
+    // Existing metadata for the selected user's save, without mounting it.
+    if(save_name.starts_with("sdimg_"))save_name.remove_prefix(6);
+    if(uid.size()==8 && std::all_of(uid.begin(),uid.end(),[](char c){return (c>='0'&&c<='9')||(c>='A'&&c<='F')||(c>='a'&&c<='f');}) &&
+       !save_name.empty()&&save_name.size()<=64&&std::all_of(save_name.begin(),save_name.end(),[](char c){return (c>='0'&&c<='9')||(c>='A'&&c<='Z')||(c>='a'&&c<='z')||c=='_'||c=='-';}))
+        candidates.push_back("/user/home/"+std::string(uid)+"/savedata_prospero_meta/user/"+std::string(title_id)+"/"+std::string(save_name)+"_icon0.png");
+    candidates.insert(candidates.begin(),"/data/HiddenKernel-Saves/covers/"+std::string(title_id)+".png");
+    bool loaded=false;
+    for(const auto& path:candidates)if(read_local_png(path,out,error)){loaded=true;break;}
+    if(!loaded)
+        for(const auto& path:candidates){
+            if(download_png(path,out,error)){loaded=true;break;}
+            if(error&&error->starts_with("Could not connect"))break;
+        }
+    if (loaded)
     {
         if(error) error->clear();
         return true;
