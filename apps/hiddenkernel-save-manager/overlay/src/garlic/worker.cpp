@@ -458,6 +458,57 @@ Result Worker::export_usb(const Job &job)
     // Garlic endpoint must not be called until source preservation is proven.
     if (!job.archive_backup)
         return failure(job.type, "Copia portatil desactivada temporalmente: no se ha verificado que conserve la partida original.");
+    if (!job.batch.empty())
+    {
+        Result result;
+        result.type=job.type;
+        result.title_id=job.title_id;
+        result.batch_export=true;
+        result.batch_total=static_cast<int>(job.batch.size());
+        result.export_result.path=job.usb<0?"/data/HiddenKernel-Saves":"/mnt/usb"+std::to_string(job.usb)+"/HiddenKernel-Saves";
+        result.export_result.copied=0;
+        const auto initial=saves(job.type,"");
+        const auto current=hkl::title_batch(initial.saves,job.title_id,job.account_id);
+        if(!initial.error.empty() || current.size()!=job.batch.size() ||
+           !std::equal(current.begin(),current.end(),job.batch.begin(),[](const Save& a,const Save& b){
+               return a.path==b.path && a.save_name==b.save_name && a.type==b.type && a.uid==b.uid;
+           }))
+        {
+            result.error="La lista del juego ha cambiado. Actualiza y vuelve a seleccionar todo.";
+            return result;
+        }
+        // Only encrypted ZIP backups are enabled. Keep the portable safety lock.
+        for(const auto& entry:job.batch)
+        {
+            report_progress("Copia "+std::to_string(result.batch_done+1)+"/"+std::to_string(result.batch_total));
+            Job single=job;
+            single.batch.clear();
+            single.index=entry.index;
+            single.source_path=entry.path;
+            single.source_type=entry.type;
+            single.save_name=entry.save_name;
+            auto one=export_usb(single);
+            if(!one.error.empty()||!one.backup_verified||!one.original_detected)
+            {
+                result.message=hkl::save_label(entry)+": "+(one.error.empty()?"Copia u original no confirmado":one.error);
+                result.export_result.failed=1;
+                break;
+            }
+            ++result.batch_done;
+            result.export_result.copied=result.batch_done;
+        }
+        const auto final=saves(job.type,"");
+        if(final.error.empty()){
+            result.saves=final.saves;
+            result.original_detected=std::all_of(job.batch.begin(),job.batch.end(),[&](const Save& entry){
+                return hkl::original_present(final.saves,entry);
+            });
+        }
+        result.export_result.ok=result.batch_done==result.batch_total&&result.original_detected;
+        result.backup_verified=result.batch_done==result.batch_total;
+        if(!result.export_result.ok&&result.message.empty())result.message="No se ha podido confirmar toda la copia o todos los originales.";
+        return result;
+    }
     report_progress("Comprobando usuario y partida");
     Status state;
     if (!healthy(&state))
@@ -489,6 +540,11 @@ Result Worker::export_usb(const Job &job)
         result.export_result.path = archive.path;
         result.backup_path = archive.path;
         result.backup_verified = true;
+        const auto after=saves(job.type,"");
+        if(after.error.empty()){
+            result.original_detected=hkl::original_present(after.saves,*selected);
+            result.saves=after.saves;
+        }
         result.message = "Copia ZIP escrita y verificada";
         return result;
     }

@@ -457,6 +457,7 @@ class Garlic final : public app::Concept
         saves_.clear();
         results_.clear();
         pending_artwork_.clear();
+        pending_batch_.clear();
         artwork_inflight_.clear();
         show_backups_ = false;
         hidden_backups_ = 0;
@@ -606,6 +607,11 @@ class Garlic final : public app::Concept
                 set_page(Page::saves);
             return;
         }
+        if (input.is_pressed(Action::jump_prev) && (page_ == Page::library || page_ == Page::saves) && !source_usb_ && !busy() && !daemon_mounted_)
+        {
+            show_export_options(feedback,true);
+            return;
+        }
         if (input.is_pressed(Action::jump_next) && page_ == Page::saves && !source_usb_ && !busy() && !daemon_mounted_)
         {
             show_backups_ = !show_backups_;
@@ -705,13 +711,15 @@ class Garlic final : public app::Concept
             if (page_ == Page::saves && !source_usb_)
                 draw_hints(list, {{ui::Button::cross, "Gestionar"}, {ui::Button::triangle, "Actualizar"},
                                   {ui::Button::square, "USB"}, {ui::Button::l1, "Usuario", ui::Button::r1},
+                                  {ui::Button::l2, "Copiar todo"},
                                   {ui::Button::r2, show_backups_ ? "Ocultar respaldos" : "Ver respaldos"},
                                   {ui::Button::options, "Salir"}});
             else
                 draw_hints(list, {{ui::Button::cross, page_ == Page::library ? "Ver juego" : "Gestionar"},
                                   {ui::Button::triangle, "Actualizar"},
                                   {ui::Button::square, source_usb_ ? "Consola" : "USB"},
-                                  {ui::Button::l1, "Usuario anterior"}, {ui::Button::r1, "Usuario siguiente"},
+                                  {ui::Button::l1, "Usuario", ui::Button::r1},
+                                  {ui::Button::l2, source_usb_ ? "" : "Copiar todo"},
                                   {ui::Button::options, "Salir"}});
             break;
         case Page::details:
@@ -998,9 +1006,18 @@ class Garlic final : public app::Concept
         actions_.item(1).disabled = busy() || save == nullptr;
     }
 
-    void show_export_options(app::Feedback &feedback)
+    void show_export_options(app::Feedback &feedback, bool whole_title=false)
     {
         const auto *save = selected_save();
+        pending_batch_.clear();
+        if (whole_title && !source_usb_ && !busy() && !daemon_mounted_)
+            pending_batch_=garlic::hkl::title_batch(all_saves_,selected_title_,selected_uid_);
+        if(whole_title && pending_batch_.empty())
+        {
+            toasts_.push(ui::StatusKind::warning,"No se puede copiar el juego","Selecciona un usuario y actualiza la lista.",5.0f);
+            return;
+        }
+        if(whole_title)save=&pending_batch_.front();
         if (!save || save->usb || selected_uid_.empty() || save->uid != selected_uid_)
         {
             toasts_.push(ui::StatusKind::warning, "Selecciona tu usuario",
@@ -1009,11 +1026,12 @@ class Garlic final : public app::Concept
         }
         export_drives_ = false;
         pending_archive_ = false;
+        export_sheet_.set_title(whole_title ? "Copia completa del juego" : "Guardar copia");
         export_options_.set_items({
-            export_row("Guardar partida", "", -1, true),
+            export_row(whole_title ? "Todos los datos ("+std::to_string(pending_batch_.size())+")" : "Guardar partida", whole_title ? "Incluye respaldos del sistema" : "", -1, true),
             export_row("Copiar a otra PS5 (USB)", "Desactivado temporalmente para proteger la partida original", -1, false, true),
-            export_row("Memoria interna - ZIP", "Copia de seguridad con historial", 3),
-            export_row("USB - ZIP", "Copia de seguridad con historial", 4),
+            export_row("Copia de seguridad interna", "ZIP cifrado; restauracion directa pendiente", 3),
+            export_row("Copia de seguridad en USB", "ZIP cifrado; restauracion directa pendiente", 4),
         });
         export_options_.set_focus(2);
         export_options_.set_active(true);
@@ -1030,7 +1048,7 @@ class Garlic final : public app::Concept
         for (int drive : drives)
         {
             items.push_back(export_row("USB " + std::to_string(drive),
-                                       "/mnt/usb" + std::to_string(drive) + "/PS5/SAVEDATA/GARLIC",
+                                       "/mnt/usb" + std::to_string(drive) + "/HiddenKernel-Saves",
                                        drive));
         }
         if (drives.empty())
@@ -1059,12 +1077,14 @@ class Garlic final : public app::Concept
         job.source_path = save.path;
         job.source_type = save.type;
         job.archive_backup = archive;
+        job.batch = pending_batch_;
+        pending_batch_.clear();
         start(job);
     }
 
     void choose_export(int index)
     {
-        const auto *save = selected_save();
+        const auto *save = pending_batch_.empty()?selected_save():&pending_batch_.front();
         if (!save || save->usb || save->uid != selected_uid_ || index < 0 ||
             static_cast<std::size_t>(index) >= export_options_.items().size())
             return;
@@ -1076,9 +1096,9 @@ class Garlic final : public app::Concept
                 start_export(*save, -1, true);
                 return;
             }
-            if (tag != 0 && tag != 4)
+            if (tag != 4)
                 return;
-            pending_archive_ = tag == 4;
+            pending_archive_ = true;
             export_drives_ = true;
             export_options_.set_items({export_row("Buscando USB", "Comprobando unidades", -1, true)});
             start({garlic::JobType::refresh_usb});
@@ -1256,7 +1276,7 @@ class Garlic final : public app::Concept
         }
         else if (job.type == garlic::JobType::usb_export)
         {
-            loader_.title = job.archive_backup ? "Guardando copia ZIP" : "Guardando en USB";
+            loader_.title = !job.batch.empty() ? "Copiando todos los datos del juego" : "Guardando copia ZIP";
             loader_.subtitle = "No cierres la aplicacion ni retires el USB durante la copia.";
             loader_.set_stages({{"Guardando copia", 1}});
             loader_.set_progress(-1.0f);
@@ -1325,6 +1345,11 @@ class Garlic final : public app::Concept
                 break;
             case garlic::JobType::usb_export:
             {
+                simulated.batch_export=!job.batch.empty();
+                simulated.batch_total=static_cast<int>(job.batch.size());
+                simulated.batch_done=simulated.batch_total;
+                simulated.original_detected=true;
+                simulated.backup_verified=job.archive_backup;
                 simulated.export_result.ok = true;
                 simulated.export_result.copied =
                     job.export_kind == garlic::UsbExportKind::decrypted_save ? -1 : 1;
@@ -1585,9 +1610,23 @@ class Garlic final : public app::Concept
                 update_saves(result.saves);
             set_page(Page::saves);
             const garlic::UsbExport &exported = result.export_result;
+            if(result.batch_export)
+            {
+                const bool complete=exported.ok&&result.batch_done==result.batch_total;
+                std::string body=std::to_string(result.batch_done)+"/"+std::to_string(result.batch_total)+" copias confirmadas.\nDestino: "+spaced_path(exported.path);
+                if(!complete)body+="\n"+result.message+"\nSe ha detenido el lote.";
+                body+=result.original_detected?"\nTodos los originales siguen en memoria interna.":"\nOriginales sin confirmar: revisa la biblioteca.";
+                body+="\nZIP de seguridad; no son copias portatiles.";
+                show_result(complete?ui::StatusKind::success:ui::StatusKind::warning,
+                            complete?"Copia completa del juego":"Copia parcial del juego",body,feedback);
+                refresh_after_result_=true;
+                break;
+            }
             const bool failed = !exported.ok || exported.failed > 0 || exported.copied == 0;
-            const bool uncertain = result.portable_export && (!result.portable_detected || !result.mount_released);
-            std::string body = spaced_path(exported.path);
+            const bool uncertain = (result.backup_verified&&!result.original_detected) || (result.portable_export && (!result.portable_detected || !result.mount_released));
+            std::string body = "Destino: "+spaced_path(exported.path);
+            if(result.backup_verified)
+                body+=result.original_detected?"\nOriginal localizado en memoria interna.":"\nOriginal sin confirmar: revisa la biblioteca.";
             if (exported.copied >= 0)
                 body += "\nCopiadas: " + std::to_string(exported.copied) +
                         " / Fallos: " + std::to_string(exported.failed);
@@ -1666,7 +1705,7 @@ class Garlic final : public app::Concept
             {
                 ui::CardItem card;
                 card.title = garlic::hkl::save_label(save);
-                card.subtitle = save.usb ? "USB" : "Memoria interna";
+                card.subtitle = garlic::hkl::location_label(save);
                 if (garlic::hkl::system_backup(save))
                     card.subtitle += " · Respaldo del sistema";
                 card.badge = save.usb ? "USB" : uppercase(save.type);
@@ -1830,7 +1869,7 @@ class Garlic final : public app::Concept
         preview_.set_items({
             detail("ID del juego", save->title_id),
             detail("Formato", uppercase(save->type)),
-            detail("Ubicacion", save->usb ? "USB" : "Memoria interna"),
+            detail("Ubicacion", garlic::hkl::location_label(*save)),
             detail("Tipo de partida", garlic::hkl::system_backup(*save) ? "Respaldo del sistema" : "Guardado normal"),
         });
         preview_.enter();
@@ -1942,7 +1981,7 @@ class Garlic final : public app::Concept
             detail("Nombre interno", save->save_name),
             detail("ID del juego", save->title_id),
             detail("Formato", uppercase(save->type)),
-            detail("Ubicacion", save->usb ? "USB" : "Memoria interna"),
+            detail("Ubicacion", garlic::hkl::location_label(*save)),
             detail("Tipo de partida", garlic::hkl::system_backup(*save) ? "Respaldo del sistema" : "Guardado normal"),
             detail("Montada", mounted_by_app_ ? "Yes" : "No"),
         });
@@ -2192,6 +2231,7 @@ class Garlic final : public app::Concept
     bool source_usb_ = false;
     bool export_drives_ = false;
     bool pending_archive_ = false;
+    std::vector<garlic::Save> pending_batch_;
     bool show_backups_ = false;
     int hidden_backups_ = 0;
     bool refresh_after_result_ = false;

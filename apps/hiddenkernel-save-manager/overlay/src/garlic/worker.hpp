@@ -55,6 +55,7 @@ struct Job
     std::string source_path;
     std::string source_type;
     bool archive_backup = false;
+    std::vector<Save> batch;
     bool overwrite_confirmed = false;
     bool backup_before_restore = true;
 };
@@ -82,6 +83,10 @@ struct Result
     std::string backup_path;
     bool backup_verified = false;
     bool portable_export = false;
+    bool original_detected = false;
+    bool batch_export = false;
+    int batch_total = 0;
+    int batch_done = 0;
     bool portable_detected = false;
     bool write_requested = false;
 };

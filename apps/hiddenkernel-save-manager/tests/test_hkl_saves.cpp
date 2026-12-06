@@ -62,6 +62,15 @@ int main(){
     normal.save_name="sdimg_SAVEDATASARC0002";
     assert(save_label(normal)=="Archivo de guardado 0002");
     normal.save_name="sdimg_unknown";assert(save_label(normal)=="unknown");
+    Save local=ours;local.path="/local/normal";
+    Save system=local;system.path="/local/backup";system.save_name="sdimg_sce_bu_slot";system.backup=true;
+    const auto batch=title_batch({local,system,other,usb},local.title_id,local.uid);
+    assert(batch.size()==2&&batch.front().path==local.path&&batch.back().path==system.path);
+    assert(title_batch({local,local},local.title_id,local.uid).empty());
+    assert(title_batch({local,system},local.title_id,"").empty());
+    assert(original_present({local,usb},local)&&!original_present({usb},local));
+    assert(location_label(local)=="Memoria interna (original)");
+    assert(location_label(portable)=="USB 1 (copia)");
     auto zip=fixture_zip();assert(zip_structure(zip));
     assert(!zip_structure(zip.substr(0,zip.size()-1)));
     assert(!zip_structure("{\"error\":\"failure\"}"));

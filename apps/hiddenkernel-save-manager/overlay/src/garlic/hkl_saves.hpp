@@ -83,6 +83,30 @@ inline std::size_t portable_matches(const std::vector<Save>& saves,const Save& s
             s.type==src.type && slot(s.save_name)==slot(src.save_name);
     });
 }
+inline std::vector<Save> title_batch(const std::vector<Save>& saves,std::string_view title,std::string_view uid) {
+    std::vector<Save> out;
+    if(title.empty() || !uid_valid(uid))return out;
+    for(const auto& save:saves)
+        if(!save.usb && save.uid==uid && save.title_id==title) {
+            if(save.path.empty()||save.save_name.empty()||save.type.empty()||
+                std::any_of(out.begin(),out.end(),[&](const Save& x){return x.path==save.path;}))return {};
+            out.push_back(save);
+        }
+    std::sort(out.begin(),out.end(),[](const Save& a,const Save& b){
+        if(system_backup(a)!=system_backup(b))return !system_backup(a);
+        return a.path<b.path;
+    });
+    return out;
+}
+inline bool original_present(const std::vector<Save>& saves,const Save& original) {
+    return source(saves,original.path,original.title_id,original.save_name,original.type,false,original.uid)!=nullptr;
+}
+inline std::string location_label(const Save& save) {
+    if(!save.usb)return "Memoria interna (original)";
+    for(int i=0;i<8;++i)
+        if(save.path.starts_with("/mnt/usb"+std::to_string(i)+"/"))return "USB "+std::to_string(i)+" (copia)";
+    return "USB (copia)";
+}
 inline std::uint16_t u16(std::string_view s,std::size_t p) {
     return std::uint16_t(static_cast<unsigned char>(s[p])) |
            (std::uint16_t(static_cast<unsigned char>(s[p+1]))<<8);
