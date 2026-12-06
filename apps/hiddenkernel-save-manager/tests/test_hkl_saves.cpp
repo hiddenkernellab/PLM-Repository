@@ -79,6 +79,9 @@ int main(){
     assert(original_present({local_save,usb},local_save)&&!original_present({usb},local_save));
     assert(location_label(local_save)=="Memoria interna (original)");
     assert(location_label(portable)=="USB 1 (copia)");
+    assert(pfs_failure_note("Format PFS failed: 0xffffffe7",false).find("No existia")!=std::string::npos);
+    assert(pfs_failure_note("sdimg_slot: Format PFS failed: 0xffffffe7",true).find("Ya existia")!=std::string::npos);
+    assert(pfs_failure_note("Format PFS failed: 0xffffff00",false).empty());
     auto zip=fixture_zip();assert(zip_structure(zip));
     assert(!zip_structure(zip.substr(0,zip.size()-1)));
     assert(!zip_structure("{\"error\":\"failure\"}"));

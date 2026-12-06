@@ -265,8 +265,8 @@ class Garlic final : public app::Concept
         theme_ = ui::themes().front();
         theme_.id = "garlic";
         theme_.name = "Garlic";
-        theme_.family = "Native save tools";
-        theme_.summary = "A focused save library with live detail and backup actions";
+        theme_.family = "Herramientas nativas de partidas";
+        theme_.summary = "Biblioteca de partidas con detalles y copias de seguridad";
         theme_.page = Color::rgb(0x0d1020);
         theme_.surface = Color::rgb(0x1a2138);
         theme_.surface_high = Color::rgb(0x293451);
@@ -282,9 +282,9 @@ class Garlic final : public app::Concept
         loader_.title = "HiddenKernel Save Manager";
         loader_.subtitle = "Conectando al servicio local de partidas";
         loader_.set_stages({{"Comprobando Garlic", 1}, {"Leyendo partidas", 1}});
-        loader_.set_tips({"Cross opens a title, then a save. Circle goes back.",
-                          "LB and RB switch PS5 accounts. Square switches console and USB saves.",
-                          "Only saves mounted by this app are unmounted on exit."});
+        loader_.set_tips({"X abre un juego y despues una partida. Circulo vuelve atras.",
+                          "L1 y R1 cambian de usuario. Cuadrado alterna consola y USB.",
+                          "Al salir solo se desmontan partidas abiertas por esta aplicacion."});
 
         grid_.style.theme = theme_;
         grid_.style.columns = 3;
@@ -310,7 +310,7 @@ class Garlic final : public app::Concept
                             logo_texture_);
             }
             ui::text(canvas.list, canvas.fonts.semibold,
-                     page_ == Page::library ? "TITLE" : "SAVE DATA", art.x + 22, art.y + art.h - 22,
+                     page_ == Page::library ? "JUEGO" : "PARTIDA", art.x + 22, art.y + art.h - 22,
                      16, kInk.with_alpha(0.64f), gfx::Align::left, 2.0f);
         };
 
@@ -338,9 +338,9 @@ class Garlic final : public app::Concept
 
         files_.style.theme = theme_;
         files_.set_columns({
-            {"Name", 0, 4.0f, gfx::Align::left, true, true, true, {}},
-            {"Kind", 180, 1.0f, gfx::Align::left, false, false, true, {}},
-            {"Size", 220, 1.0f, gfx::Align::right, true, false, true, {}},
+            {"Nombre", 0, 4.0f, gfx::Align::left, true, true, true, {}},
+            {"Tipo", 180, 1.0f, gfx::Align::left, false, false, true, {}},
+            {"Tamano", 220, 1.0f, gfx::Align::right, true, false, true, {}},
         });
         files_.set_bounds({kMargin, 370, 1728, 548});
 
@@ -348,15 +348,15 @@ class Garlic final : public app::Concept
         empty_.style.panel = true;
         empty_.style.float_icon = false;
         empty_.set_bounds({616, 360, 688, 400});
-        empty_.title = "No saves found";
-        empty_.body = "Play a game to create a save, then refresh your library.";
-        empty_.action = "Refresh library";
+        empty_.title = "No se encontraron partidas";
+        empty_.body = "Crea una partida desde el juego y actualiza la biblioteca.";
+        empty_.action = "Actualizar biblioteca";
 
         error_.style.theme = theme_;
         error_.style.panel = true;
         error_.style.float_icon = false;
         error_.set_bounds({616, 340, 688, 430});
-        error_.action = "Try again";
+        error_.action = "Intentar de nuevo";
 
         crumbs_.style.theme = theme_;
         crumbs_.set_bounds({kMargin, 172, 1200, 44});
@@ -739,9 +739,9 @@ class Garlic final : public app::Concept
             details_.draw(scene);
             actions_.draw(scene);
             if (!export_sheet_.visible() && !account_sheet_.visible() && !import_dialog_.visible())
-                draw_hints(list, {{ui::Button::cross, "Choose"},
-                                  {ui::Button::circle, "Back"},
-                                  {ui::Button::options, "Close"}});
+                draw_hints(list, {{ui::Button::cross, "Elegir"},
+                                  {ui::Button::circle, "Volver"},
+                                  {ui::Button::options, "Cerrar"}});
             break;
         case Page::files:
             draw_mount_summary(scene);
@@ -749,13 +749,13 @@ class Garlic final : public app::Concept
                 empty_.draw(scene);
             else
                 files_.draw(scene);
-            draw_hints(list, {{ui::Button::triangle, "Refresh"},
-                              {ui::Button::square, "Unmount"},
-                              {ui::Button::circle, "Back"}});
+            draw_hints(list, {{ui::Button::triangle, "Actualizar"},
+                              {ui::Button::square, "Desmontar"},
+                              {ui::Button::circle, "Volver"}});
             break;
         case Page::error:
             error_.draw(scene);
-            draw_hints(list, {{ui::Button::cross, "Try again"}, {ui::Button::circle, "Close"}});
+            draw_hints(list, {{ui::Button::cross, "Reintentar"}, {ui::Button::circle, "Cerrar"}});
             break;
         case Page::loading:
         case Page::exporting:
@@ -775,16 +775,16 @@ class Garlic final : public app::Concept
                 draw_hints(frame.overlay, {{ui::Button::cross, "Aceptar"}, {ui::Button::circle, "Volver"}});
             else if (import_dialog_.visible())
                 draw_hints(frame.overlay,
-                           {{ui::Button::cross, "Choose"}, {ui::Button::circle, "Cancel"}});
+                           {{ui::Button::cross, "Elegir"}, {ui::Button::circle, "Cancelar"}});
             else if (account_sheet_.visible())
-                draw_hints(frame.overlay, {{ui::Button::cross, "Choose account"},
-                                           {ui::Button::l1, "Previous user"},
-                                           {ui::Button::r1, "Next user"},
-                                           {ui::Button::circle, "Back"}});
+                draw_hints(frame.overlay, {{ui::Button::cross, "Elegir usuario"},
+                                           {ui::Button::l1, "Usuario anterior"},
+                                           {ui::Button::r1, "Usuario siguiente"},
+                                           {ui::Button::circle, "Volver"}});
             else
                 draw_hints(frame.overlay,
-                           {{ui::Button::cross, export_drives_ ? "Choose drive" : "Choose export"},
-                            {ui::Button::circle, "Back"}});
+                           {{ui::Button::cross, export_drives_ ? "Elegir unidad" : "Elegir copia"},
+                            {ui::Button::circle, "Volver"}});
         }
     }
 
@@ -1084,7 +1084,7 @@ class Garlic final : public app::Concept
     {
         export_options_.set_items({
             export_row("No se pudieron comprobar los USB", message, -1, false, true),
-            export_row("Try again", "Actualizar la lista de USB", -2),
+            export_row("Intentar de nuevo", "Actualizar la lista de USB", -2),
         });
         export_options_.set_focus(0);
         toasts_.push(ui::StatusKind::warning, "Error al detectar USB", message, 6.0f);
@@ -1140,8 +1140,8 @@ class Garlic final : public app::Concept
         users_ = result.users;
         if (users_.empty())
         {
-            toasts_.push(ui::StatusKind::danger, "No PS5 account found",
-                         "Garlic could not find an account for this import.", 6.0f);
+            toasts_.push(ui::StatusKind::danger, "No se encontro ningun usuario de PS5",
+                         "Garlic no pudo identificar un usuario para esta restauracion.", 6.0f);
             return;
         }
 #if !defined(__linux__)
@@ -1239,7 +1239,7 @@ class Garlic final : public app::Concept
         switch (page)
         {
         case Page::loading:
-            crumbs_.set_path({"Biblioteca", "Connecting"});
+            crumbs_.set_path({"Biblioteca", "Conectando"});
             break;
         case Page::library:
             crumbs_.set_path({"Biblioteca", source});
@@ -1263,19 +1263,19 @@ class Garlic final : public app::Concept
         case Page::files:
             if (const garlic::Save *save = selected_save())
                 crumbs_.set_path(
-                    {"Biblioteca", source, current_title_name(), save->save_name, "Files"});
-            empty_.title = "No files found";
-            empty_.body = "The mounted save has no files at this level.";
-            empty_.action = "Refresh files";
+                    {"Biblioteca", source, current_title_name(), save->save_name, "Archivos"});
+            empty_.title = "No se encontraron archivos";
+            empty_.body = "La partida montada no contiene archivos en este nivel.";
+            empty_.action = "Actualizar archivos";
             break;
         case Page::exporting:
-            crumbs_.set_path({"Biblioteca", "USB export"});
+            crumbs_.set_path({"Biblioteca", "Copia USB"});
             break;
         case Page::importing:
-            crumbs_.set_path({"Biblioteca", "Import from USB"});
+            crumbs_.set_path({"Biblioteca", "Restaurar desde USB"});
             break;
         case Page::error:
-            crumbs_.set_path({"Biblioteca", "Connection problem"});
+            crumbs_.set_path({"Biblioteca", "Problema de conexion"});
             break;
         }
         update_preview();
@@ -1285,8 +1285,8 @@ class Garlic final : public app::Concept
     {
         if (busy())
         {
-            toasts_.push(ui::StatusKind::info, "One moment",
-                         "Finishing the current Garlic request.");
+            toasts_.push(ui::StatusKind::info, "Un momento",
+                         "Finalizando la operacion actual de Garlic.");
             return;
         }
         if (job.type == garlic::JobType::startup)
@@ -1456,8 +1456,8 @@ class Garlic final : public app::Concept
 #else
         if (!worker_.start(job))
         {
-            error_.title = "Could not start Garlic";
-            error_.body = "The background worker is unavailable. Close the app and try again.";
+            error_.title = "No se pudo iniciar Garlic";
+            error_.body = "El trabajador en segundo plano no esta disponible. Cierra la aplicacion e intentalo de nuevo.";
             set_page(Page::error);
         }
 #endif
@@ -1551,18 +1551,21 @@ class Garlic final : public app::Concept
                 result.type == garlic::JobType::import_save)
             {
                 set_page(Page::details);
+                std::string diagnostic = result.error;
+                const auto pfs_note=garlic::hkl::pfs_failure_note(result.error,result.destination_existed);
+                if(!pfs_note.empty())diagnostic += "\n"+pfs_note;
                 show_result(ui::StatusKind::danger,
                             result.write_requested ? "Restauracion no confirmada" : "Restauracion cancelada",
-                            result.error + backup_summary(result) +
+                            diagnostic + backup_summary(result) +
                             (result.write_requested
                                 ? "\nSe intento enviar la orden a Garlic. El estado de la partida no esta confirmado. No repitas la restauracion sin comprobarla."
                                 : "\nNo se envio ninguna orden de restauracion."), feedback);
                 return;
             }
-            error_.title = "Garlic request failed";
+            error_.title = "Fallo en la operacion de Garlic";
             error_.body = result.error;
             set_page(Page::error);
-            toasts_.push(ui::StatusKind::danger, "Request failed", result.error, 6.0f);
+            toasts_.push(ui::StatusKind::danger, "Operacion fallida", result.error, 6.0f);
             return;
         }
         switch (result.type)
@@ -1686,17 +1689,15 @@ class Garlic final : public app::Concept
             if (!result.saves.empty())
                 update_saves(result.saves);
             set_page(Page::saves);
-            const bool warning = !result.import_result.warning.empty();
             std::string body =
                 (result.import_result.main_title.empty() ? result.import_result.title_id
                                                          : result.import_result.main_title) +
                 " / " + result.import_result.dir_name;
             body += backup_summary(result);
-            if (warning)
+            if (!result.import_result.warning.empty())
                 body += "\n" + result.import_result.warning;
-            body += "\nComprueba la partida dentro del juego antes de borrar copias.";
-            show_result(warning ? ui::StatusKind::warning : ui::StatusKind::success,
-                        warning ? "Restauracion con avisos" : "Restauracion aceptada por Garlic", body, feedback);
+            body += "\nGarlic acepto la orden y la partida aparece en la biblioteca, pero esto no valida que el juego pueda cargarla. Compruebala dentro del juego antes de borrar copias.";
+            show_result(ui::StatusKind::warning, "Restauracion pendiente de validar", body, feedback);
             break;
         }
         }
@@ -1711,15 +1712,13 @@ class Garlic final : public app::Concept
     void update_empty()
     {
         if (page_ == Page::library)
-            empty_.title = source_usb_ ? "No USB titles found" : "No console titles found";
+            empty_.title = source_usb_ ? "No hay juegos en el USB" : "No hay juegos en la consola";
         else
             empty_.title =
-                source_usb_ ? "No USB saves for this title" : "No console saves for this title";
-        empty_.body = source_usb_ ? "Connect a USB drive with Garlic exports, then refresh. Square "
-                                    "returns to console saves."
-                                  : "There are no saves for this account. LB and RB switch "
-                                    "accounts; Square shows USB saves.";
-        empty_.action = "Refresh library";
+                source_usb_ ? "No hay partidas de este juego en el USB" : "No hay partidas de este juego en la consola";
+        empty_.body = source_usb_ ? "Conecta un USB con copias Garlic y actualiza. Cuadrado vuelve a las partidas de la consola."
+                                  : "No hay partidas para este usuario. L1 y R1 cambian de usuario; Cuadrado muestra las copias USB.";
+        empty_.action = "Actualizar biblioteca";
     }
 
     void rebuild_grid()
@@ -1932,8 +1931,8 @@ class Garlic final : public app::Concept
             return;
         if (busy())
         {
-            toasts_.push(ui::StatusKind::info, "One moment",
-                         "Finishing the current Garlic request.");
+            toasts_.push(ui::StatusKind::info, "Un momento",
+                         "Finalizando la operacion actual de Garlic.");
             return;
         }
         int current = 0;
@@ -1958,8 +1957,8 @@ class Garlic final : public app::Concept
     {
         if (busy())
         {
-            toasts_.push(ui::StatusKind::info, "One moment",
-                         "Finishing the current Garlic request.");
+            toasts_.push(ui::StatusKind::info, "Un momento",
+                         "Finalizando la operacion actual de Garlic.");
             return;
         }
         source_usb_ = !source_usb_;
@@ -2012,7 +2011,7 @@ class Garlic final : public app::Concept
             detail("Formato", uppercase(save->type)),
             detail("Ubicacion", garlic::hkl::location_label(*save)),
             detail("Tipo de partida", garlic::hkl::system_backup(*save) ? "Respaldo del sistema" : "Guardado normal"),
-            detail("Montada", mounted_by_app_ ? "Yes" : "No"),
+            detail("Montada", mounted_by_app_ ? "Si" : "No"),
         });
         actions_.set_items({
             {"Ver archivos (avanzado)", busy(), false, 0},
@@ -2034,8 +2033,8 @@ class Garlic final : public app::Concept
             return;
         if (busy())
         {
-            toasts_.push(ui::StatusKind::info, "One moment",
-                         "Finishing the current Garlic request.");
+            toasts_.push(ui::StatusKind::info, "Un momento",
+                         "Finalizando la operacion actual de Garlic.");
             return;
         }
         if (action == 0)
@@ -2057,7 +2056,7 @@ class Garlic final : public app::Concept
             ui::TableRow row;
             row.id = id++;
             row.cells = {{file.name},
-                         {file.directory ? "Folder" : "File"},
+                         {file.directory ? "Carpeta" : "Archivo"},
                          {file.directory ? std::string("—") : format_size(file.size),
                           static_cast<double>(file.size)}};
             rows.push_back(std::move(row));
@@ -2075,9 +2074,9 @@ class Garlic final : public app::Concept
         account_sheet_.dismiss();
         import_dialog_.dismiss();
         result_dialog_.dismiss();
-        loader_.title = "Closing Garlic Saves";
-        loader_.subtitle = "Finishing requests and unmounting saves opened here";
-        loader_.set_stages({{"Closing safely", 1}});
+        loader_.title = "Cerrando HiddenKernel Saves";
+        loader_.subtitle = "Finalizando operaciones y desmontando partidas abiertas aqui";
+        loader_.set_stages({{"Cierre seguro", 1}});
         loader_.set_progress(-1.0f);
         loader_.show(feedback);
     }
@@ -2093,7 +2092,7 @@ class Garlic final : public app::Concept
         list.circle(1516, 102, 5, busy() ? kAccent : Color::rgb(0x75d5ae));
         ui::text(
             list, context_.fonts.semibold,
-            context_.fonts.semibold.font->fit(busy() ? "WORKING" : selected_user_name(), 18, 272),
+            context_.fonts.semibold.font->fit(busy() ? "TRABAJANDO" : selected_user_name(), 18, 272),
             kRight, 110, 18, kMuted, gfx::Align::right, 1.2f);
     }
 
@@ -2136,7 +2135,7 @@ class Garlic final : public app::Concept
                      23, kInk);
             ui::text(list, context_.fonts.regular,
                      std::to_string(titles_.size()) +
-                         (titles_.size() == 1 ? " title in this view" : " titles in this view"),
+                         (titles_.size() == 1 ? " juego en esta vista" : " juegos en esta vista"),
                      1196, 884, 21, kMuted);
             return;
         }
@@ -2196,7 +2195,7 @@ class Garlic final : public app::Concept
         {
             garlic_mark(list, 600, 474, 208, kAccent.with_alpha(0.85f), logo_texture_);
         }
-        ui::text(list, context_.fonts.semibold, "YOUR SAVE, AT A GLANCE", 132, 304, 17, kAccent,
+        ui::text(list, context_.fonts.semibold, "RESUMEN DE LA PARTIDA", 132, 304, 17, kAccent,
                  gfx::Align::left, 2.4f);
         ui::text(list, context_.fonts.display,
                  context_.fonts.display.font->fit(display_title(*save), 46, 920), 132, 720, 46,
@@ -2205,7 +2204,7 @@ class Garlic final : public app::Concept
                  context_.fonts.regular.font->fit(save->save_name, 27, 920), 132, 772, 27, kMuted);
         ui::text(list, context_.fonts.mono, save->title_id, 132, 844, 23, kBlue);
         ui::text(list, context_.fonts.regular,
-                 daemon_mounted_ ? "Garlic has a mounted save" : "Not mounted", 132, 884, 21,
+                 daemon_mounted_ ? "Garlic tiene una partida montada" : "Sin montar", 132, 884, 21,
                  kMuted);
     }
 
@@ -2220,7 +2219,7 @@ class Garlic final : public app::Concept
         ui::text(list, context_.fonts.regular,
                  context_.fonts.regular.font->fit(mounted_.mount, 20, 1110), 128, 320, 20, kMuted);
         list.circle(1748, 284, 6, Color::rgb(0x75d5ae));
-        ui::text(list, context_.fonts.semibold, "MOUNTED", 1726, 292, 18, kAccent,
+        ui::text(list, context_.fonts.semibold, "MONTADA", 1726, 292, 18, kAccent,
                  gfx::Align::right, 1.6f);
     }
 

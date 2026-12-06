@@ -107,6 +107,14 @@ inline std::string location_label(const Save& save) {
         if(save.path.starts_with("/mnt/usb"+std::to_string(i)+"/"))return "USB "+std::to_string(i)+" (copia)";
     return "USB (copia)";
 }
+inline std::string pfs_failure_note(std::string_view error,bool destination_existed) {
+    if(error.find("Format PFS failed: 0xffffffe7")==std::string_view::npos)return {};
+    return std::string("Error PFS conocido en firmwares bajos. ")+
+        (destination_existed
+            ? "Ya existia una partida de destino; su ausencia no explica este intento."
+            : "No existia una partida de destino, pero Garlic crea siempre un contenedor PFS temporal antes de instalarla.")+
+        " No reintentes: conserva el USB y la copia original; esta restauracion requiere validar el motor en este firmware.";
+}
 inline std::uint16_t u16(std::string_view s,std::size_t p) {
     return std::uint16_t(static_cast<unsigned char>(s[p])) |
            (std::uint16_t(static_cast<unsigned char>(s[p+1]))<<8);

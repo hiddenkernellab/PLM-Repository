@@ -89,6 +89,7 @@ struct Result
     int batch_done = 0;
     bool portable_detected = false;
     bool write_requested = false;
+    bool destination_existed = false;
 };
 
 struct ProgressState

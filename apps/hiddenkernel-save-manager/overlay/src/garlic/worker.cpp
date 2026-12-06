@@ -647,6 +647,7 @@ Result Worker::import_save(const Job &job)
         auto result = failure(job.type, message);
         result.backup_path = backup_path;
         result.backup_verified = backup_verified;
+        result.destination_existed = job.overwrite_confirmed;
         return result;
     };
     Status initial;
@@ -704,6 +705,7 @@ Result Worker::import_save(const Job &job)
     result.type = job.type;
     result.backup_path = backup_path;
     result.backup_verified = backup_verified;
+    result.destination_existed = job.overwrite_confirmed;
     result.write_requested = true;
     Status status;
     if (healthy(&status))
@@ -719,7 +721,7 @@ Result Worker::import_save(const Job &job)
     if (!successful(response, &error) ||
         !parse_import(response.body, &result.import_result, &error))
     {
-        result.error = error.empty() ? "USB import failed" : error;
+        result.error = error.empty() ? "La restauracion USB no devolvio un resultado valido" : error;
         return result;
     }
     report_progress("Comprobando la biblioteca tras la restauracion");
@@ -741,7 +743,7 @@ Result Worker::import_save(const Job &job)
     }
     else
         warn("No se pudo actualizar la biblioteca: " + refreshed.error);
-    result.message = "Save imported";
+    result.message = "Orden de restauracion aceptada por Garlic";
     return result;
 }
 
