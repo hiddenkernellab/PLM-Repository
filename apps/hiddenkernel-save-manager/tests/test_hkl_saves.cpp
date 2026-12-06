@@ -38,6 +38,18 @@ int main(){
     assert(!source(duplicate,usb.path,usb.title_id,usb.save_name,usb.type,true));
     duplicate=saves;duplicate.push_back(ours);
     assert(targets(duplicate,usb,"10000000").size()==2);
+    // Portable transfers: distinguish drive, game, save type and ambiguous copies.
+    Save portable=usb; portable.path="/mnt/usb1/PS5/SAVEDATA/GARLIC/PPSA12345/slot";
+    assert(portable_matches({portable},ours,1)==1);
+    assert(portable_matches({portable},ours,0)==0);
+    assert(portable_matches({portable},ours,-1)==0);
+    auto wrong=portable;wrong.title_id="PPSA99999";
+    assert(portable_matches({wrong},ours,1)==0);
+    wrong=portable;wrong.type="ps4";assert(portable_matches({wrong},ours,1)==0);
+    wrong=portable;wrong.save_name="other";assert(portable_matches({wrong},ours,1)==0);
+    wrong=portable;wrong.path="/mnt/usb10/PS5/SAVEDATA/GARLIC";assert(portable_matches({wrong},ours,1)==0);
+    wrong=portable;wrong.path="";assert(portable_matches({wrong},ours,1)==0);
+    assert(portable_matches({portable,portable},ours,1)==2);
     auto zip=fixture_zip();assert(zip_structure(zip));
     assert(!zip_structure(zip.substr(0,zip.size()-1)));
     assert(!zip_structure("{\"error\":\"failure\"}"));

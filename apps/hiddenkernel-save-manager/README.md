@@ -21,3 +21,11 @@ Fuentes: [Garlic SaveMgr](https://github.com/earthonion/garlic-savemgr), [Garlic
 
 ## Diagnóstico y mensajes de estado
 El trabajador comunica fases reales (sin porcentajes inventados) y MiB recibidos en las copias ZIP. Las ventanas de resultado permanecen hasta confirmación: distinguen cancelación previa, petición de restauración enviada sin resultado verificable, copia parcial, ZIP verificado y avisos del motor. El texto de error del motor se conserva cuando está disponible. Los errores de escritura incluyen falta de espacio, unidad de solo lectura, permisos, desconexión y tamaño máximo del sistema de archivos. Una respuesta aceptada no garantiza que el juego cargue la partida. No hay reintento automático de una restauración.
+
+## Transferencia entre dos PS5 sin ordenador (experimental)
+1. En la consola de origen, cierra el juego, selecciona tu usuario y partida, y elige **Transferir a otra PS5 (USB)**. Elige la unidad. La exportacion usa exclusivamente la API de copia portatil de Garlic ya integrada.
+2. La aplicacion vuelve a consultar la biblioteca y comprueba que existe una unica copia de la partida en el USB elegido y que el servicio confirma el desmontaje. Esto no comprueba el contenido ni garantiza que se pueda restaurar. Si hay avisos, no retires la unidad hasta comprobar el estado.
+3. En la consola de destino, cierra el juego, conecta el USB y abre HiddenKernel Save Manager. Selecciona la fuente USB, el juego, la partida y el usuario destino. Verifica el Title ID y la compatibilidad; si ya hay una partida, selecciona copia previa y restauracion.
+4. Comprueba el progreso dentro del juego antes de borrar copias. No cambies IDs de cuentas ni reutilices firmas o claves. La importacion depende exclusivamente del soporte de Garlic y de la consola; no se garantiza la transferencia entre usuarios o firmwares distintos hasta probarla fisicamente.
+
+La captura de PS5 Save Mounter 2.0.1 demuestra un flujo asistido por PC, no la compatibilidad de esta app nativa. Se toma como referencia de experiencia de usuario, sin integrar su motor. Pendiente: pruebas fisicas de exportacion, USB, restauracion, usuarios, juegos y firmwares; no publicar ni activar autocarga.

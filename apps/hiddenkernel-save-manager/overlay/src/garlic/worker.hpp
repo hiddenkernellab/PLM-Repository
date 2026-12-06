@@ -81,6 +81,8 @@ struct Result
     std::string error;
     std::string backup_path;
     bool backup_verified = false;
+    bool portable_export = false;
+    bool portable_detected = false;
     bool write_requested = false;
 };
 

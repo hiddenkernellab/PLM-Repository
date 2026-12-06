@@ -52,6 +52,17 @@ inline std::vector<const Save*> targets(const std::vector<Save>& saves,const Sav
             slot(s.save_name)==slot(src.save_name)) out.push_back(&s);
     return out;
 }
+// Re-list the selected USB after an export. This checks identity and visibility,
+// not payload integrity or whether another console can load the save.
+inline std::size_t portable_matches(const std::vector<Save>& saves,const Save& src,int usb) {
+    if (usb<0 || usb>7 || src.title_id.empty() || src.save_name.empty() || src.type.empty())
+        return 0;
+    const auto prefix="/mnt/usb"+std::to_string(usb)+"/";
+    return std::count_if(saves.begin(),saves.end(),[&](const Save& s){
+        return s.usb && s.path.starts_with(prefix) && s.title_id==src.title_id &&
+            s.type==src.type && slot(s.save_name)==slot(src.save_name);
+    });
+}
 inline std::uint16_t u16(std::string_view s,std::size_t p) {
     return std::uint16_t(static_cast<unsigned char>(s[p])) |
            (std::uint16_t(static_cast<unsigned char>(s[p+1]))<<8);

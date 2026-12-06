@@ -502,17 +502,23 @@ Result Worker::export_usb(const Job &job)
             hkl::slot(candidate.save_name) == hkl::slot(selected->save_name) &&
             (candidate.path.empty() || candidate.path.starts_with(drive)))
             return failure(job.type, "Ya existe una copia portatil en ese USB. Usa otro USB o guarda un ZIP.");
-    const bool decrypted = true;
+    Status before_export;
+    if (!healthy(&before_export) || before_export.mounted)
+        return failure(job.type, "Estado del servicio cambiado. Cierra el montaje y actualiza la lista.");
     const std::string path = usb_export_path(job.export_kind, selected->index, job.title_id, job.usb);
     if (path.empty())
         return failure(job.type, "Invalid USB export request");
     report_progress("Garlic esta preparando la copia portatil USB");
     HttpResponse response = get(path, 15 * 60);
-    if (decrypted)
-        mounted_by_app_ = false;
     Result result;
     result.type = job.type;
-    result.mount_released = decrypted;
+    result.portable_export = true;
+    Status after_export;
+    if (healthy(&after_export) && !after_export.mounted)
+    {
+        result.mount_released = true;
+        mounted_by_app_ = false;
+    }
     result.write_requested = true;
     result.title_id = job.title_id;
     result.save_name = job.save_name;
@@ -523,8 +529,19 @@ Result Worker::export_usb(const Job &job)
         result.error = error.empty() ? "USB export failed" : error;
         return result;
     }
-    result.message = result.export_result.failed > 0 ? "USB export finished with failures"
-                                                     : "USB export complete";
+    if (!result.export_result.ok || result.export_result.failed > 0 || result.export_result.copied == 0)
+    {
+        result.message = "Copia portatil parcial o no confirmada";
+        return result;
+    }
+    report_progress("Comprobando que aparece la copia en el USB");
+    const auto refreshed = saves(job.type, "");
+    if (refreshed.error.empty())
+    {
+        result.portable_detected = hkl::portable_matches(refreshed.saves, *selected, job.usb) == 1;
+        result.saves = refreshed.saves;
+    }
+    result.message = result.portable_detected ? "Copia portatil localizada" : "Copia portatil no confirmada";
     return result;
 }
 
@@ -615,6 +632,9 @@ Result Worker::import_save(const Job &job)
         if (matches.size() != 1 || matches.front()->path != expected_path)
             return abort("Destino cambiado despues de la copia; no se ha restaurado.");
     }
+    Status before_restore;
+    if (!healthy(&before_restore) || before_restore.mounted)
+        return abort("Estado del servicio cambiado. No se ha enviado la restauracion.");
     const std::string path = import_path(selected->index, job.account_id);
     if (path.empty())
         return abort("Solicitud de restauracion no valida.");
@@ -632,11 +652,7 @@ Result Worker::import_save(const Job &job)
         if (!status.mounted)
             mounted_by_app_ = false;
     }
-    else
-    {
-        result.mount_released = true;
-        mounted_by_app_ = false;
-    }
+    // Without a status response, the mount state is unknown, not released.
     result.title_id = job.title_id;
     result.save_name = job.save_name;
     std::string error;
@@ -652,6 +668,8 @@ Result Worker::import_save(const Job &job)
         if(!result.import_result.warning.empty()) result.import_result.warning += "; ";
         result.import_result.warning += message;
     };
+    if (!result.mount_released)
+        warn("No se pudo confirmar el desmontaje; revisa el estado antes de abrir el juego.");
     if (refreshed.error.empty())
     {
         const auto count = std::count_if(refreshed.saves.begin(), refreshed.saves.end(), [&](const Save& s){

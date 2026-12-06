@@ -976,7 +976,7 @@ class Garlic final : public app::Concept
         pending_archive_ = false;
         export_options_.set_items({
             export_row("Guardar partida", "", -1, true),
-            export_row("USB - copia portatil", "Para restaurar en otra PS5 con Garlic", 0),
+            export_row("Transferir a otra PS5 (USB)", "Conecta el USB en la otra PS5 y elige Restaurar", 0),
             export_row("Memoria interna - ZIP", "Copia de seguridad con historial", 3),
             export_row("USB - ZIP", "Copia de seguridad con historial", 4),
         });
@@ -1085,7 +1085,7 @@ class Garlic final : public app::Concept
         {
             const garlic::User &user = users_[static_cast<std::size_t>(i)];
             items.push_back(
-                export_row(user.name.empty() ? user.id : user.name, "Account ID: " + user.id, i));
+                export_row(user.name.empty() ? user.id : user.name, "ID de usuario local: " + user.id, i));
         }
         account_users_.set_items(std::move(items));
         account_users_.set_focus(0);
@@ -1116,7 +1116,9 @@ class Garlic final : public app::Concept
         }
         import_overwrite_ = !matches.empty();
         std::string body = display_title(*save) + " / " + save->save_name +
-                           "\nUsuario: " + import_user_name_ +
+                           "\nUsuario destino: " + import_user_name_ +
+                           "\nJuego: " + save->title_id +
+                           "\nCierra el juego antes de restaurar." +
                            (import_overwrite_ ? "\nYa existe una partida. Se recomienda guardar una copia interna antes de sustituirla."
                                               : "\nNo existe una partida coincidente.");
         account_sheet_.close(feedback);
@@ -1546,15 +1548,25 @@ class Garlic final : public app::Concept
                 update_saves(result.saves);
             set_page(Page::saves);
             const garlic::UsbExport &exported = result.export_result;
-            const bool failed = exported.failed > 0;
+            const bool failed = !exported.ok || exported.failed > 0 || exported.copied == 0;
+            const bool uncertain = result.portable_export && (!result.portable_detected || !result.mount_released);
             std::string body = spaced_path(exported.path);
             if (exported.copied >= 0)
                 body += "\nCopiadas: " + std::to_string(exported.copied) +
                         " / Fallos: " + std::to_string(exported.failed);
             body += result.backup_verified ? "\nZIP verificado mediante CRC."
                                           : "\nResultado comunicado por Garlic; no se ha verificado el contenido.";
-            show_result(failed ? ui::StatusKind::warning : ui::StatusKind::success,
-                        failed ? "Copia parcial" : "Copia terminada", body, feedback);
+            if (result.portable_export)
+            {
+                body += result.portable_detected ? "\nCopia localizada en el USB seleccionado."
+                                                : "\nNo se ha podido localizar una copia unica en el USB.";
+                if (!result.mount_released)
+                    body += "\nDesmontaje sin confirmar; comprueba el estado antes de retirar el USB.";
+                if (!failed && !uncertain)
+                    body += "\nConecta el USB en la otra PS5, abre HiddenKernel Save Manager, elige USB y Restaurar. Conserva el original.";
+            }
+            show_result(failed || uncertain ? ui::StatusKind::warning : ui::StatusKind::success,
+                        failed ? "Copia parcial" : uncertain ? "Copia sin confirmar" : "Copia terminada", body, feedback);
             refresh_after_result_ = true;
             break;
         }
