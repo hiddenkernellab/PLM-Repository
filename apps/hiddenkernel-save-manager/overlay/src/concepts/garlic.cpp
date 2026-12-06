@@ -7,6 +7,7 @@
 #include "core/save_file.hpp"
 #include "garlic/worker.hpp"
 #include "garlic/hkl_saves.hpp"
+#include "garlic/hkl_lan.hpp"
 #include "platform/ps5/system.hpp"
 #include "ui/components.hpp"
 #include "ui/glyphs.hpp"
@@ -444,6 +445,7 @@ class Garlic final : public app::Concept
 
     void enter() override
     {
+        lan_.stop();
         page_age_ = 0.0f;
         mounted_by_app_ = false;
         daemon_mounted_ = false;
@@ -490,6 +492,7 @@ class Garlic final : public app::Concept
         clock_ += dt;
         page_age_ += dt;
         poll_results(dt, feedback);
+        if (!quitting_) lan_.tick(dt);
         if (!quitting_ && (page_ == Page::library || page_ == Page::saves))
             request_next_artwork();
         loader_.update(dt);
@@ -605,6 +608,15 @@ class Garlic final : public app::Concept
                 set_page(Page::details);
             else
                 set_page(Page::saves);
+            return;
+        }
+        if (input.is_pressed(Action::touch) && (page_ == Page::library || page_ == Page::saves))
+        {
+            std::string body=lan_.active()?"Deteccion LAN activa. Dispositivos no autenticados.":"Deteccion LAN no disponible.";
+            for(const auto& peer:lan_.peers())body+="\nPS5 en "+peer.ip;
+            if(lan_.active()&&lan_.peers().empty())body+="\nAbre HiddenKernel Saves en la otra PS5.";
+            body+="\nEl envio de partidas aun no esta habilitado.";
+            show_result(ui::StatusKind::info,"Consolas en red local",body,feedback);
             return;
         }
         if (input.is_pressed(Action::jump_prev) && (page_ == Page::library || page_ == Page::saves) && !source_usb_ && !busy() && !daemon_mounted_)
@@ -787,6 +799,7 @@ class Garlic final : public app::Concept
 
     void shutdown() override
     {
+        lan_.stop();
         pending_artwork_.clear();
         worker_.stop();
     }
@@ -1565,6 +1578,9 @@ class Garlic final : public app::Concept
             update_saves(result.saves);
             loader_.set_stage(1, 1.0f);
             set_page(Page::library);
+#if !defined(__linux__)
+            if(!lan_.start())hui::sys::log("[HiddenKernel] LAN discovery port unavailable");
+#endif
             if (selected_uid_.empty())
                 show_result(ui::StatusKind::warning, "Usuario no confirmado",
                             "No se pudo identificar una cuenta unica. Selecciona tu usuario con L1/R1 antes de copiar.", feedback);
@@ -2048,6 +2064,7 @@ class Garlic final : public app::Concept
         if (quitting_)
             return;
         quitting_ = true;
+        lan_.stop();
         export_sheet_.dismiss();
         account_sheet_.dismiss();
         import_dialog_.dismiss();
@@ -2065,6 +2082,8 @@ class Garlic final : public app::Concept
         ui::text(list, context_.fonts.display, "HiddenKernel Saves", 178, 106, 50, kInk);
         ui::text(list, context_.fonts.regular, "Tus partidas guardadas", 180, 144, 22,
                  kMuted);
+        ui::text(list, context_.fonts.regular, lan_.active() ? "LAN: "+std::to_string(lan_.peers().size())+" PS5 · Panel tactil" : "LAN no disponible",
+                 180, 175, 20, kMuted);
         list.circle(1516, 102, 5, busy() ? kAccent : Color::rgb(0x75d5ae));
         ui::text(
             list, context_.fonts.semibold,
@@ -2259,6 +2278,7 @@ class Garlic final : public app::Concept
     std::unordered_map<std::string, std::uint32_t> artwork_;
     std::unordered_map<std::string, float> artwork_aspects_;
     std::uint32_t logo_texture_ = 0;
+    garlic::hkl::LanDiscovery lan_;
     garlic::Worker worker_;
     std::deque<garlic::Result> results_;
     app::Feedback feedback_placeholder_{};

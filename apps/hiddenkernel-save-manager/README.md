@@ -42,3 +42,6 @@ L2 en la biblioteca de consola o lista de partidas abre Copia completa del juego
 
 ## Portadas — segunda revisión
 Se añaden ubicaciones de juegos instalados y metadatos de partidas del usuario seleccionado, sin montar partidas. Se admite una imagen PNG aportada por el usuario en /data/HiddenKernel-Saves/covers/<TITLE_ID>.png. Se mantiene la lectura normal y el FTP local preexistente, sin modificar permisos ni iniciar servicios. Se corrige el cierre del canal de datos FTP antes de esperar la confirmación. Pendiente comprobar acceso físico; si todas las fuentes son inaccesibles, no se puede prometer una portada.
+
+## LAN (experimental, descubrimiento únicamente)
+Al abrir la biblioteca en dos PS5 se intenta detectar instancias locales mediante UDP 49182, anuncios IPv4 de alcance local cada dos segundos. El encabezado muestra el número de dispositivos; panel táctil abre su lista. No se envían partidas, nombres, usuarios ni IDs de cuenta. Se cierran los sockets al salir. Los anuncios no autentican una consola y no autorizan transferencias. El puerto puede estar ocupado, la red puede aislar clientes o filtrar broadcasts. No se habilita un servidor de archivos ni se levanta el bloqueo de exportación portátil. Véase LAN_DESIGN.md.

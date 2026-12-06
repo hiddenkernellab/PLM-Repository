@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "garlic/hkl_saves.hpp"
 #include "garlic/hkl_stream.hpp"
+#include "garlic/hkl_lan.hpp"
 #include <cassert>
 #include <filesystem>
 #include <fstream>
@@ -21,6 +22,13 @@ static std::string fixture_zip(){
 }
 int main(){
     using namespace garlic::hkl;
+    assert(lan_private_ipv4(0xc0a80101)&&lan_private_ipv4(0x0a000001)&&lan_private_ipv4(0xac1f0001));
+    assert(!lan_private_ipv4(0x08080808)&&!lan_private_ipv4(0x7f000001)&&!lan_private_ipv4(0xac200001));
+    assert(lan_packet("HKSV-DISCOVERY/1 0123456789abcdef","ffffffffffffffff"));
+    assert(!lan_packet("HKSV-DISCOVERY/1 0123456789abcdef","0123456789abcdef"));
+    assert(!lan_packet("HKSV-DISCOVERY/2 0123456789abcdef",""));
+    assert(!lan_packet("HKSV-DISCOVERY/1 0123456789abcdef extra",""));
+    assert(!lan_packet("HKSV-DISCOVERY/1 0123456789abcdeg",""));
     assert(selected_user({{"10000000","A"},{"20000000","B"}},"10000000")=="10000000");
     assert(selected_user({{"10000000","A"},{"20000000","B"}},"").empty());
     assert(selected_user({{"20000000","B"}},"")=="20000000");
