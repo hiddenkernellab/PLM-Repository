@@ -1584,6 +1584,12 @@ class Garlic final : public app::Concept
             if (selected_uid_.empty())
                 show_result(ui::StatusKind::warning, "Usuario no confirmado",
                             "No se pudo identificar una cuenta unica. Selecciona tu usuario con L1/R1 antes de copiar.", feedback);
+            else if (!result.started_daemon)
+                show_result(ui::StatusKind::warning, "Motor Garlic ya iniciado",
+                            "Se ha reutilizado un servicio Garlic existente. Su version no esta confirmada. "
+                            "No presupongas que es el motor incluido en esta compilacion." +
+                            std::string(result.daemon_mounted ? "\nHay un montaje activo. No copies ni restaures." : "") +
+                            "\nPara una prueba de restauracion, registra primero que motor esta activo.", feedback);
             else
                 toasts_.push(result.daemon_mounted ? ui::StatusKind::warning : ui::StatusKind::success,
                              "Biblioteca preparada",
