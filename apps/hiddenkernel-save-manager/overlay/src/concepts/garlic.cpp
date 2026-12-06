@@ -381,7 +381,7 @@ class Garlic final : public app::Concept
         {
             export_options_.draw(canvas);
             ui::text(canvas.list, canvas.fonts.regular,
-                     "Decrypted exports unmount the current save.", area.x, area.y + area.h - 20,
+                     "Copia portatil temporalmente desactivada por seguridad.", area.x, area.y + area.h - 20,
                      21, kMuted);
         };
 
@@ -1011,11 +1011,11 @@ class Garlic final : public app::Concept
         pending_archive_ = false;
         export_options_.set_items({
             export_row("Guardar partida", "", -1, true),
-            export_row("Transferir a otra PS5 (USB)", "Conecta el USB en la otra PS5 y elige Restaurar", 0),
+            export_row("Copiar a otra PS5 (USB)", "Desactivado temporalmente para proteger la partida original", -1, false, true),
             export_row("Memoria interna - ZIP", "Copia de seguridad con historial", 3),
             export_row("USB - ZIP", "Copia de seguridad con historial", 4),
         });
-        export_options_.set_focus(1);
+        export_options_.set_focus(2);
         export_options_.set_active(true);
         export_options_.enter();
         Rect content = export_sheet_.content_rect();
