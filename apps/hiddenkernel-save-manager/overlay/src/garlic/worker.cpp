@@ -454,6 +454,10 @@ Result Worker::usb_drives()
 
 Result Worker::export_usb(const Job &job)
 {
+    // Fail closed after a report of disappearing console saves. The portable
+    // Garlic endpoint must not be called until source preservation is proven.
+    if (!job.archive_backup)
+        return failure(job.type, "Copia portatil desactivada temporalmente: no se ha verificado que conserve la partida original.");
     report_progress("Comprobando usuario y partida");
     Status state;
     if (!healthy(&state))
