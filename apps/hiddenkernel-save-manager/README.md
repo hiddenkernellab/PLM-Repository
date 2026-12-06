@@ -15,7 +15,7 @@ Aplicación nativa experimental en castellano basada en [Garlic Save Companion](
 - Compatibilidad 7.20 / 11.40 / 11.60 pendiente. No se ha modificado el catálogo ni los workflows productivos de PLM.
  
 ## Compilación de desarrollo
-Obtener el commit fijado del proyecto original y copiar `overlay/` sobre él. Ejecutar `make app` según sus instrucciones. El workflow de esta rama hace pruebas de escritorio y una compilación nativa de desarrollo; no instala ni ejecuta binarios de PS5.
+Obtener el commit fijado del proyecto original y copiar `overlay/` sobre él. Antes de ejecutar `make app`, sustituir únicamente el ELF incluido por el de [Garlic SaveMgr v2.0.4](https://github.com/earthonion/garlic-savemgr/releases/tag/v2.0.4), verificando tamaño (1 866 616 bytes) y SHA-256 `b2044181f43c3a5372796f56e2fffe866374b0523ecc985bc5edb9dcb488caf2`. El workflow DEV automatiza y exige esta verificación tanto al descargar como al comprobar el ZIP final. No usar descargas de `latest` ni combinar motores. La versión anterior compilada queda identificada por su commit; no se modifica ninguna release. El workflow de esta rama hace pruebas de escritorio y una compilación nativa de desarrollo; no instala ni ejecuta binarios de PS5.
  
 Fuentes: [Garlic SaveMgr](https://github.com/earthonion/garlic-savemgr), [Garlic Companion](https://github.com/earthonion/garlic-save-companion), [Apollo](https://github.com/bucanero/apollo-ps4).
 
@@ -29,3 +29,6 @@ El trabajador comunica fases reales (sin porcentajes inventados) y MiB recibidos
 4. Comprueba el progreso dentro del juego antes de borrar copias. No cambies IDs de cuentas ni reutilices firmas o claves. La importacion depende exclusivamente del soporte de Garlic y de la consola; no se garantiza la transferencia entre usuarios o firmwares distintos hasta probarla fisicamente.
 
 La captura de PS5 Save Mounter 2.0.1 demuestra un flujo asistido por PC, no la compatibilidad de esta app nativa. Se toma como referencia de experiencia de usuario, sin integrar su motor. Pendiente: pruebas fisicas de exportacion, USB, restauracion, usuarios, juegos y firmwares; no publicar ni activar autocarga.
+
+## Selección del motor — 2026-12-06
+Se conserva la base nativa de Garlic Companion fijada y se actualiza únicamente el motor incluido a Garlic SaveMgr v2.0.4. La revisión de v2.0.2 a v2.0.4 conserva las rutas de API usadas por la app y corrige problemas en upstream; el aumento del límite de subidas en el navegador no acredita un aumento equivalente en la app nativa. PS5Upload, PS5 Backup Center y otras herramientas son referencias funcionales, no dependencias nuevas. Véase [ENGINE_REVIEW.md](ENGINE_REVIEW.md) para criterios, fuentes y pruebas pendientes. No se garantiza compatibilidad física ni se publicará en el catálogo por este cambio.

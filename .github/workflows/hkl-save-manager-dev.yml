@@ -38,6 +38,15 @@ jobs:
           git clone --no-checkout https://github.com/earthonion/garlic-save-companion.git "$RUNNER_TEMP/companion"
           git -C "$RUNNER_TEMP/companion" checkout --detach 8eadbe82ff9a1bcb1e0f8efd9e3b327bf543de6a
           cp -a apps/hiddenkernel-save-manager/overlay/. "$RUNNER_TEMP/companion/"
+      - name: Fetch and verify pinned Garlic SaveMgr v2.0.4
+        run: |
+          set -euo pipefail
+          payload="$RUNNER_TEMP/garlic-savemgr-v2.0.4.elf"
+          curl --fail --location --silent --show-error --retry 3 --connect-timeout 15 --max-time 180 \
+            https://github.com/earthonion/garlic-savemgr/releases/download/v2.0.4/garlic-savemgr.elf -o "$payload"
+          printf '%s  %s\n' 'b2044181f43c3a5372796f56e2fffe866374b0523ecc985bc5edb9dcb488caf2' "$payload" | sha256sum --check --strict
+          test "$(stat -c %s "$payload")" -eq 1866616
+          install -m 0644 "$payload" "$RUNNER_TEMP/companion/strings/payloads/garlic-savemgr.elf"
       - name: Install build dependencies
         run: |
           sudo apt-get update
@@ -47,10 +56,17 @@ jobs:
           cd "$RUNNER_TEMP/companion"
           make app
           python3 - <<'PY'
+          import hashlib
           import zipfile
           with zipfile.ZipFile("dist/PPSA99872.zip") as z:
               assert z.testzip() is None
               assert "PPSA99872/eboot.bin" in z.namelist()
+              name = "PPSA99872/strings/payloads/garlic-savemgr.elf"
+              assert z.namelist().count(name) == 1, "Missing or duplicate Garlic engine"
+              payload = z.read(name)
+              assert len(payload) == 1866616 and payload.startswith(b"\x7fELF")
+              assert hashlib.sha256(payload).hexdigest() == "b2044181f43c3a5372796f56e2fffe866374b0523ecc985bc5edb9dcb488caf2", "Unexpected Garlic engine in application"
+              print("Embedded Garlic SaveMgr v2.0.4 SHA-256 verified")
           PY
           cd dist
           sha256sum PPSA99872.zip > SHA256SUMS
