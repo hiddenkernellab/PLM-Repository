@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "weights": {
+    "security_stability": 25,
+    "compatibility": 20,
+    "differentiation": 15,
+    "reputation_adoption": 15,
+    "maintenance_outlook": 15,
+    "ease_of_use": 10
+  },
+  "firmwares": ["7.20", "11.40", "11.60"],
+  "categories": ["emulation", "media", "games", "accessibility"],
+  "review_interval_days": 1,
+  "stale_after_days": 365,
+  "minimum_security_score": 3,
+  "replacement_margin": 10
+}
