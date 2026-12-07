@@ -2,10 +2,12 @@
 """Reject accidental identity changes for tools with installed clients.
 
 Use the published catalog as baseline. Version, checksum, release notes and
-description may change; installed identity and download path must not.
+description may change. Pinned identities and stable paths remain protected;
+ordinary GitHub release assets may change only with a matching version update.
 Explicit migrations require a separately reviewed baseline change.
 """
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -27,6 +29,38 @@ PINNED = {
     },
 }
 
+def versioned_release_update(old, new):
+    """Allow a new release asset from the same upstream, not an identity migration."""
+    source = old.get('source')
+    if not isinstance(source, str) or source != new.get('source'):
+        return False
+    match = re.fullmatch(r'https://github\.com/([A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+)/releases/?', source)
+    if not match:
+        return False
+    old_version, new_version = old.get('version'), new.get('version')
+    if not all(isinstance(v, str) and re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9._-]*', v) for v in (old_version, new_version)) or old_version == new_version:
+        return False
+    prefix = f'https://github.com/{match.group(1)}/releases/download/'
+    for row, version in ((old, old_version), (new, new_version)):
+        url, direct = row.get('url'), row.get('source_direct')
+        if not isinstance(url, str) or url != direct or not url.startswith(prefix + version + '/'):
+            return False
+        filename = url[len(prefix + version + '/'):]
+        if not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9._-]*\.elf', filename, re.IGNORECASE) or filename != row.get('filename'):
+            return False
+    if not re.fullmatch(r'[0-9a-f]{64}', str(new.get('checksum', ''))):
+        return False
+    previous, current = old['filename'], new['filename']
+    if previous == current:
+        return True
+    # Accept only substitution of the exact old version token (with or without v).
+    for a, b in ((old_version, new_version), (old_version.removeprefix('v'), new_version.removeprefix('v'))):
+        if a and a != b and re.search(r'(?<![A-Za-z0-9])' + re.escape(a) + r'(?![A-Za-z0-9])', previous):
+            if re.sub(r'(?<![A-Za-z0-9])' + re.escape(a) + r'(?![A-Za-z0-9])', lambda _: b, previous, count=1) == current:
+                return True
+    return False
+
+
 def index(catalog):
     result = {}
     for entry in catalog["payloads"]:
@@ -47,8 +81,11 @@ def validate(current, previous=None):
     if previous is not None:
         before = index(previous)
         for ident in before.keys() & rows.keys():
+            release_update = ident not in PINNED and versioned_release_update(before[ident], rows[ident])
             for field in FIELDS:
                 if before[ident].get(field) != rows[ident].get(field):
+                    if release_update and field in ('filename', 'url', 'source_direct'):
+                        continue
                     raise ValueError(f"Identity changed: {ident}.{field}")
         # Detect a new ID reusing an existing filename, URL or icon key.
         for ident in rows.keys() - before.keys():
