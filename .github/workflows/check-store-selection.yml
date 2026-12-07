@@ -1,0 +1,86 @@
+name: Store selection and stable catalog identity
+on:
+  push:
+    paths:
+      - 'four-stores/src/selection.h'
+      - 'tools/check_payload_identity.py'
+      - 'payloads.json'
+      - '.github/workflows/check-store-selection.yml'
+  pull_request:
+    paths:
+      - 'four-stores/src/selection.h'
+      - 'tools/check_payload_identity.py'
+      - 'payloads.json'
+      - '.github/workflows/check-store-selection.yml'
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Validate stable identities
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          set -eu
+          python3 tools/check_payload_identity.py payloads.json
+          if [ -n "$BASE_SHA" ] && git cat-file -e "$BASE_SHA:payloads.json" 2>/dev/null; then
+            git show "$BASE_SHA:payloads.json" > /tmp/previous-payloads.json
+            python3 tools/check_payload_identity.py payloads.json /tmp/previous-payloads.json
+          fi
+      - name: Test selection state transitions
+        run: |
+          cat > /tmp/selection-test.c <<'EOF'
+          #include <assert.h>
+          #include "selection.h"
+          int main(void) {
+              struct hkl_store_selection a = hkl_store_initial(HKL_PRESENT);
+              assert(a.selected == 1 && hkl_store_plan(&a) == HKL_CHECK_UPDATE);
+              assert(hkl_store_toggle(&a) == 0 && hkl_store_plan(&a) == HKL_REMOVE);
+              assert(hkl_store_toggle(&a) == 0 && hkl_store_plan(&a) == HKL_CHECK_UPDATE);
+              struct hkl_store_selection b = hkl_store_initial(HKL_ABSENT);
+              assert(b.selected == 0 && hkl_store_plan(&b) == HKL_NOOP);
+              assert(hkl_store_toggle(&b) == 0 && hkl_store_plan(&b) == HKL_INSTALL);
+              assert(hkl_store_toggle(&b) == 0 && hkl_store_plan(&b) == HKL_NOOP);
+              struct hkl_store_selection c = hkl_store_initial(HKL_UNKNOWN);
+              assert(hkl_store_toggle(&c) == -1 && hkl_store_plan(&c) == HKL_BLOCKED);
+              c.selected = 1;
+              assert(hkl_store_plan(&c) == HKL_BLOCKED);
+              assert(hkl_store_plan(0) == HKL_BLOCKED);
+              return 0;
+          }
+          EOF
+          cc -std=c11 -Wall -Wextra -Werror -I four-stores/src /tmp/selection-test.c -o /tmp/selection-test
+          /tmp/selection-test
+      - name: Test that version updates are allowed and identity changes rejected
+        run: |
+          python3 - <<'PY'
+          import copy, json, sys
+          sys.path.insert(0, "tools")
+          from check_payload_identity import validate
+          baseline = json.load(open("payloads.json", encoding="utf-8"))
+          candidate = copy.deepcopy(baseline)
+          row = next(r for r in candidate["payloads"] if r["id"] == "leonida-menu")
+          row["version"] = "test-next"
+          row["checksum"] = "0" * 64
+          validate(candidate, baseline)
+          def must_fail(candidate):
+              try:
+                  validate(candidate, baseline)
+              except ValueError:
+                  return
+              raise AssertionError("Unexpected identity change accepted")
+          row["filename"] = "new.elf"
+          must_fail(candidate)
+          candidate = copy.deepcopy(baseline)
+          row = next(r for r in candidate["payloads"] if r["id"] == "hiddenkernel-4stores")
+          clone = dict(row, id="duplicate-store-manager")
+          candidate["payloads"].append(clone)
+          must_fail(candidate)
+          candidate = copy.deepcopy(baseline)
+          candidate["payloads"] = [r for r in candidate["payloads"] if r["id"] != "leonida-menu"]
+          must_fail(candidate)
+          PY
