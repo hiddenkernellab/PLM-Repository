@@ -107,7 +107,7 @@ CANDIDATE_DAYS = 180
 MANUAL = {'leonida-menu', 'ps5sx2-helper', 'ps5sx2-installer',
           'pldmgr-install-update', 'ps5-hardware-overlay', 'ps5-linux-loader',
           'hiddenkernel-4stores', 'kstuff-fpkg', 'kstuff-lite-110',
-          'kstuff-dr-experimental', 'kstuff-dr-test8-rest', 'etahen', 'onionhen', 'np-fake-signin'}
+          'kstuff-dr-experimental', 'kstuff-dr-test8-rest', 'etahen', 'np-fake-signin'}
 # SHA-256 publicados por los respectivos autores en los assets oficiales.
 # El catálogo previo de itsPLK coincide con los hashes de Lite y ShadowMountPlus.
 # No hay garantía de estabilidad por el mero hecho de tener un SHA-256.
@@ -411,14 +411,20 @@ def refresh(item, cache):
         key = version_key(tag)
         if key is None:
             continue
-        # Sólo ShadowMountPlus puede avanzar automáticamente entre betas
-        # oficiales; no significa que sus betas sean estables.
+        # Excepciones de betas oficiales: ShadowMountPlus y OnionHEN.
+        # La publicación no implica estabilidad.
         if ident == 'shadowmountplus':
             if key[4] == 0:
                 continue
+        elif ident == 'onionhen':
+            # Excepción aprobada: releases oficiales estables y betas numeradas; nunca nightly/alpha/RC.
+            if repo.lower() != 'aydencharles/onionhen' or not re.fullmatch(r'v\d+\.\d+\.\d+(?:-beta[1-9]\d*)?', tag):
+                continue
+            if key[4] == 3 and rel.get('prerelease'):
+                continue
         elif rel.get('prerelease') or key[4] != 3:
             continue
-        names = candidate_names(item, tag)
+        names = {'OnionHEN.elf'} if ident == 'onionhen' else candidate_names(item, tag)
         matches = []
         for asset in rel.get('assets', []):
             name = str(asset.get('name', ''))
@@ -435,6 +441,13 @@ def refresh(item, cache):
     if not choices:
         return item
     _, tag, date, (name, digest, url) = max(choices, key=lambda x: x[0])
+    if ident == 'onionhen':
+        try:
+            verified_elf(url, digest)
+        except (OSError, ValueError) as exc:
+            print(f'AVISO OnionHEN {tag}: ELF no verificado; se conserva la versión actual: {exc}')
+            return item
+        print(f'OnionHEN {tag}: ELF y SHA-256 comprobados')
     out = dict(item, version=tag, filename=name, url=url, source_direct=url,
                checksum=digest, last_update=date)
     if NOTICE not in str(out.get('description', '')):
@@ -517,10 +530,19 @@ def clean_description(item):
              'sin validación. Requiere entorno homebrew y elfldr. No autocargar sin prueba. '
              'EN VIGILANCIA: no autocargar; revisar estabilidad, compatibilidad y aceptación comunitaria antes de recomendar.')
     elif ident == 'onionhen':
-        d = ('OnionHEN: HEN con Toolbox, overlay y servicios. La v0.9.0 incorpora KStuff Lite '
-             '1.11 y declara compatibilidad ampliada hasta 13.60. No cargar otro KStuff '
-             'si el integrado está activo. No combinar con otros HEN o inyectores de atajos. '
-             'No relanzar en la misma sesión. Verificar compatibilidad de la versión actual.')
+        key = version_key(version)
+        if key and key[:4] >= (1, 0, 0, 0):
+            d = (f'OnionHEN {version}: Toolbox, overlay y servicios. '
+                 + ('BETA. NO AUTOCARGAR. ' if key[4] != 3 else 'No autocargar sin validación. ')
+                 + 'Desde v1.0 no incluye KStuff; consultar requisitos oficiales. '
+                 'Plugins antiguos incompatibles con v1.0; consultar las versiones compatibles. '
+                 'No combinar con otros HEN o inyectores de atajos ni relanzar en la misma sesión. '
+                 'Verificar firmware y estabilidad; sin prueba física propia.')
+        else:
+            d = ('OnionHEN: HEN con Toolbox, overlay y servicios. La v0.9.0 incorpora KStuff Lite '
+                 '1.11 y declara compatibilidad ampliada hasta 13.60. No cargar otro KStuff '
+                 'si el integrado está activo. No combinar con otros HEN o inyectores de atajos. '
+                 'No relanzar en la misma sesión. Verificar compatibilidad de la versión actual.')
     elif ident == 'np-fake-signin':
         d = ('Simula localmente el estado de sesión de PSN para el usuario activo; '
              'requiere una cuenta previamente activada offline y modifica datos locales. '
