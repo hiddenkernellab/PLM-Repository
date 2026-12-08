@@ -171,15 +171,15 @@
     },
     {
       "name": "ps5upload",
-      "filename": "ps5upload-13.1.18.elf",
-      "url": "https://github.com/phantomptr/ps5upload/releases/download/v13.1.18/ps5upload-13.1.18.elf",
+      "filename": "ps5upload-13.1.19.elf",
+      "url": "https://github.com/phantomptr/ps5upload/releases/download/v13.1.19/ps5upload-13.1.19.elf",
       "source": "https://github.com/phantomptr/ps5upload/releases",
-      "source_direct": "https://github.com/phantomptr/ps5upload/releases/download/v13.1.18/ps5upload-13.1.18.elf",
+      "source_direct": "https://github.com/phantomptr/ps5upload/releases/download/v13.1.19/ps5upload-13.1.19.elf",
       "description": "Servidor de transferencias y gestión remota: reanudación, extracción RAR y gestión de payloads. Usar versiones compatibles de cliente y helper. Desde v7.0.34 corrige problemas de mayúsculas/minúsculas; desde v7.1.13 incluye envío de ELF con confirmación explícita y mejoras SMB. Revisar cambios upstream.",
       "last_update": "2026-12-08",
-      "version": "v13.1.18",
+      "version": "v13.1.19",
       "category": "ARCHIVOS / RED",
-      "checksum": "3a6380953e4b81642b08e9886f658ba76ebd34c88d408c1f262b52e36b85dfe5",
+      "checksum": "2c3c31b6a3efc3ca328d10895024418331a5aadcbca333b585e080e30771e474",
       "id": "ps5upload",
       "icon_key": "ps5upload"
     },
@@ -280,6 +280,20 @@
       "checksum": "05dc69c9047d2fe916aba72d390cdb7a4eebd392f819d1e2d9ea88f2bfac0ab0",
       "last_update": "2026-12-05",
       "description": "Mandos adicionales por USB, receptor 2.4 GHz o adaptador Bluetooth USB separado; conserva la radio interna para DualSense. FW 7.00-13.60 declarado; pruebas principalmente en 13.60. No combinar con LibrePadPS5 ni compartir el adaptador USB Bluetooth con HearBridge. NO AUTOCARGAR. Sin prueba física propia."
+    },
+    {
+      "id": "fps-global",
+      "icon_key": "fps-global",
+      "name": "FPS Global (GTA VI) v1.0.3 EXPERIMENTAL",
+      "filename": "FPS-Global-v1.0.3-PS5-13.60.elf",
+      "version": "v1.0.3",
+      "category": "TRUCOS / PARTIDAS",
+      "source": "https://github.com/GustaDevPS5/fps-global-releases/releases",
+      "url": "https://github.com/GustaDevPS5/fps-global-releases/releases/download/v1.0.3/FPS-Global-v1.0.3-PS5-13.60.elf",
+      "source_direct": "https://github.com/GustaDevPS5/fps-global-releases/releases/download/v1.0.3/FPS-Global-v1.0.3-PS5-13.60.elf",
+      "checksum": "b1bda8dbae78e9ddc9f59b0206ddddec62d39bf4c581e072425abea821101670",
+      "last_update": "2026-12-08",
+      "description": "Parches de rendimiento de GustaDevPS5 para GTA VI PPSA38500 01.002.001 y 01.002.002: calidad 1260p o rendimiento 1080p con reescalado nominal a 4K, objetivo de 60 FPS (no garantizados), primera persona experimental y Force Close. En v1.0.3 el autor declara FW 11.40+ y pruebas comunitarias en 11.40, 11.60 y 13.60; no compatible con 7.20. No combinar con Leonida, VI-Patch u otros parches de rendimiento equivalentes. Solo modo historia, no usar online. Codigo fuente privado; consultar requisitos de cada release. NO AUTOCARGAR. Sin prueba física propia."
     },
     {
       "name": "garlic-savemgr",
