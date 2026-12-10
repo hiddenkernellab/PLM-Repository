@@ -1105,7 +1105,7 @@ PROJECTS = [
  ('omnipad-ce','jpemendonca/OmniPad-CE','OmniPad CE',r'OmniPad-CE\.elf','v1.7.3',False,'Mandos adicionales por USB, receptor 2.4 GHz o adaptador Bluetooth USB separado; conserva la radio interna para DualSense. FW 7.00-13.60 declarado; pruebas principalmente en 13.60. No combinar con LibrePadPS5 ni compartir el adaptador USB Bluetooth con HearBridge.','MANDOS / AUDIO'),
  ('kstuff-ng','EchoStretch/kstuff-ng','KStuff-NG',r'kstuff(?:[-_]?ng)?(?:[-_]v?\d+(?:\.\d+){1,3})?\.elf','v1.00',True,'Rama independiente BETA. No combinar con otro KStuff o HEN que lo incluya.','ESENCIALES'),
  ('lpz-framegen','Lilpez/LPZ-Framegen','LPZ Framegen',r'lpz_framegen\.elf','v1.2.1',False,'Experimental: PS5 base, GTA VI PPSA38500 01.002.001; HDR desactivado. No combinar con otros generadores o desbloqueadores FPS.'),
- ('ps5-mvfg-base','Swordpdf/ps5-mvfg','PS5-MVFG Base',r'baseps5\.elf','v0.5',False,'Experimental. Consultar requisitos de memoria GPU y Lossless.dll propia en la documentación oficial. No combinar con LPZ.'),
+ ('ps5-mvfg-base','Swordpdf/ps5-mvfg','PS5-MVFG / FGNG',r'(?:mvfg120|(?:ps5[-_])?fgng(?:[-_]v?\d+(?:\.\d+){1,3}(?:[-_]beta\d+)?)?)\.elf','v0.9',True,'Experimental, PS5 y PS5 Pro. Generacion de fotogramas interpolados (no FPS nativos). Consultar requisitos y compatibilidad en cada release oficial; v0.9 requiere Lossless.dll propia. No combinar con LPZ, otros generadores de fotogramas ni parches FPS equivalentes. Solo modo historia. Compatibilidad 7.20, 11.40 y 11.60 pendiente de prueba propia.'),
  ('ps5-fsr-framegen','Darkatek7/ps5-fsr-framegen','PS5 FSR Framegen',r'ps5-fsr-framegen-v\d+(?:\.\d+){1,3}\.elf','v0.2.0',True,'Experimental FSR 3: 30 a 60 FPS interpolados, HDR/SDR. GTA VI PPSA38500 01.002.001. Solo probado en Slim 13.00; otros FW sin confirmar. Requiere config.txt oficial en /data/lpz/config.txt (ver release); comparte configuracion con LPZ, conservar copia. No combinar generadores ni desbloqueadores FPS.','DESARROLLO / AVANZADO','ps5-fsr-framegen-{tag}.elf'),
  ('ps5-web-file-manager','owendswang/ps5-web-file-manager','PS5 Web File Manager',r'web-file-mgr-v\d+(?:\.\d+){1,3}\.elf','v1.14',False,'Gestor web de archivos de PS5: copiar, mover, borrar, permisos, editor de texto y acceso SMB/FTP/WebDAV. Servicio HTTP desde puerto 8888 o siguiente libre; instala acceso en pantalla multimedia. Lanzar solo cuando se necesite; no exponer a redes no confiables.','UTILIDADES'),
  ('mediaplayerclassic-ps5','MisterTemaki/MediaPlayerClassicPS5','Media Player Classic PS5',r'MediaPlayerClassicPS5-v\d+(?:\.\d+){1,3}\.elf','v1.7.1',False,'Reproductor multimedia nativo. Para v1.7.1 el autor documenta pruebas en firmware 13.60; compatibilidad con 7.20, 11.40 y 11.60 pendiente. Revisar requisitos de cada version.','UTILIDADES','MediaPlayerClassicPS5-{tag}.elf'),
@@ -1127,6 +1127,11 @@ def update_project(entries, project):
             tag=str(rel.get('tag_name',''))
             # PS5Save usa versiones enteras (v4, v5, ...); no cambiar la regla del resto.
             valid_tag = STABLE_TAG.fullmatch(tag) or (ident == 'ps5save' and re.fullmatch(r'v\d+', tag))
+            # Excepcion aprobada para FGNG: solo betas numeradas oficiales, nunca builds de prueba sueltas.
+            if ident == 'ps5-mvfg-base':
+                valid_tag = valid_tag or re.fullmatch(r'v?1\.\d+\.\d+-beta[1-9]\d*', tag)
+                if rel.get('prerelease') and not re.fullmatch(r'v?1\.\d+\.\d+-beta[1-9]\d*', tag):
+                    continue
             if rel.get('draft') or not valid_tag: continue
             if rel.get('prerelease') and not beta: continue
             key=version_key(tag)
@@ -1148,7 +1153,8 @@ def update_project(entries, project):
             try:
                 data=fetch_asset(url,digest,size,MAX_ELF)
                 if elf_hash(data)!=digest: raise ValueError('ELF SHA-256 incorrecto')
-                entries[ident]=entry(old,ident,f'{title} {tag} EXPERIMENTAL',name,tag,category,f'https://github.com/{repo}/releases',url,digest,day,detail+' NO AUTOCARGAR. Sin prueba física propia.')
+                display_title = ('FGNG' if key[0] >= 1 else 'PS5-MVFG') if ident == 'ps5-mvfg-base' else title
+                entries[ident]=entry(old,ident,f'{display_title} {tag} EXPERIMENTAL',name,tag,category,f'https://github.com/{repo}/releases',url,digest,day,detail+' NO AUTOCARGAR. Sin prueba física propia.')
                 print(f'{title} {tag}: ELF verificado')
                 return
             except (OSError,ValueError,TypeError,KeyError) as exc: print(f'AVISO {title}: {exc}')
