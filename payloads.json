@@ -171,15 +171,15 @@
     },
     {
       "name": "ps5upload",
-      "filename": "ps5upload-13.1.27.elf",
-      "url": "https://github.com/phantomptr/ps5upload/releases/download/v13.1.27/ps5upload-13.1.27.elf",
+      "filename": "ps5upload-13.1.28.elf",
+      "url": "https://github.com/phantomptr/ps5upload/releases/download/v13.1.28/ps5upload-13.1.28.elf",
       "source": "https://github.com/phantomptr/ps5upload/releases",
-      "source_direct": "https://github.com/phantomptr/ps5upload/releases/download/v13.1.27/ps5upload-13.1.27.elf",
+      "source_direct": "https://github.com/phantomptr/ps5upload/releases/download/v13.1.28/ps5upload-13.1.28.elf",
       "description": "Servidor de transferencias y gestión remota: reanudación, extracción RAR y gestión de payloads. Usar versiones compatibles de cliente y helper. Desde v7.0.34 corrige problemas de mayúsculas/minúsculas; desde v7.1.13 incluye envío de ELF con confirmación explícita y mejoras SMB. Revisar cambios upstream.",
       "last_update": "2026-12-11",
-      "version": "v13.1.27",
+      "version": "v13.1.28",
       "category": "ARCHIVOS / RED",
-      "checksum": "080b6aa80d0a91f62d89cf92fe3a076f39a5d739e3021de680c967a012307138",
+      "checksum": "78b0f39a17cc46a8b6b077a7c315cb53d0f8734239c1e910e51391c467794b75",
       "id": "ps5upload",
       "icon_key": "ps5upload"
     },
@@ -378,6 +378,20 @@
       "last_update": "2026-12-05",
       "category": "UTILIDADES",
       "description": "Actualiza payloads instalados desde HiddenKernel con PLDMGR 0.6.5+. Refresco de catalogo, reintentos, notificacion y registro de errores. No instala ni ejecuta nuevos payloads. Version experimental; probar manualmente antes de autocargar."
+    },
+    {
+      "id": "ps5cleanup",
+      "icon_key": "ps5cleanup",
+      "name": "PS5 Cleanup",
+      "filename": "ps5cleanup_v1.7.elf",
+      "version": "v1.7",
+      "category": "UTILIDADES",
+      "source": "https://github.com/xXBneutzerNameXx/PS5-Cleanup/releases",
+      "url": "https://github.com/xXBneutzerNameXx/PS5-Cleanup/releases/download/v1.7/ps5cleanup_v1.7.elf",
+      "source_direct": "https://github.com/xXBneutzerNameXx/PS5-Cleanup/releases/download/v1.7/ps5cleanup_v1.7.elf",
+      "checksum": "95805443e3a1bd5e4187dcdd4b30d6edab26e865b7d05590b9d98e1759cb0a3e",
+      "last_update": "2026-12-09",
+      "description": "Utilidad de mantenimiento de almacenamiento y eliminación selectiva de archivos y aplicaciones propios. Comienza en modo de simulación. Hacer copia previa de las partidas y comprobar cada selección antes de confirmar; evitar la limpieza completa. Usar solo en red local de confianza. Compatibilidad con 7.20, 11.40 y 11.60 pendiente de comprobación. NO AUTOCARGAR. Sin prueba física propia."
     },
     {
       "name": "PS5 Date & Time Sync",
