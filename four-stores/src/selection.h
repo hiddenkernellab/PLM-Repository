@@ -47,6 +47,34 @@ static inline enum hkl_store_action hkl_store_plan_verified(
         return release == HKL_RELEASE_INSTALL_VERIFIED ? HKL_INSTALL : HKL_BLOCKED;
     return action;
 }
+/* Approved store roster. Identity metadata must be verified before an
+ * installer can inspect or change any files. No inferred IDs or asset names. */
+struct hkl_store_definition {
+    const char *name;
+    const char *repository;
+    const char *title_id;
+    const char *asset;
+};
+static const struct hkl_store_definition hkl_store_roster[] = {
+    {"Orbit Store", "saawant12/orbit-store-ps5", "PPSA99177", "PPSA99177.ffpkg"},
+    {"Overdrive", "MyLuxy/overdrive", "PPSA99058", "Overdrive.exfat"},
+    {"BlackBox", "D3ATHLY/blackbox", "PPSA11453", "PPSA11453.exfat"},
+    {"Prospero Store", "darkxex/ProsperoStore", "PPSA99000", "PPSA99000.zip"},
+    {"Padrino Store", "B4ckd0orl/Padrino-Store", "PPSA99059", "PadrinoStore.exfat"},
+    {"Jobee's Lair Homebrew", "JVK3R/JobeesLair-Homebrew", "PPSA99472", "JobeesLair-Homebrew.exfat"},
+    {"JB_STORE", "Yahballon/JB_STORE", NULL, NULL}
+};
+#define HKL_STORE_COUNT (sizeof(hkl_store_roster) / sizeof(hkl_store_roster[0]))
+static inline int hkl_store_has_identity(const struct hkl_store_definition *store) {
+    return store && store->title_id && *store->title_id && store->asset && *store->asset;
+}
+static inline enum hkl_store_action hkl_store_plan_for(
+        const struct hkl_store_definition *store,
+        const struct hkl_store_selection *row,
+        enum hkl_store_release_state release) {
+    if (!hkl_store_has_identity(store)) return HKL_BLOCKED;
+    return hkl_store_plan_verified(row, release);
+}
 /* Application requires explicit confirmation, a fresh identity check and
  * the existing recovery transaction. Planning itself does not mutate files. */
 #endif
