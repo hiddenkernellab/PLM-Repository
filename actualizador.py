@@ -904,8 +904,8 @@ def release_options(repo, pin, matcher, maximum, *, allow_pinned_prerelease=Fals
     return sorted(options, reverse=True)
 
 
-def elf_hash(data):
-    if (not 64 <= len(data) <= MAX_ELF or data[:6] != b'\x7fELF\x02\x01'
+def elf_hash(data, maximum=MAX_ELF):
+    if (not 64 <= len(data) <= maximum or data[:6] != b'\x7fELF\x02\x01'
             or int.from_bytes(data[18:20], 'little') != 62):
         raise ValueError('No es un ELF x86-64 little endian válido')
     return hashlib.sha256(data).hexdigest()
@@ -1101,6 +1101,7 @@ def update_new_elfs(entries):
             print(f'AVISO {ident}: {exc}; se conserva el catálogo anterior.')
 
 PROJECTS = [
+ ('ps5cleanup','xXBneutzerNameXx/PS5-Cleanup','PS5 Cleanup',r'ps5cleanup_v\d+(?:\.\d+){1,3}\.elf','v1.7',False,'Utilidad de mantenimiento de almacenamiento y eliminación selectiva de archivos y aplicaciones propios. Comienza en modo de simulación. Hacer copia previa de las partidas y comprobar cada selección antes de confirmar; evitar la limpieza completa. Usar solo en red local de confianza. Compatibilidad con 7.20, 11.40 y 11.60 pendiente de comprobación.','UTILIDADES','ps5cleanup_{tag}.elf'),
  ('fps-global','GustaDevPS5/fps-global-releases','FPS Global (GTA VI)',r'FPS-Global-v\d+(?:\.\d+){1,3}-PS5-13\.60\.elf','v1.0.3',True,'Parches de rendimiento de GustaDevPS5 para GTA VI PPSA38500 01.002.001 y 01.002.002: calidad 1260p o rendimiento 1080p con reescalado nominal a 4K, objetivo de 60 FPS (no garantizados), primera persona experimental y Force Close. En v1.0.3 el autor declara FW 11.40+ y pruebas comunitarias en 11.40, 11.60 y 13.60; no compatible con 7.20. No combinar con Leonida, VI-Patch u otros parches de rendimiento equivalentes. Solo modo historia, no usar online. Codigo fuente privado; consultar requisitos de cada release.','TRUCOS / PARTIDAS','FPS-Global-{tag}-PS5-13.60.elf'),
  ('omnipad-ce','jpemendonca/OmniPad-CE','OmniPad CE',r'OmniPad-CE\.elf','v1.7.3',False,'Mandos adicionales por USB, receptor 2.4 GHz o adaptador Bluetooth USB separado; conserva la radio interna para DualSense. FW 7.00-13.60 declarado; pruebas principalmente en 13.60. No combinar con LibrePadPS5 ni compartir el adaptador USB Bluetooth con HearBridge.','MANDOS / AUDIO'),
  ('kstuff-ng','EchoStretch/kstuff-ng','KStuff-NG',r'kstuff(?:[-_]?ng)?(?:[-_]v?\d+(?:\.\d+){1,3})?\.elf','v1.00',True,'Rama independiente BETA. No combinar con otro KStuff o HEN que lo incluya.','ESENCIALES'),
@@ -1120,6 +1121,8 @@ def update_project(entries, project):
     if is_retired({'id': ident, 'category': category}):
         return
     exact_name = metadata[1] if len(metadata) > 1 else None
+    # CleanUP 1.7 supera 32 MiB; ampliar el límite solo para este proyecto.
+    maximum = 64 * 1024 * 1024 if ident == 'ps5cleanup' else MAX_ELF
     old=entries.get(ident)
     try:
         options=[]
@@ -1143,7 +1146,9 @@ def update_project(entries, project):
             for a in rel.get('assets',[]):
                 name=str(a.get('name','')); url=str(a.get('browser_download_url','')); digest=str(a.get('digest','')); size=a.get('size')
                 if exact_name is not None and name != exact_name.format(tag=tag): continue
-                if (re.fullmatch(pattern,name,re.I) and a.get('state')=='uploaded' and isinstance(size,int) and 64<=size<=MAX_ELF and url==f'https://github.com/{repo}/releases/download/{tag}/{name}' and digest.startswith('sha256:') and EXT_SHA.fullmatch(digest[7:])):
+                if ident == 'ps5cleanup' and tag == 'v1.7' and digest != 'sha256:95805443e3a1bd5e4187dcdd4b30d6edab26e865b7d05590b9d98e1759cb0a3e':
+                    continue  # No sustituir el activo v1.7 publicado por el autor.
+                if (re.fullmatch(pattern,name,re.I) and a.get('state')=='uploaded' and isinstance(size,int) and 64<=size<=maximum and url==f'https://github.com/{repo}/releases/download/{tag}/{name}' and digest.startswith('sha256:') and EXT_SHA.fullmatch(digest[7:])):
                     matches.append((name,url,digest[7:],size))
             if len(matches)==1: options.append((key,tag,day,*matches[0]))
         for key,tag,day,name,url,digest,size in sorted(options,reverse=True):
@@ -1151,10 +1156,11 @@ def update_project(entries, project):
                 oldkey=version_key(old.get('version'))
                 if oldkey is None or oldkey>=key: return
             try:
-                data=fetch_asset(url,digest,size,MAX_ELF)
-                if elf_hash(data)!=digest: raise ValueError('ELF SHA-256 incorrecto')
+                data=fetch_asset(url,digest,size,maximum)
+                if elf_hash(data, maximum)!=digest: raise ValueError('ELF SHA-256 incorrecto')
                 display_title = ('FGNG' if key[0] >= 1 else 'PS5-MVFG') if ident == 'ps5-mvfg-base' else title
-                entries[ident]=entry(old,ident,f'{display_title} {tag} EXPERIMENTAL',name,tag,category,f'https://github.com/{repo}/releases',url,digest,day,detail+' NO AUTOCARGAR. Sin prueba física propia.')
+                catalog_title = title if ident == 'ps5cleanup' else f'{display_title} {tag} EXPERIMENTAL'
+                entries[ident]=entry(old,ident,catalog_title,name,tag,category,f'https://github.com/{repo}/releases',url,digest,day,detail+' NO AUTOCARGAR. Sin prueba física propia.')
                 print(f'{title} {tag}: ELF verificado')
                 return
             except (OSError,ValueError,TypeError,KeyError) as exc: print(f'AVISO {title}: {exc}')
