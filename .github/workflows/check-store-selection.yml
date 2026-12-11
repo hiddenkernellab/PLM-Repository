@@ -50,6 +50,24 @@ jobs:
               c.selected = 1;
               assert(hkl_store_plan(&c) == HKL_BLOCKED);
               assert(hkl_store_plan(0) == HKL_BLOCKED);
+              assert(HKL_STORE_COUNT == 7);
+              for (size_t i = 0; i < HKL_STORE_COUNT - 1; ++i) {
+                  assert(hkl_store_has_identity(&hkl_store_roster[i]));
+                  struct hkl_store_selection installed = hkl_store_initial(HKL_PRESENT);
+                  assert(hkl_store_plan_for(&hkl_store_roster[i], &installed, HKL_RELEASE_CURRENT) == HKL_NOOP);
+                  assert(hkl_store_plan_for(&hkl_store_roster[i], &installed, HKL_RELEASE_NEWER_VERIFIED) == HKL_UPDATE);
+                  assert(hkl_store_plan_for(&hkl_store_roster[i], &installed, HKL_RELEASE_UNKNOWN) == HKL_BLOCKED);
+                  assert(hkl_store_toggle(&installed) == 0);
+                  assert(hkl_store_plan_for(&hkl_store_roster[i], &installed, HKL_RELEASE_UNKNOWN) == HKL_REMOVE);
+                  struct hkl_store_selection missing = hkl_store_initial(HKL_ABSENT);
+                  assert(hkl_store_plan_for(&hkl_store_roster[i], &missing, HKL_RELEASE_INSTALL_VERIFIED) == HKL_NOOP);
+                  assert(hkl_store_toggle(&missing) == 0);
+                  assert(hkl_store_plan_for(&hkl_store_roster[i], &missing, HKL_RELEASE_UNKNOWN) == HKL_BLOCKED);
+                  assert(hkl_store_plan_for(&hkl_store_roster[i], &missing, HKL_RELEASE_INSTALL_VERIFIED) == HKL_INSTALL);
+              }
+              assert(!hkl_store_has_identity(&hkl_store_roster[6]));
+              assert(hkl_store_plan_for(&hkl_store_roster[6], &a, HKL_RELEASE_NEWER_VERIFIED) == HKL_BLOCKED);
+              assert(hkl_store_plan_for(&hkl_store_roster[6], &b, HKL_RELEASE_INSTALL_VERIFIED) == HKL_BLOCKED);
               return 0;
           }
           EOF
