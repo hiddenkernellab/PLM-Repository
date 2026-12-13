@@ -1,0 +1,5 @@
+assets_cacert_pem.h
+visuals.h
+*.raw
+*.elf
+SHA256SUMS
