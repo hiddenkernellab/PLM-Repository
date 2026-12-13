@@ -506,6 +506,22 @@
       "checksum": "f1e78d611ac432a495815a7ef7cd88f5dd9bcb60e229974acbf1d6eb4531fb4c",
       "icon_key": "ps5debug-ng",
       "id": "ps5debug-ng"
+    },
+    {
+      "id": "hiddenkernel-boot-test",
+      "name": "HiddenKernel - Prueba de arranque",
+      "filename": "HiddenKernel-Boot-Test.elf",
+      "version": "1.0.0",
+      "url": "https://github.com/hiddenkernellab/PLM-Repository/releases/download/hiddenkernel-boot-test-v1.0.0/HiddenKernel-Boot-Test.elf",
+      "source": "https://github.com/hiddenkernellab/PLM-Repository",
+      "source_direct": "https://github.com/hiddenkernellab/PLM-Repository/releases/download/hiddenkernel-boot-test-v1.0.0/HiddenKernel-Boot-Test.elf",
+      "description": "Diagnostico independiente de Stores. Solicita aviso PRUEBA DE ARRANQUE OK y escribe /data/hiddenkernel-boot-test.log. Sin red, menu ni instalacion. Prueba fisica pendiente. NO AUTOCARGAR.",
+      "last_update": "2026-12-13",
+      "category": "UTILIDADES",
+      "checksum": "629d0d01315bcfe8ca7536ce2a5fb1e1e7a4d3d4f353b12ee6b7f355d7675515",
+      "icon_key": "hiddenkernel-4stores",
+      "details_url": "https://github.com/hiddenkernellab/PLM-Repository/releases/tag/hiddenkernel-boot-test-v1.0.0",
+      "author": "HiddenKernelLab"
     }
   ],
   "icons_url": "icons.json"
