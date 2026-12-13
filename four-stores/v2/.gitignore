@@ -4,3 +4,4 @@ visuals.h
 *.elf
 SHA256SUMS
 module.map
+layout.ld

@@ -47,7 +47,7 @@ static const Release item10[]={
     {{0},0,0}
 };
 static const Release item11[]={
-    {{"HLDrive 2.0","louro2023/HLDRIVE","","HLDRIVE.2.0.0.elf"},"v2.0.0",NULL},
+    {{"HLDrive 2.0","louro2023/HLDRIVE","HLDR00001","HLDRIVE.2.0.0.elf"},"v2.0.0",NULL},
     {{0},0,0}
 };
 static const Release item12[]={

@@ -63,8 +63,11 @@ static void snapshot(const char *file) {
     fwrite(pixels,4,1920*1080,f);fclose(f);
 }
 int main(void) {
+    assert(safe_tag("native-v2.0.5") && safe_tag("2.1.3") && safe_tag("DPIv2"));
+    assert(!safe_tag("") && !safe_tag("../invalid") && !safe_tag(NULL));
     assert(!net_init());
     pixels=calloc(1920*1080,4);
+    for(int i=0;i<COUNT;i++) rows[i].copies=-1;
     snapshot("grid.raw");input(TRI);snapshot("list.raw");
     input(SQUARE);assert(rows[0].marked);
     input(R1);input(R1);rows[0].copies=1;rows[0].version=0;

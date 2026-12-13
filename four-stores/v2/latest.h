@@ -2,6 +2,10 @@
 // GitHub's canonical latest redirect supplies a display tag only. It never
 // changes the approved download endpoint or the compiled SHA-256 list.
 static char latest[32];
+static int safe_tag(const char *tag) {
+    return tag && *tag && strlen(tag)<sizeof latest &&
+        strspn(tag,"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.-_+")==strlen(tag);
+}
 static void check_latest(const Release *r) {
     char url[256],prefix[256];
     latest[0]=0;
@@ -22,8 +26,7 @@ static void check_latest(const Release *r) {
        curl_easy_getinfo(c,CURLINFO_REDIRECT_URL,&next)==CURLE_OK && next &&
        !strncmp(next,prefix,strlen(prefix))) {
         const char *tag=next+strlen(prefix);
-        if(strlen(tag)<sizeof latest && tag[0]=='v' && tag[1] &&
-           strspn(tag+1,"0123456789.")==strlen(tag+1)) strcpy(latest,tag);
+        if(safe_tag(tag)) strcpy(latest,tag);
     }
     curl_easy_cleanup(c);
 }

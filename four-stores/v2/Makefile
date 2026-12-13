@@ -1,4 +1,4 @@
-# Real PS5 payload ELF using ps5-payload-sdk + mbedTLS/curl (no PC ELF).
+# Development-only userland ELF. No PLM runtime or privileged startup.
 ifndef PS5_PAYLOAD_SDK
 $(error Set PS5_PAYLOAD_SDK to the installed ps5-payload-sdk path)
 endif
@@ -21,6 +21,7 @@ assets_cacert_pem.h: gen_asset.py
 	rm cacert.pem
 
 HiddenKernel-4Stores.elf: main.c legacy.h inventory.h manager.h latest.h ui.h visuals.h assets_cacert_pem.h
-	$(CC) $(CFLAGS) -nostartfiles -fPIC -pie -Wl,-e,main -Wl,--gc-sections -Wl,-Map=module.map -o $@ main.c $(LIBS) -lScePad -lSceVideoOut
+	sed -e "s/ph_text   PT_LOAD FLAGS (0x7)/ph_text   PT_LOAD FLAGS (0x5)/" -e "s/PROVIDE_HIDDEN (__image_start/. = 0x4000; PROVIDE_HIDDEN (__image_start/" $(PS5_PAYLOAD_SDK)/ldscripts/elf_x86_64.x > layout.ld
+	$(CC) $(CFLAGS) -nostartfiles -fPIC -pie -Wl,-T,layout.ld -Wl,-e,main -Wl,--gc-sections -Wl,-Map=module.map -o $@ main.c $(LIBS) -lScePad -lSceVideoOut
 	! grep -E "crt1[.]o|__patch_init|kernel_set_ucred|kernel_copyin" module.map
 	@echo "Development module only"

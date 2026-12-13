@@ -40,15 +40,15 @@ static void label(int x,int y,int scale,unsigned fg,unsigned bg,const char *fmt,
     }
 }
 static void thumbnail(int x,int y,int size,int idx) {
-    if(idx!=10) {
+    if(!icons[idx]) {
         const char *initials[]={"JL","PS","OR","BB","PG","PL","SH","RS","OD","PA","WI","HL","EM","FD"};
         const unsigned palette[]={0x25587a,0x48467b,0x186c66,0x704468};
         unsigned tile=palette[idx%4];
         box(x,y,size,size,tile);label(x+size/2-21,y+size/2-16,1,INK,tile,"%s",initials[idx]);return;
     }
     for(int j=0;j<size;j++) for(int i=0;i<size;i++) {
-        const unsigned char *p=icon+3*((j*512/size)*512+i*512/size);
-        pixel(x+i,y+j,(p[0]<<16)|(p[1]<<8)|p[2]);
+        const unsigned char *p=icons[idx]+4*((j*512/size)*512+i*512/size);
+        pixel(x+i,y+j,blend((p[0]<<16)|(p[1]<<8)|p[2],0x10243d,p[3]));
     }
 }
 static int cursor,grid=1,confirm,mode;
