@@ -228,16 +228,18 @@
     {
       "name": "HiddenKernel Stores",
       "filename": "HiddenKernel-4Stores.elf",
-      "url": "https://github.com/hiddenkernellab/PLM-Repository/releases/download/hiddenkernel-4stores-current/HiddenKernel-4Stores.elf",
+      "url": "https://github.com/hiddenkernellab/PLM-Repository/releases/download/hiddenkernel-4stores-v2.0/HiddenKernel-4Stores.elf",
       "source": "https://github.com/hiddenkernellab/PLM-Repository",
-      "source_direct": "https://github.com/hiddenkernellab/PLM-Repository/releases/download/hiddenkernel-4stores-current/HiddenKernel-4Stores.elf",
-      "description": "Instalador de Jobee's Lair y ProsperoStore. Conserva las demas tiendas instaladas. Comprueba las rutas homebrew y etaHEN/games internas y unidades USB/EXT montadas; Reinstalacion limpia con recuperacion de copias anteriores; bloquea identidades ambiguas. EXPERIMENTAL: ELF compilado y verificado, aun sin prueba fisica en PS5. Haz copia de seguridad antes de usarlo. No configurar autoload.",
+      "source_direct": "https://github.com/hiddenkernellab/PLM-Repository/releases/download/hiddenkernel-4stores-v2.0/HiddenKernel-4Stores.elf",
+      "description": "DESARROLLO. Arranque en PS5 sin verificar. No activar autoload. Menú de 14 fichas. Solo instala EmuStore 0.4.0 y actualiza desde 0.3.1. Retirada confirmada de imágenes verificadas con copia local.",
       "last_update": "2026-12-13",
-      "version": "1.4.0-beta+2b4870a",
+      "version": "2.0",
       "category": "DESCARGAS / TIENDAS",
-      "checksum": "a20e9688cb5409a89ff7336f0bb05a3eb2e69882de6f4d06b26dd8a31f821729",
+      "checksum": "b23570a6c9b62b17872415ae937f1ad99141ae467ae26752740ed92c5419473a",
       "icon_key": "hiddenkernel-4stores",
-      "id": "hiddenkernel-4stores"
+      "id": "hiddenkernel-4stores",
+      "details_url": "https://github.com/hiddenkernellab/PLM-Repository/releases/tag/hiddenkernel-4stores-v2.0",
+      "author": "HiddenKernelLab"
     },
     {
       "name": "PatchDL",

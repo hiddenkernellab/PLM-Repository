@@ -14,10 +14,10 @@ from pathlib import Path
 FIELDS = ("id", "name", "filename", "url", "source_direct", "icon_key")
 PINNED = {
     "hiddenkernel-4stores": {
-        "name": "HiddenKernel 5 Stores",
+        "name": "HiddenKernel Stores",
         "filename": "HiddenKernel-4Stores.elf",
-        "url": "https://github.com/hiddenkernellab/PLM-Repository/releases/download/hiddenkernel-4stores-current/HiddenKernel-4Stores.elf",
-        "source_direct": "https://github.com/hiddenkernellab/PLM-Repository/releases/download/hiddenkernel-4stores-current/HiddenKernel-4Stores.elf",
+        "url": "https://github.com/hiddenkernellab/PLM-Repository/releases/download/hiddenkernel-4stores-v2.0/HiddenKernel-4Stores.elf",
+        "source_direct": "https://github.com/hiddenkernellab/PLM-Repository/releases/download/hiddenkernel-4stores-v2.0/HiddenKernel-4Stores.elf",
         "icon_key": "hiddenkernel-4stores",
     },
     "leonida-menu": {
@@ -82,6 +82,17 @@ def validate(current, previous=None):
         before = index(previous)
         for ident in before.keys() & rows.keys():
             release_update = ident not in PINNED and versioned_release_update(before[ident], rows[ident])
+            # Only the reviewed Stores 1.4 -> 2.0 URL migration. The exact
+            # destination remains enforced by PINNED above.
+            if ident == "hiddenkernel-4stores":
+                old_url = "https://github.com/hiddenkernellab/PLM-Repository/releases/download/hiddenkernel-4stores-current/HiddenKernel-4Stores.elf"
+                release_update = (
+                    before[ident].get("version") == "1.4.0-beta+2b4870a"
+                    and before[ident].get("checksum") == "a20e9688cb5409a89ff7336f0bb05a3eb2e69882de6f4d06b26dd8a31f821729"
+                    and before[ident].get("url") == before[ident].get("source_direct") == old_url
+                    and rows[ident].get("version") == "2.0"
+                    and rows[ident].get("checksum") == "b23570a6c9b62b17872415ae937f1ad99141ae467ae26752740ed92c5419473a"
+                )
             for field in FIELDS:
                 if before[ident].get(field) != rows[ident].get(field):
                     if release_update and field in ('filename', 'url', 'source_direct'):
