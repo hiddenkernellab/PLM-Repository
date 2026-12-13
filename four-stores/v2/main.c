@@ -44,8 +44,11 @@ static int input(unsigned key) {
     for(int i=0;i<n;i++)
         if((all||!marked||list[i].marked) && plan(list+i,mode)>0) eligible++;
     if(!eligible) {
-        strcpy(message,"Solo lectura. Ninguna aplicación está autorizada en esta compilación.");
+        strcpy(message,"Sin cambios compatibles. Solo EmuStore admite instalación y actualización.");
         return 0;
+    }
+    if(mode==REMOVE && marked && eligible!=marked) {
+        strcpy(message,"Revisa la selección. Hay archivos sin identificar o duplicados.");return 0;
     }
     if(mode==REMOVE && !accepted) {confirm=eligible;return 0;}
     if(!all && !marked) list->marked=1;
@@ -71,14 +74,17 @@ int main(void) {
     snapshot("grid.raw");input(TRI);snapshot("list.raw");
     input(SQUARE);assert(rows[0].marked);
     input(R1);input(R1);rows[0].copies=1;rows[0].version=0;
-    input(CROSS);assert(!confirm && rows[0].copies);
+    input(CROSS);assert(confirm==1);input(CIRCLE);assert(!confirm && rows[0].copies);
     for(int i=0;i<COUNT;i++) {
-        assert(plan(rows+i,INSTALL)==HKL_BLOCKED && plan(rows+i,REMOVE)==HKL_BLOCKED);
-        assert(plan(rows+i,UPDATE)==HKL_BLOCKED);
+        rows[i].copies=0;
+        assert(plan(rows+i,INSTALL)==(i==12?HKL_INSTALL:HKL_BLOCKED));
+        rows[i].copies=1;rows[i].version=-1;
+        assert(plan(rows+i,REMOVE)==HKL_BLOCKED && plan(rows+i,UPDATE)==HKL_BLOCKED);
+        rows[i].copies=-1;
     }
     input(RIGHT);input(SQUARE);assert(rows[1].marked && rows[0].marked);
     input(L2);input(R2);assert(rows[0].copies);
-    input(TRI);cursor=10;snapshot("page2.raw");
+    input(TRI);cursor=12;mode=INSTALL;snapshot("page2.raw");
     free(pixels);net_close();
 }
 #else
@@ -133,7 +139,7 @@ int main(void) {
     int64_t phys=0;void *mem=NULL;
     if(sceKernelAllocateDirectMemory(0,sceKernelGetDirectMemorySize(),2*FRAME,0x200000,3,&phys)>=0) {
         if(sceKernelMapDirectMemory(&mem,2*FRAME,0x33,0,phys,0x200000)>=0) {
-            if(!net_init()) {refresh();rc=run(pad,video,mem);net_close();}
+            if(!net_init()) {cursor=12;refresh();rc=run(pad,video,mem);net_close();}
             sceVideoOutClose(video);
             sceKernelMunmap(mem,2*FRAME);
         } else sceVideoOutClose(video);

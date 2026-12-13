@@ -52,13 +52,13 @@ static void thumbnail(int x,int y,int size,int idx) {
     }
 }
 static int cursor,grid=1,confirm,mode;
-static char message[160]="0 autorizadas. Opciones consulta la versión de GitHub de la ficha actual.";
+static char message[160]="EmuStore 0.4.0 es una versión previa. Solo se retiran imágenes verificadas.";
 static const char *actions[]={"Instalar","Actualizar","Desinstalar"};
 static void draw(Row *rows,int n) {
     box(0,0,1920,1080,NIGHT);
     label(94,60,2,INK,NIGHT,"HiddenKernel Stores");
-    label(1470,83,1,MINT,NIGHT,"2.0.0-beta   /   PS5");
-    label(96,165,1,FADE,NIGHT,"EN REVISIÓN    %02d     /     SOLO LECTURA",n);
+    label(1470,83,1,MINT,NIGHT,"2.0   /   DESARROLLO");
+    label(96,165,1,FADE,NIGHT,"CATÁLOGO   %02d      /      L1  R1     %s",n,actions[mode]);
     label(1250,165,1,MINT,NIGHT,"Página %d de %d",cursor/(grid?8:4)+1,(n+(grid?7:3))/(grid?8:4));
     int per=grid?8:4;
 for(int i=cursor/per*per;i<n && i<(cursor/per+1)*per;i++) {
@@ -83,11 +83,11 @@ for(int i=cursor/per*per;i<n && i<(cursor/per+1)*per;i++) {
         s->copies>1?"    +    ":"",s->second);
     label(96,815,1,MINT,NIGHT,"%s",message);
     box(96,879,1720,2,0x254362);
-    label(96,906,1,INK,NIGHT,"Cuadrado  Marcar      Triángulo  Cambiar vista      O  Salir");
-    label(96,954,1,FADE,NIGHT,"Opciones  Revisar disco y GitHub       Cruceta  Mover       Instalación, actualización y borrado bloqueados");
+    label(96,906,1,INK,NIGHT,"X  Aplicar a marcadas o actual      Cuadrado  Marcar      Triángulo  Vista      O  Salir");
+    label(96,954,1,FADE,NIGHT,"Opciones  Revisar disco y GitHub       Cruceta  Mover       L2  Instalar compatibles       R2  Actualizar todas");
     if(confirm) {
         box(310,370,1300,274,0x213957);
-        label(370,420,1,INK,0x213957,"Desinstalar %d aplicación(es). Se guardará una copia local.",confirm);
-        label(370,528,1,MINT,0x213957,"X  Confirmar desinstalación             O  Cancelar");
+        label(370,420,1,INK,0x213957,"Retirar %d aplicación(es) y conservar los archivos en una copia local.",confirm);
+        label(370,528,1,MINT,0x213957,"X  Confirmar retirada             O  Cancelar");
     }
 }

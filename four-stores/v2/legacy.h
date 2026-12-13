@@ -15,7 +15,7 @@
 #include <curl/curl.h>
 #include "assets_cacert_pem.h"
 #endif
-#ifdef HKL_HOST_TEST
+#if defined(HKL_HOST_TEST) || defined(HKL_LOCAL_ROOT)
 #define ROOT "homebrew"
 #define ROOT_ETAHEN "etaHEN/games"
 #else
@@ -23,7 +23,7 @@
 #define ROOT_ETAHEN "/data/etaHEN/games"
 #endif
 #define PATH_MAX_LOCAL 1024
-#ifdef HKL_HOST_TEST
+#if defined(HKL_HOST_TEST) || defined(HKL_LOCAL_ROOT)
 #define HKL_MOUNT_ROOT "mnt"
 #endif
 #define logline(...) ((void)0)
@@ -104,7 +104,7 @@ static int collect_copies(const char *titleid,const char *filename,int zip,old_c
   if(snprintf(vol,sizeof vol,HKL_MOUNT_ROOT "/%s%u",i<8?"usb":"ext",i<8?i:i-8)>=(int)sizeof vol)return -1;
   int k=real_kind(vol);if(!k)continue;if(k!=2)return -1;
   struct stat st;if(lstat(vol,&st))return -1;
-#ifndef HKL_HOST_TEST
+#if !defined(HKL_HOST_TEST) && !defined(HKL_LOCAL_ROOT)
   if(st.st_dev==parent.st_dev){logline("SKIP unmounted volume: %s",vol);continue;}
 #endif
   logline("SCAN EXTERNAL: %s",vol);

@@ -7,10 +7,10 @@ if [ ! -f visuals.h ]; then
   done < icons.txt
   "${PYTHON:-python3}" visuals.py "$d"
 fi
-cc -std=c11 -O2 -Wall -Wextra -Werror tests.c -o "$d/test"
+cc -std=c11 -O2 -Wall -Wextra -Werror tests.c -lz -o "$d/test"
 (cd "$d" && ./test)
 python3 gen_asset.py /etc/ssl/certs/ca-certificates.crt assets_cacert_pem.h hk_cacert_pem
-cc -std=c11 -O2 -Wall -Wextra -DPREVIEW main.c -lcurl -o "$d/preview"
+cc -std=c11 -O2 -Wall -Wextra -DPREVIEW main.c -lz -lcurl -o "$d/preview"
 (cd "$d" && ./preview && test -s grid.raw && test -s list.raw)
 if [ -n "${PREVIEW_DIR:-}" ]; then
   mkdir -p "$PREVIEW_DIR"

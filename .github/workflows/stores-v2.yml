@@ -30,6 +30,11 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y libcurl4-openssl-dev python3-pil fonts-dejavu-core
           PYTHON=/usr/bin/python3 PREVIEW_DIR=preview bash test.sh
+          bash integration.sh
+          git clone --quiet --depth 1 --branch v1.3.1 https://github.com/madler/zlib.git /tmp/hkl-zlib
+          test "$(git -C /tmp/hkl-zlib rev-parse HEAD)" = "51b7f2abdade71cd9bb0e7a373ef2610ec6f9daf"
+          mkdir zlib
+          cp /tmp/hkl-zlib/*.[ch] zlib/
           git clone --quiet https://github.com/itsPLK/ps5-payload-manager.git /tmp/pldmgr
           git -C /tmp/pldmgr checkout f4f014e8a6b7cd33cdf552e38c4e236ebde27a3d
           docker build -q -t hkl-v2 -f /tmp/pldmgr/Dockerfile.sdk /tmp/pldmgr
@@ -47,8 +52,10 @@ jobs:
           cat SHA256SUMS
       - uses: actions/upload-artifact@v4
         with:
-          name: HiddenKernel-Stores-v2-preview
+          name: HiddenKernel-Stores-2.0-development
           path: |
             four-stores/v2/preview/*.png
             four-stores/v2/README.md
             four-stores/v2/SHA256SUMS
+            four-stores/v2/HiddenKernel-4Stores.elf
+            four-stores/v2/FONT-LICENSE

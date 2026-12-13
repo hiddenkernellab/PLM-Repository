@@ -51,7 +51,8 @@ static const Release item11[]={
     {{0},0,0}
 };
 static const Release item12[]={
-    {{"EmuStore PS5","romanocry/EmuStore-PS5","PPSA97631","EmuStore-PS5-v0.4.0.zip"},"v0.4.0",NULL},
+    {{"EmuStore PS5","romanocry/EmuStore-PS5","PPSA97631","EmuStore-PS5-v0.4.0.zip"},"v0.4.0","bae913c18212e5ab9a178f2e5f71b3c883b2cacbdd3fffba49882d40bc60117f"},
+    {{0},"v0.3.1","58d9547fe25a546770b25de36a41c1048243eab7f59faa3c91a89e4c27937ed3"},
     {{0},0,0}
 };
 static const Release item13[]={
