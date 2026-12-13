@@ -228,17 +228,17 @@
     {
       "name": "HiddenKernel Stores",
       "filename": "HiddenKernel-4Stores.elf",
-      "url": "https://github.com/hiddenkernellab/PLM-Repository/releases/download/hiddenkernel-4stores-v2.0.4/HiddenKernel-4Stores.elf",
+      "url": "https://github.com/hiddenkernellab/PLM-Repository/releases/download/hiddenkernel-4stores-v2.0.5/HiddenKernel-4Stores.elf",
       "source": "https://github.com/hiddenkernellab/PLM-Repository",
-      "source_direct": "https://github.com/hiddenkernellab/PLM-Repository/releases/download/hiddenkernel-4stores-v2.0.4/HiddenKernel-4Stores.elf",
-      "description": "Experimental: menú web local, sin VideoOut; intento de registro de acceso Multimedia mediante AppInstUtil; icono alternativo para websrv. Arranque y registro físicos sin verificar. No activar autoload. Operaciones de tiendas sin cambios.",
+      "source_direct": "https://github.com/hiddenkernellab/PLM-Repository/releases/download/hiddenkernel-4stores-v2.0.5/HiddenKernel-4Stores.elf",
+      "description": "Experimental. Aviso antes del registro y apertura del navegador antes de crear el icono. Mismo método de enlace que 2.0.4. Sin verificar en consola. No activar autoload.",
       "last_update": "2026-12-13",
-      "version": "2.0.4",
+      "version": "2.0.5",
       "category": "DESCARGAS / TIENDAS",
-      "checksum": "f16548fa610b176025b217dade87afc19e239acd9f31237b5f13f79cb220244c",
+      "checksum": "d4d67db71c105b33d4105dffc7d2e5030af58a2a92af4d2a132e89af966b7f68",
       "icon_key": "hiddenkernel-4stores",
       "id": "hiddenkernel-4stores",
-      "details_url": "https://github.com/hiddenkernellab/PLM-Repository/releases/tag/hiddenkernel-4stores-v2.0.4",
+      "details_url": "https://github.com/hiddenkernellab/PLM-Repository/releases/tag/hiddenkernel-4stores-v2.0.5",
       "author": "HiddenKernelLab"
     },
     {
