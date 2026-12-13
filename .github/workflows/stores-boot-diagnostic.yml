@@ -1,0 +1,67 @@
+name: HiddenKernel standalone startup test
+on:
+  push:
+    branches: [development/stores-v2]
+    paths: ['four-stores/diagnostic/**','.github/workflows/stores-boot-diagnostic.yml']
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      TAG: hiddenkernel-boot-test-v1.0.0
+    steps:
+      - uses: actions/checkout@v6
+      - name: Build and verify standalone diagnostic
+        run: |
+          set -euo pipefail
+          cd four-stores/diagnostic
+          cc -Wall -Wextra -Werror -DHKL_HOST_TEST '-DHKL_BOOT_LOG="boot-test.log"' boot.c -o /tmp/hkl-boot-host
+          /tmp/hkl-boot-host
+          grep -F 'main entered' boot-test.log
+          grep -F 'Notification returned success' boot-test.log
+          rm boot-test.log
+          git clone --quiet https://github.com/itsPLK/ps5-payload-manager.git /tmp/pldmgr
+          git -C /tmp/pldmgr checkout f4f014e8a6b7cd33cdf552e38c4e236ebde27a3d
+          docker build -q -t hkl-boot -f /tmp/pldmgr/Dockerfile.sdk /tmp/pldmgr
+          docker run --rm -v "$PWD:/src" -w /src hkl-boot make
+          nm HiddenKernel-Boot-Test.elf > symbols
+          ! grep -E 'kernel_set_|kernel_copyin|__patch_init' symbols
+          readelf -lW HiddenKernel-Boot-Test.elf > segments
+          ! grep RWE segments
+          entry=$(readelf -h HiddenKernel-Boot-Test.elf | awk '/Entry point/ {print $NF}')
+          start=$(awk '$3=="main"{print "0x"$1}' symbols)
+          test -n "$start" && (( entry > 0 && entry == start ))
+          sha256sum HiddenKernel-Boot-Test.elf > SHA256SUMS
+          cat SHA256SUMS
+          echo "DIGEST=$(cut -d' ' -f1 SHA256SUMS)" >> "$GITHUB_ENV"
+      - name: Publish diagnostic without replacing Stores
+        run: |
+          set -euo pipefail
+          cd four-stores/diagnostic
+          gh release create "$TAG" --target "$GITHUB_SHA" --latest=false --title 'HiddenKernel · Prueba de arranque 1.0.0' --notes 'Diagnóstico independiente. Sin servidor, tiendas, cambios de permisos ni arranque automático. Conserva el método de enlace de Stores para comprobar si alcanza main. Escribe /data/hiddenkernel-boot-test.log y solicita una notificación. Prueba física pendiente.' HiddenKernel-Boot-Test.elf SHA256SUMS
+          gh release download "$TAG" -p HiddenKernel-Boot-Test.elf -D verify
+          echo "$DIGEST  verify/HiddenKernel-Boot-Test.elf" | sha256sum -c -
+      - name: Add standalone diagnostic to PLM
+        run: |
+          set -euo pipefail
+          gh api "repos/$GH_REPO/contents/payloads.json?ref=main" > current.json
+          python3 - <<'PY'
+          import base64, json, os
+          from pathlib import Path
+          current=json.loads(Path('current.json').read_text())
+          catalog=json.loads(base64.b64decode(current['content']))
+          assert not any(e.get('id')=='hiddenkernel-boot-test' for e in catalog['payloads'])
+          base=f"https://github.com/{os.environ['GH_REPO']}"
+          tag=os.environ['TAG']
+          url=f"{base}/releases/download/{tag}/HiddenKernel-Boot-Test.elf"
+          catalog['payloads'].append(dict(id='hiddenkernel-boot-test',name='HiddenKernel - Prueba de arranque',filename='HiddenKernel-Boot-Test.elf',version='1.0.0',url=url,source=base,source_direct=url,description='Diagnostico independiente de Stores. Solicita aviso PRUEBA DE ARRANQUE OK y escribe /data/hiddenkernel-boot-test.log. Sin red, menu ni instalacion. Prueba fisica pendiente. NO AUTOCARGAR.',last_update='2026-12-13',category='UTILIDADES',checksum=os.environ['DIGEST'],icon_key='hiddenkernel-4stores',details_url=f'{base}/releases/tag/{tag}',author='HiddenKernelLab'))
+          content=base64.b64encode((json.dumps(catalog,ensure_ascii=False,indent=2)+'\n').encode()).decode()
+          Path('update.json').write_text(json.dumps(dict(message='Add standalone HiddenKernel startup diagnostic',content=content,sha=current['sha'],branch='main')))
+          PY
+          gh api --method PUT "repos/$GH_REPO/contents/payloads.json" --input update.json --jq '.commit.sha'
+          gh api "repos/$GH_REPO/contents/payloads.json?ref=main" --jq .content | base64 -d > registered.json
+          jq -e --arg digest "$DIGEST" 'any(.payloads[]; .id == "hiddenkernel-boot-test" and .checksum == $digest)' registered.json
