@@ -1,0 +1,44 @@
+name: HiddenKernel Stores v2 - verify
+on:
+  push:
+    branches: [development/stores-v2]
+    paths: ['four-stores/v2/**', '.github/workflows/stores-v2.yml']
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check official release metadata
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for repo in JVK3R/JobeesLair darkxex/ProsperoStore saawant12/orbit-store-ps5 D3ATHLY/blackbox pegasus-ps5/pegasus-dl deox1111/ps5-library ps5xploit/ps5shopappkg elripalda/RecompStore MyLuxy/overdrive B4ckd0orl/Padrino-Store LaRazaDelSol/wings-app louro2023/HLDRIVE romanocry/EmuStore-PS5 ProsperoApps/FuckDLPSTeam; do
+            gh api "repos/$repo/releases/latest" --jq '[.html_url, (.assets[:6][] | [.name,.size,.digest])] | @json' || echo "$repo unavailable"
+          done
+          gh api repos/LaRazaDelSol/wings-app/releases --jq '.[] | [.tag_name, (.assets[] | select(.name=="PPSA99178.ffpkg") | .digest)]'
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - id: sources
+        run: test ! -f four-stores/v2/main.c || echo ready=yes >> "$GITHUB_OUTPUT"
+      - if: steps.sources.outputs.ready == 'yes'
+        run: |
+          cd four-stores/v2
+          bash test.sh
+          git clone --quiet https://github.com/itsPLK/ps5-payload-manager.git /tmp/pldmgr
+          git -C /tmp/pldmgr checkout f4f014e8a6b7cd33cdf552e38c4e236ebde27a3d
+          docker build -q -t hkl-v2 -f /tmp/pldmgr/Dockerfile.sdk /tmp/pldmgr
+          docker run --rm -v "$PWD:/src" -w /src hkl-v2 make
+          readelf -h HiddenKernel-4Stores.elf
+          sha256sum HiddenKernel-4Stores.elf > SHA256SUMS
+          cat SHA256SUMS
+      - if: steps.sources.outputs.ready == 'yes'
+        uses: actions/upload-artifact@v4
+        with:
+          name: HiddenKernel-Stores-v2
+          path: |
+            four-stores/v2/HiddenKernel-4Stores.elf
+            four-stores/v2/SHA256SUMS
