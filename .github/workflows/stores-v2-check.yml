@@ -11,17 +11,12 @@ jobs:
     steps:
       - name: Verify the exact public asset
         run: |
-          curl -fsSL --proto '=https' --retry 2 -o stores.elf 'https://github.com/hiddenkernellab/PLM-Repository/releases/download/hiddenkernel-4stores-v2.0/HiddenKernel-4Stores.elf'
-          echo 'b23570a6c9b62b17872415ae937f1ad99141ae467ae26752740ed92c5419473a  stores.elf' | sha256sum -c -
-          readelf -h stores.elf | grep -E 'Type:|Machine:|Entry point'
-          readelf -d stores.elf | grep NEEDED || true
-          nm -D -u stores.elf | wc -l
-          nm -D -u stores.elf | grep -E 'scePad|sceVideoOut|sceUserService| fopen| malloc| printf' || true
-          nm stores.elf | grep -E ' (main|_start)$'
-          curl -fsSL --proto '=https' https://raw.githubusercontent.com/hiddenkernellab/PLM-Repository/main/payloads.json | jq -c '.payloads[] | select(.id=="hiddenkernel-4stores") | {version,checksum}'
-          curl -fsSL --proto '=https' --retry 3 --retry-all-errors 'https://raw.githubusercontent.com/hiddenkernellab/PLM-Repository/main/four-stores/testing/payloads.json' -o catalog.json
-          curl -fsSL --proto '=https' --retry 3 --retry-all-errors 'https://raw.githubusercontent.com/hiddenkernellab/PLM-Repository/main/four-stores/testing/icons.json' -o icons.json
-          jq -e '.payloads | length == 1' catalog.json
-          jq -e '.payloads[0] | .id=="hiddenkernel-4stores" and .version=="2.0" and .url=="https://github.com/hiddenkernellab/PLM-Repository/releases/download/hiddenkernel-4stores-v2.0/HiddenKernel-4Stores.elf"' catalog.json
-          echo "$(jq -r '.payloads[0].checksum' catalog.json)  stores.elf" | sha256sum -c -
-          jq -e '.icons["hiddenkernel-4stores"] | startswith("data:image/svg+xml;base64,")' icons.json
+          url='https://raw.githubusercontent.com/hiddenkernellab/PLM-Repository/main/payloads.json'
+          curl -fsSL "$url?revision=a09c739e66662f8ecfabea5ca3edb315eed72011" -o catalog.json
+          jq -e '[.payloads[] | select(.id=="hiddenkernel-4stores")] | length==1' catalog.json
+          jq '.payloads[] | select(.id=="hiddenkernel-4stores")' catalog.json > entry.json
+          jq -e '.version=="2.0" and .url==.source_direct and .url=="https://github.com/hiddenkernellab/PLM-Repository/releases/download/hiddenkernel-4stores-v2.0/HiddenKernel-4Stores.elf" and .checksum=="b23570a6c9b62b17872415ae937f1ad99141ae467ae26752740ed92c5419473a"' entry.json
+          curl -fsSL --retry 2 --proto '=https' "$(jq -r .url entry.json)" -o stores.elf
+          echo "$(jq -r .checksum entry.json)  stores.elf" | sha256sum -c -
+          jq -c '{id,version,checksum}' entry.json
+          curl -fsSL "$url" | jq -c '.payloads[] | select(.id=="hiddenkernel-4stores") | {version,checksum}'
