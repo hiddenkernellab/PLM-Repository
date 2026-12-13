@@ -8,6 +8,8 @@ if [ ! -f visuals.h ] || [ ! -f browser_page.h ] || [ ! -f launcher-icon.png ]; 
   "${PYTHON:-python3}" visuals.py "$d"
 fi
 python3 gen_asset.py launcher-icon.png launcher_icon.h hkl_launcher_icon
+cc -std=c11 -O2 -Wall -Wextra -Werror web_begin_test.c -o "$d/web-begin"
+(cd "$d" && ./web-begin)
 cc -std=c11 -O2 -Wall -Wextra -Werror shortcut_test.c -o "$d/shortcut"
 mkdir "$d/shortcut-root"
 (cd "$d/shortcut-root" && ../shortcut)

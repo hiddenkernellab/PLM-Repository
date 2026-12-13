@@ -147,6 +147,7 @@ static int browser_menu(void) {
     if(server<0) {
 #ifndef HKL_BROWSER_TEST
         web_trace("socket",errno,0);
+        web_notice("HiddenKernel Stores | Error al crear el servidor local");
 #endif
         return 0;
     }
@@ -162,6 +163,7 @@ static int browser_menu(void) {
        getsockname(server,(struct sockaddr*)&addr,&len)) {
 #ifndef HKL_BROWSER_TEST
         web_trace("bind/listen",errno,0);
+        web_notice("HiddenKernel Stores | Puerto local 8846 no disponible");
 #endif
         goto done;
     }
@@ -171,14 +173,16 @@ static int browser_menu(void) {
     puts(url);fflush(stdout);
 #else
     web_trace("HTTP listening on 127.0.0.1:8846",0,0);
-    web_notice("HiddenKernel Stores 2.0.4 | http://127.0.0.1:8846/");
+    web_notice("HiddenKernel Stores 2.0.5 | http://127.0.0.1:8846/");
+    int launch_rc=sceSystemServiceLaunchWebBrowser(url);
+    web_trace("browser launch",launch_rc,0);
+    if(launch_rc) web_notice("HiddenKernel Stores | Abre http://127.0.0.1:8846/ en la consola");
     int shortcut_rc=register_shortcut();
     web_trace("Multimedia shortcut registration",shortcut_rc,0);
     if(shortcut_rc){
         char msg[160];snprintf(msg,sizeof msg,"HiddenKernel Stores | Icono no registrado (0x%08X)",(unsigned)shortcut_rc);
         web_notice(msg);
     }else web_notice("HiddenKernel Stores | Acceso Multimedia registrado");
-    web_trace("browser launch",sceSystemServiceLaunchWebBrowser(url),0);
 #endif
 #ifdef HKL_BROWSER_TEST
     time_t expiry=time(NULL)+18;

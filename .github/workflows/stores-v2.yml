@@ -61,7 +61,7 @@ jobs:
           unzip -t HiddenKernel-Stores-WebLauncher.zip
       - uses: actions/upload-artifact@v4
         with:
-          name: HiddenKernel-Stores-2.0.4-web
+          name: HiddenKernel-Stores-2.0.5-web
           path: |
             four-stores/v2/preview/*.png
             four-stores/v2/README.md

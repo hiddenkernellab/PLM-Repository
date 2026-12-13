@@ -99,8 +99,7 @@ int main(void) {
 #include "shortcut.h"
 #include "browser.h"
 int main(void) {
-    web_trace("main entered 2.0.4",0,1);
-    web_notice("HiddenKernel Stores 2.0.4 | Iniciando servidor web");
+    web_begin();
     web_trace("network service",sceNetCtlInit(),0);
     int rc=browser_menu();
     web_trace("server exit",rc,0);
