@@ -228,17 +228,17 @@
     {
       "name": "HiddenKernel Stores",
       "filename": "HiddenKernel-4Stores.elf",
-      "url": "https://github.com/hiddenkernellab/PLM-Repository/releases/download/hiddenkernel-4stores-v2.0.2-dev/HiddenKernel-4Stores.elf",
+      "url": "https://github.com/hiddenkernellab/PLM-Repository/releases/download/hiddenkernel-4stores-v2.0.3/HiddenKernel-4Stores.elf",
       "source": "https://github.com/hiddenkernellab/PLM-Repository",
-      "source_direct": "https://github.com/hiddenkernellab/PLM-Repository/releases/download/hiddenkernel-4stores-v2.0.2-dev/HiddenKernel-4Stores.elf",
-      "description": "Diagnóstico experimental: interfaz nativa primero, navegador local alternativo y registro de inicio. Compatibilidad física PS5 pendiente. No activar autoload. Operaciones de tiendas sin cambios respecto a 2.0.1.",
+      "source_direct": "https://github.com/hiddenkernellab/PLM-Repository/releases/download/hiddenkernel-4stores-v2.0.3/HiddenKernel-4Stores.elf",
+      "description": "Experimental: menú web local, sin VideoOut; icono disponible para el catálogo homebrew de websrv. Arranque físico sin verificar. No activar autoload. Operaciones de tiendas sin cambios.",
       "last_update": "2026-12-13",
-      "version": "2.0.2-dev",
+      "version": "2.0.3",
       "category": "DESCARGAS / TIENDAS",
-      "checksum": "198aa0fef362a4b64b976ad7f92e435df266f33d780600f12f587fbe2ce85b16",
+      "checksum": "6098ecb792c6a99118ff6895b9a1eb26a1a83c3126cd130f9dc70a87030a486b",
       "icon_key": "hiddenkernel-4stores",
       "id": "hiddenkernel-4stores",
-      "details_url": "https://github.com/hiddenkernellab/PLM-Repository/releases/tag/hiddenkernel-4stores-v2.0.2-dev",
+      "details_url": "https://github.com/hiddenkernellab/PLM-Repository/releases/tag/hiddenkernel-4stores-v2.0.3",
       "author": "HiddenKernelLab"
     },
     {
