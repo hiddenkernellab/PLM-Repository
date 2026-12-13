@@ -32,7 +32,9 @@ jobs:
 
           Pruebas de archivos en Linux. El ELF omite el arranque estándar del SDK y requiere inicialización y resolución externa de bibliotecas. El arranque en PLM no está validado. Sin icono permanente. El menú se abre localmente en el navegador de la consola y, si no recibe respuesta, intenta la vista nativa. Las imágenes son simulaciones. Consulta README.md para conocer el alcance.
           END
-          gh release create "$TAG" --target "$SOURCE" --prerelease --latest=false --title 'HiddenKernel Stores 2.0.1 · Diagnóstico' --notes-file notes.md HiddenKernel-4Stores.elf SHA256SUMS README.md FONT-LICENSE preview/*.png
+          gh api "repos/$GH_REPO/compare/$SOURCE...$GITHUB_SHA" --jq '.files[].filename' > changes
+          test "$(sort -u changes)" = ".github/workflows/stores-v2-publish.yml"
+          gh release create "$TAG" --target "$GITHUB_SHA" --prerelease --latest=false --title 'HiddenKernel Stores 2.0.1 · Diagnóstico' --notes-file notes.md HiddenKernel-4Stores.elf SHA256SUMS README.md FONT-LICENSE preview/*.png
           gh release view "$TAG" --json isDraft,isPrerelease,url,assets --jq '[.isDraft,.isPrerelease,.url,.assets[].name]'
           gh release download "$TAG" -p HiddenKernel-4Stores.elf -D verify
           echo "$DIGEST  verify/HiddenKernel-4Stores.elf" | sha256sum -c -
