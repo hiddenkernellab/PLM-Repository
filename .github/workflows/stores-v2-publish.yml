@@ -1,4 +1,4 @@
-name: Publish HiddenKernel Stores 2.0 development build
+name: Publish HiddenKernel Stores 2.0.1 diagnostic build
 on:
   push:
     branches: [development/stores-v2]
@@ -12,27 +12,27 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
-      RUN_ID: '49144783120'
-      SOURCE: '228e6cb10c663b899ac098b541418ea6975a04f1'
-      TAG: hiddenkernel-4stores-v2.0
-      DIGEST: 'b23570a6c9b62b17872415ae937f1ad99141ae467ae26752740ed92c5419473a'
+      RUN_ID: '49152052394'
+      SOURCE: '3e50615224225c5fc95f65f1c528655a31135b2c'
+      TAG: hiddenkernel-4stores-v2.0.1
+      DIGEST: '5dfb2dc83e1c8c1badfacf774d999b8b309497441f361dcfcf435591b4dc1078'
     steps:
       - name: Verify the tested artifact and publish a separate prerelease
         run: |
           set -euo pipefail
           test "$GH_REPO" = hiddenkernellab/PLM-Repository
           test "$(gh api "repos/$GH_REPO/actions/runs/$RUN_ID" --jq '.head_sha + ":" + .conclusion')" = "$SOURCE:success"
-          gh run download "$RUN_ID" -n HiddenKernel-Stores-2.0-development
+          gh run download "$RUN_ID" -n HiddenKernel-Stores-2.0.1-diagnostic
           echo "$DIGEST  HiddenKernel-4Stores.elf" | sha256sum -c -
           sha256sum -c SHA256SUMS
           cat > notes.md <<'END'
           **Desarrollo experimental. Sin prueba física en PS5. No configurar arranque automático.**
 
-          Menú en castellano con 14 fichas. Escritura limitada a la instalación de EmuStore 0.4.0, la actualización desde 0.3.1 y la retirada confirmada de archivos identificados. Los datos adicionales se conservan en la copia anterior y no se migran automáticamente.
+          Solicita el aviso de inicio antes de abrir el menú. Si el cargador no llega a main, la aplicación no puede avisar. Menú en castellano con 14 fichas. Escritura limitada a la instalación de EmuStore 0.4.0, la actualización desde 0.3.1 y la retirada confirmada de archivos identificados. Los datos adicionales se conservan en la copia anterior y no se migran automáticamente.
 
-          Pruebas de archivos en Linux. El ELF omite el arranque estándar del SDK y requiere inicialización y resolución externa de bibliotecas. El arranque en PLM no está validado. No sustituye a la 1.4 del catálogo. Las imágenes son simulaciones. Consulta README.md para conocer el alcance.
+          Pruebas de archivos en Linux. El ELF omite el arranque estándar del SDK y requiere inicialización y resolución externa de bibliotecas. El arranque en PLM no está validado. Sin icono permanente. El menú se abre localmente en el navegador de la consola y, si no recibe respuesta, intenta la vista nativa. Las imágenes son simulaciones. Consulta README.md para conocer el alcance.
           END
-          gh release create "$TAG" --target "$SOURCE" --prerelease --latest=false --title 'HiddenKernel Stores 2.0 · Desarrollo' --notes-file notes.md HiddenKernel-4Stores.elf SHA256SUMS README.md FONT-LICENSE preview/*.png
+          gh release create "$TAG" --target "$SOURCE" --prerelease --latest=false --title 'HiddenKernel Stores 2.0.1 · Diagnóstico' --notes-file notes.md HiddenKernel-4Stores.elf SHA256SUMS README.md FONT-LICENSE preview/*.png
           gh release view "$TAG" --json isDraft,isPrerelease,url,assets --jq '[.isDraft,.isPrerelease,.url,.assets[].name]'
           gh release download "$TAG" -p HiddenKernel-4Stores.elf -D verify
           echo "$DIGEST  verify/HiddenKernel-4Stores.elf" | sha256sum -c -
