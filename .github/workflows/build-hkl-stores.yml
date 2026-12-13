@@ -1,4 +1,4 @@
-name: Build HiddenKernel 5 Stores ELF
+name: Build HiddenKernel Essential Stores ELF
 
 on:
   push:
@@ -165,6 +165,67 @@ jobs:
         run: python3 tools/patch_5stores_clean.py four-stores/src/main.c
       - name: Test clean reinstall on isolated host fixtures
         run: python3 tools/test_5stores_clean.py four-stores/src/main.c
+      - name: Select essential bootstrap stores
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY_ESSENTIALS'
+          from pathlib import Path
+          import re
+          p = Path('four-stores/src/main.c')
+          s = p.read_text()
+          targets = '''static const entry targets[]={
+           {"Jobee's Lair","JVK3R/JobeesLair","JobeesLair.exfat","PPSA99471",0},
+           {"Prospero Store","darkxex/ProsperoStore","PPSA99000.zip","PPSA99000",1}
+          };'''
+          s, n = re.subn(r'static const entry targets\[\]=\{.*?\n\};', lambda _: targets, s, flags=re.S)
+          assert n == 1
+          s = s.replace('HiddenKernel 5 Stores:', 'HiddenKernel Stores:')
+          s = s.replace('5 Stores v1.3.1 external-scan', 'Stores Essential v1.4.0')
+          s = s.replace('Instalando Orbit, Overdrive, BlackBox, Prospero y Padrino...', "Instalando Jobee's Lair y ProsperoStore...")
+          assert 'Instalando Orbit,' not in s
+          p.write_text(s)
+          PY_ESSENTIALS
+      - name: Test essential stores and preservation of other apps
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY_TEST'
+          import hashlib, json, os, subprocess, tempfile, zipfile
+          from pathlib import Path
+          src=Path('four-stores/src/main.c').resolve()
+          stores=[('JVK3R/JobeesLair','JobeesLair.exfat','PPSA99471'),('darkxex/ProsperoStore','PPSA99000.zip','PPSA99000')]
+          with tempfile.TemporaryDirectory() as td:
+              base=Path(td)
+              root,other,mock,mount=(base/x for x in ('homebrew','etaHEN/games','mock','mnt'))
+              usb=mount/'usb0'/'homebrew'
+              for d in (root,other,mock,usb): d.mkdir(parents=True)
+              exe=base/'installer'
+              subprocess.run(['cc','-std=c11','-DHKL_HOST_TEST',f'-DROOT="{root}"',f'-DROOT_ETAHEN="{other}"',f'-DHKL_MOUNT_ROOT="{mount}"',str(src),'-lz','-o',str(exe)],check=True)
+              preserved={}
+              for d in (root,other,usb):
+                  for name in ('PPSA99177.ffpkg','Overdrive.exfat','PPSA11453.exfat','PadrinoStore.exfat','FAKE00666.exfat'):
+                      q=d/name; q.write_bytes(name.encode()); preserved[q]=q.read_bytes()
+              for repo,name,tid in stores:
+                  a=mock/name
+                  if name.endswith('.zip'):
+                      with zipfile.ZipFile(a,'w',compression=zipfile.ZIP_DEFLATED) as z: z.writestr(tid+'/eboot.bin',b'new prospero')
+                  else: a.write_bytes(b'new jobee')
+                  digest=hashlib.sha256(a.read_bytes()).hexdigest()
+                  (mock/(repo.replace('/','_')+'_api.json')).write_text(json.dumps([{'assets':[{'name':name,'browser_download_url':f'https://github.com/{repo}/releases/download/v1/{name}','digest':'sha256:'+digest}]}]))
+              (other/'PPSA99471.exfat').write_bytes(b'old jobee')
+              env=dict(os.environ,HKL_MOCK_DIR=str(mock))
+              subprocess.run([str(exe)],env=env,check=True)
+              assert (root/'JobeesLair.exfat').read_bytes()==b'new jobee'
+              assert (root/'PPSA99000'/'eboot.bin').read_bytes()==b'new prospero'
+              assert not (other/'PPSA99471.exfat').exists()
+              assert all(q.read_bytes()==v for q,v in preserved.items())
+              (mock/'JobeesLair.exfat').write_bytes(b'corrupt')
+              assert subprocess.run([str(exe)],env=env).returncode==1
+              assert (root/'JobeesLair.exfat').read_bytes()==b'new jobee'
+              assert all(q.read_bytes()==v for q,v in preserved.items())
+              print('Essential stores host regression passed')
+          PY_TEST
       - name: Confirm dual install-location support
         run: |
           grep -F '/data/homebrew' four-stores/src/main.c
@@ -172,7 +233,7 @@ jobs:
           grep -F 'CLEAN INSTALLED' four-stores/src/main.c
           grep -F 'PPSA99058' four-stores/src/main.c
           grep -F 'SCAN EXTERNAL' four-stores/src/main.c
-          grep -F 'PadrinoStore.exfat' four-stores/src/main.c
+          grep -F 'JobeesLair.exfat' four-stores/src/main.c
       - name: Build PS5 SDK with HTTPS support
         shell: bash
         run: |
@@ -221,11 +282,11 @@ jobs:
           if ! gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             gh release create "$TAG" --repo "$GITHUB_REPOSITORY" \
               --target "$GITHUB_SHA" \
-              --title "HiddenKernel 5 Stores (experimental)" \
-              --notes "Instala Orbit Store, Overdrive, BlackBox, Prospero Store y Padrino Store. Busca instalaciones en homebrew y etaHEN/games. EXPERIMENTAL: no probado en consola. Copia de seguridad recomendada." \
+              --title "HiddenKernel Stores (experimental)" \
+              --notes "Instala Jobee's Lair y ProsperoStore; las otras tiendas se conservan. Busca instalaciones en homebrew y etaHEN/games. EXPERIMENTAL: no probado en consola. Copia de seguridad recomendada." \
               --prerelease
           fi
-          gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --title "HiddenKernel 5 Stores (experimental)" --notes "Instala Orbit Store, Overdrive, BlackBox, Prospero Store y Padrino Store. EXPERIMENTAL: no probado en consola."
+          gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --title "HiddenKernel Stores (experimental)" --notes "Instala Jobee's Lair y ProsperoStore; las otras tiendas se conservan. EXPERIMENTAL: no probado en consola."
           gh release upload "$TAG" \
             four-stores/HiddenKernel-4Stores.elf \
             four-stores/HiddenKernel-4Stores.elf.sha256 \
@@ -257,18 +318,18 @@ jobs:
           tag = 'hiddenkernel-4stores-current'
           url = f'https://github.com/{repo}/releases/download/{tag}/HiddenKernel-4Stores.elf'
           entry = {
-              'name': 'HiddenKernel 5 Stores',
+              'name': 'HiddenKernel Stores',
               'filename': 'HiddenKernel-4Stores.elf',
               'url': url,
               'source': f'https://github.com/{repo}',
               'source_direct': url,
-              'description': ('Instalador de Orbit Store, Overdrive, BlackBox, Prospero Store y Padrino Store. '
+              'description': ('Instalador de Jobee\'s Lair y ProsperoStore. Conserva las demas tiendas instaladas. '
                               'Comprueba las rutas homebrew y etaHEN/games internas y unidades USB/EXT montadas; '
                               'Reinstalacion limpia con recuperacion de copias anteriores; bloquea identidades ambiguas. '
                               'EXPERIMENTAL: ELF compilado y verificado, aun sin prueba fisica en PS5. '
                               'Haz copia de seguridad antes de usarlo. No configurar autoload.'),
               'last_update': datetime.datetime.now(datetime.timezone.utc).date().isoformat(),
-              'version': '1.3.1-beta+' + os.environ['GITHUB_SHA'][:7],
+              'version': '1.4.0-beta+' + os.environ['GITHUB_SHA'][:7],
               'category': 'DESCARGAS / TIENDAS',
               'checksum': actual_sha,
               'icon_key': 'hiddenkernel-4stores',
@@ -308,7 +369,7 @@ jobs:
           <rect x="26" y="62" width="15" height="14" rx="3" fill="#ffb967"/><rect x="46" y="62" width="15" height="14" rx="3" fill="#63e1ab"/>
           <path d="M71 42v37M71 60h26M97 42v37" stroke="url(#b)" stroke-width="8" stroke-linecap="round"/>
           <path d="M82 47l17 28" stroke="#a0e4ff" stroke-width="5" stroke-linecap="round"/>
-          <text x="64" y="103" fill="#cce8ff" font-size="12" font-weight="bold" text-anchor="middle" font-family="sans-serif">5 STORES</text>
+          <text x="64" y="103" fill="#cce8ff" font-size="12" font-weight="bold" text-anchor="middle" font-family="sans-serif">STORES</text>
           </svg>"""
           icons_path = root / 'icons.json'
           icons_data = json.loads(icons_path.read_text(encoding='utf-8'))
@@ -327,7 +388,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add payloads.json icons.json
           if ! git diff --cached --quiet; then
-            git commit -m "Registrar HiddenKernel 5 Stores ELF e icono"
+            git commit -m "Registrar HiddenKernel Stores ELF e icono"
             git fetch origin main
             if [ "$(git rev-parse origin/main)" != "$(git rev-parse HEAD^)" ]; then
               git rebase origin/main
