@@ -228,17 +228,17 @@
     {
       "name": "HiddenKernel Stores",
       "filename": "HiddenKernel-4Stores.elf",
-      "url": "https://github.com/hiddenkernellab/PLM-Repository/releases/download/hiddenkernel-4stores-v2.0/HiddenKernel-4Stores.elf",
+      "url": "https://github.com/hiddenkernellab/PLM-Repository/releases/download/hiddenkernel-4stores-v2.0.1/HiddenKernel-4Stores.elf",
       "source": "https://github.com/hiddenkernellab/PLM-Repository",
-      "source_direct": "https://github.com/hiddenkernellab/PLM-Repository/releases/download/hiddenkernel-4stores-v2.0/HiddenKernel-4Stores.elf",
-      "description": "DESARROLLO. Arranque en PS5 sin verificar. No activar autoload. Menú de 14 fichas. Solo instala EmuStore 0.4.0 y actualiza desde 0.3.1. Retirada confirmada de imágenes verificadas con copia local.",
+      "source_direct": "https://github.com/hiddenkernellab/PLM-Repository/releases/download/hiddenkernel-4stores-v2.0.1/HiddenKernel-4Stores.elf",
+      "description": "Diagnóstico de arranque. Menú local con vista nativa alternativa, sin icono permanente. Compatibilidad PS5 pendiente. No activar autoload. Solo instalación de EmuStore 0.4.0 y actualización desde 0.3.1. Retirada de imágenes verificadas con copia.",
       "last_update": "2026-12-13",
-      "version": "2.0",
+      "version": "2.0.1",
       "category": "DESCARGAS / TIENDAS",
-      "checksum": "b23570a6c9b62b17872415ae937f1ad99141ae467ae26752740ed92c5419473a",
+      "checksum": "5dfb2dc83e1c8c1badfacf774d999b8b309497441f361dcfcf435591b4dc1078",
       "icon_key": "hiddenkernel-4stores",
       "id": "hiddenkernel-4stores",
-      "details_url": "https://github.com/hiddenkernellab/PLM-Repository/releases/tag/hiddenkernel-4stores-v2.0",
+      "details_url": "https://github.com/hiddenkernellab/PLM-Repository/releases/tag/hiddenkernel-4stores-v2.0.1",
       "author": "HiddenKernelLab"
     },
     {
