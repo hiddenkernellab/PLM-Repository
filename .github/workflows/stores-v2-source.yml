@@ -1,0 +1,24 @@
+name: Stores - verify EmuStore archive
+on:
+  push:
+    branches: [development/stores-v2]
+    paths: ['.github/workflows/stores-v2-source.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Verify author metadata and ZIP
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api repos/romanocry/EmuStore-PS5/releases --jq '.[] | [.tag_name,.prerelease,(.assets[] | [.name,.size,.digest])]'
+          curl --fail --silent --show-error --location --proto '=https' --max-filesize 67108864 https://github.com/romanocry/EmuStore-PS5/releases/download/v0.4.0/EmuStore-PS5-v0.4.0.zip -o emu.zip
+          echo 'bae913c18212e5ab9a178f2e5f71b3c883b2cacbdd3fffba49882d40bc60117f  emu.zip' | sha256sum -c -
+          python3 - <<'PY'
+          import zipfile,hashlib
+          with zipfile.ZipFile("emu.zip") as z:
+              for i in z.infolist():
+                  print(i.filename,i.file_size,i.compress_type,i.flag_bits,hashlib.sha256(z.read(i)).hexdigest())
+          PY
