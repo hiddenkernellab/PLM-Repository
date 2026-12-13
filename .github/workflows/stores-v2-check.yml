@@ -1,0 +1,21 @@
+name: Check Stores 2.0 asset and catalog
+on:
+  push:
+    branches: [development/stores-v2]
+    paths: ['.github/workflows/stores-v2-check.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Verify the exact public asset
+        run: |
+          curl -fsSL --proto '=https' --retry 2 -o stores.elf 'https://github.com/hiddenkernellab/PLM-Repository/releases/download/hiddenkernel-4stores-v2.0/HiddenKernel-4Stores.elf'
+          echo 'b23570a6c9b62b17872415ae937f1ad99141ae467ae26752740ed92c5419473a  stores.elf' | sha256sum -c -
+          readelf -h stores.elf | grep -E 'Type:|Machine:|Entry point'
+          readelf -d stores.elf | grep NEEDED || true
+          nm -D -u stores.elf | wc -l
+          nm -D -u stores.elf | grep -E 'scePad|sceVideoOut|sceUserService| fopen| malloc| printf' || true
+          nm stores.elf | grep -E ' (main|_start)$'
+          curl -fsSL --proto '=https' https://raw.githubusercontent.com/hiddenkernellab/PLM-Repository/main/payloads.json | jq -c '.payloads[] | select(.id=="hiddenkernel-4stores") | {version,checksum}'
