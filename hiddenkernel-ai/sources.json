@@ -57,6 +57,45 @@
           "category": "emulation"
         }
       ]
+    },
+    {
+      "id": "hsgod",
+      "maintainer": "HSgod",
+      "url": "https://github.com/HSgod",
+      "review_scope": "Seguimiento de funciones legitimas de modo historia y rendimiento; sin integracion de componentes de explotacion ni elevacion de privilegios.",
+      "projects": [
+        {
+          "id": "vicetuner",
+          "url": "https://github.com/HSgod/ViceTuner",
+          "category": "games"
+        }
+      ]
+    },
+    {
+      "id": "windystrife",
+      "maintainer": "windystrife",
+      "url": "https://github.com/windystrife",
+      "review_scope": "Seguimiento de funciones legitimas de modo historia y rendimiento; sin integracion de componentes de explotacion ni elevacion de privilegios.",
+      "projects": [
+        {
+          "id": "vicefx",
+          "url": "https://github.com/windystrife/ps5-vicefx",
+          "category": "games"
+        }
+      ]
+    },
+    {
+      "id": "apothekker",
+      "maintainer": "APOTHEKKER",
+      "url": "https://github.com/APOTHEKKER",
+      "review_scope": "Seguimiento de funciones legitimas de modo historia y rendimiento; sin integracion de componentes de explotacion ni elevacion de privilegios.",
+      "projects": [
+        {
+          "id": "grandtheftmenu",
+          "url": "https://github.com/APOTHEKKER/GrandTheftMenu",
+          "category": "games"
+        }
+      ]
     }
   ]
 }

@@ -103,6 +103,54 @@
           }
         ]
       }
+    },
+    {
+      "id": "vicetuner",
+      "family": "gta-vi-rendering",
+      "reviewed_on": "2026-12-13",
+      "release": {
+        "version": "v2.3.1",
+        "channel": "stable",
+        "published_on": "2026-12-13",
+        "evidence": [
+          {
+            "url": "https://github.com/HSgod/ViceTuner/releases/tag/v2.3.1",
+            "note": "Mejoras documentadas de estabilidad de generacion de fotogramas, reflejos, interfaz y HDR. Licencia GPL-3.0. Sin pruebas de firmware 7.20/11.40/11.60 identificadas. Evaluar solo funciones graficas legitimas; no combinar con otro generador de fotogramas. No se ha auditado ni descargado el binario."
+          }
+        ]
+      }
+    },
+    {
+      "id": "vicefx",
+      "family": "gta-vi-rendering",
+      "reviewed_on": "2026-12-13",
+      "release": {
+        "version": "fsr4-f7c-20261213",
+        "channel": "stable",
+        "published_on": "2026-12-12",
+        "evidence": [
+          {
+            "url": "https://github.com/windystrife/ps5-vicefx/releases/tag/fsr4-f7c-20261213",
+            "note": "Release F7c publicada el 12 de diciembre UTC; mejoras de reescalado y parpadeo. Autor documenta pruebas en PS5 base sin firmware exacto confirmado; x4 y modo dinamico beta. GPL-3.0 segun metadatos. Alternativa grafica en vigilancia, no combinar generadores. No se ha auditado ni descargado el binario."
+          }
+        ]
+      }
+    },
+    {
+      "id": "grandtheftmenu",
+      "family": "gta-vi-story-mods",
+      "reviewed_on": "2026-12-13",
+      "release": {
+        "version": "v0.8.2",
+        "channel": "stable",
+        "published_on": "2026-12-13",
+        "evidence": [
+          {
+            "url": "https://github.com/APOTHEKKER/GrandTheftMenu/releases/tag/v0.8.2",
+            "note": "Release de modo historia, PPSA38500 01.002.001 segun autor. Nuevas funciones policiales, vehiculos y mejoras de guardaespaldas. Sin pruebas exactas en 7.20/11.40/11.60; licencia del componente PS5 no confirmada. Solo observacion; no se ha auditado ni descargado el binario."
+          }
+        ]
+      }
     }
   ]
 }
