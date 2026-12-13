@@ -1,4 +1,4 @@
-# HiddenKernel Stores 2.0.1 de diagnóstico
+# HiddenKernel Stores 2.0.2-dev de diagnóstico
 
 **Escritura experimental. Compatibilidad con el cargador PLM sin verificar. No usar en una consola de producción.** Se mantiene el ID de catálogo `hiddenkernel-4stores`. La versión 2.0 publicada no mostraba avisos de inicio.
 
@@ -6,7 +6,9 @@ La revisión del 13 de diciembre de 2026 no acreditó a la vez la distribución 
 
 ## Diagnóstico de inicio
 
-El ELF abre un menú local en el navegador de la consola, siguiendo el modelo de [Payload Manager](https://github.com/itsPLK/ps5-payload-manager/blob/f4f014e8a6b7cd33cdf552e38c4e236ebde27a3d/src/main.c). No crea un icono en el inicio de PS5. La interfaz se incluye en el ELF. Usa un puerto local temporal en 127.0.0.1. Si no recibe el primer mensaje del navegador en 18 segundos, intenta abrir la pantalla nativa. El menú local se cierra al salir o tras diez minutos sin acciones. Si el navegador queda abierto tras salir, se puede cerrar manualmente.
+Primero se intenta dibujar la interfaz nativa, antes de inicializar el mando, la red y el inventario. Si la sesión nativa falla, se liberan sus recursos antes de intentar el menú local en el navegador (127.0.0.1, puerto temporal). No crea icono en el inicio de PS5. El navegador espera hasta 18 segundos la primera respuesta y se cierra al salir o tras diez minutos sin acciones. Una salida normal de la vista nativa no abre el navegador.
+
+La aplicación intenta escribir /data/hiddenkernel-stores-startup.log y stderr desde la entrada en main. El fichero se reinicia en cada arranque. Si no puede escribirse por permisos o falta de almacenamiento, stderr es la alternativa. Se registran las notificaciones, etapas de vídeo, memoria, mando, red, inventario y resultado de la alternativa web. La falta de fichero no demuestra por sí sola que main no se ejecutó. No modifica permisos ni el runtime del cargador.
 
 En el menú local, el primer paso muestra qué fichas se modificarán. Para aceptar, selecciona Confirmar. El foco inicial está en Cancelar. Ambas vistas usan el mismo inventario, el mismo planificador y la misma lógica de recuperación. La comprobación de los 14 registros y sus iconos es independiente del funcionamiento del cargador.
 
@@ -21,7 +23,7 @@ En el menú local, el primer paso muestra qué fichas se modificarán. Para acep
 | U01 y U02 | Servicio de usuario o usuario activo |
 | P01 a P03 | Inicializar, abrir o leer el mando |
 
-En la alternativa nativa la primera imagen se envía antes de iniciar el mando, la red y el análisis del disco. Si falla la red, se mantiene la consulta local. Los escenarios de startup_test.c usan servicios simulados. Falta la comprobación en PS5.
+En la vista nativa prioritaria la primera imagen se envía antes de iniciar el mando, la red y el análisis del disco. Si falla la red, se mantiene la consulta local. Los escenarios de startup_test.c usan servicios simulados. Falta la comprobación en PS5.
 
 ## Operaciones disponibles
 

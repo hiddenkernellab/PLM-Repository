@@ -57,7 +57,7 @@ static const char *actions[]={"Instalar","Actualizar","Desinstalar"};
 static void draw(Row *rows,int n) {
     box(0,0,1920,1080,NIGHT);
     label(94,60,2,INK,NIGHT,"HiddenKernel Stores");
-    label(1470,83,1,MINT,NIGHT,"2.0.1   /   PRUEBAS");
+    label(1470,83,1,MINT,NIGHT,"2.0.2-dev / PRUEBAS");
     label(96,165,1,FADE,NIGHT,"CATÁLOGO   %02d      /      L1  R1     %s",n,actions[mode]);
     label(1250,165,1,MINT,NIGHT,"Página %d de %d",cursor/(grid?8:4)+1,(n+(grid?7:3))/(grid?8:4));
     int per=grid?8:4;
