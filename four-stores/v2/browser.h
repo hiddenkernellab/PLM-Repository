@@ -171,7 +171,13 @@ static int browser_menu(void) {
     puts(url);fflush(stdout);
 #else
     web_trace("HTTP listening on 127.0.0.1:8846",0,0);
-    web_notice("HiddenKernel Stores 2.0.3 | http://127.0.0.1:8846/");
+    web_notice("HiddenKernel Stores 2.0.4 | http://127.0.0.1:8846/");
+    int shortcut_rc=register_shortcut();
+    web_trace("Multimedia shortcut registration",shortcut_rc,0);
+    if(shortcut_rc){
+        char msg[160];snprintf(msg,sizeof msg,"HiddenKernel Stores | Icono no registrado (0x%08X)",(unsigned)shortcut_rc);
+        web_notice(msg);
+    }else web_notice("HiddenKernel Stores | Acceso Multimedia registrado");
     web_trace("browser launch",sceSystemServiceLaunchWebBrowser(url),0);
 #endif
 #ifdef HKL_BROWSER_TEST

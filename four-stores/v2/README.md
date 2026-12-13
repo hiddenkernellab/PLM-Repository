@@ -1,4 +1,4 @@
-# HiddenKernel Stores 2.0.3 · Web local
+# HiddenKernel Stores 2.0.4 · Web local
 
 **Escritura experimental. Compatibilidad con el cargador PLM sin verificar. No usar en una consola de producción.** Se mantiene el ID de catálogo `hiddenkernel-4stores`. La versión 2.0 publicada no mostraba avisos de inicio.
 
@@ -6,9 +6,9 @@ La revisión del 13 de diciembre de 2026 no acreditó a la vez la distribución 
 
 ## Diagnóstico de inicio
 
-La compilación 2.0.3 inicia únicamente un servidor HTTP local en 127.0.0.1:8846. No intenta VideoOut ni abre una sesión de mando nativa. El navegador se solicita después de escuchar y un fallo de apertura no detiene el servicio. Cerrar el navegador permite volver a abrir la URL mientras se mantenga el proceso. El botón Detener servidor termina el proceso. No se publica el servicio en la red local.
+La compilación 2.0.4 inicia únicamente un servidor HTTP local en 127.0.0.1:8846. No intenta VideoOut ni abre una sesión de mando nativa. El navegador se solicita después de escuchar y un fallo de apertura no detiene el servicio. Cerrar el navegador permite volver a abrir la URL mientras se mantenga el proceso. El botón Detener servidor termina el proceso. No se publica el servicio en la red local.
 
-El fichero /data/hiddenkernel-stores-startup.log y stderr registran entrada en main, red, escucha HTTP y resultado de apertura del navegador. El ELF continúa requiriendo que el cargador inicialice las bibliotecas; no se modifican privilegios ni se registra una aplicación en el menú Multimedia del sistema.
+El fichero /data/hiddenkernel-stores-startup.log y stderr registran entrada en main, red, escucha HTTP y resultado de apertura del navegador. El ELF continúa requiriendo que el cargador inicialice las bibliotecas; no se modifican privilegios. Después de abrir el puerto local se intenta registrar un acceso directo propio en Multimedia mediante el servicio AppInstUtil disponible. El ID dedicado es HKST88460; el destino es http://127.0.0.1:8846/. Se comprueban los archivos existentes y no se sobrescriben conflictos. Si el servicio o el directorio no permiten la operación, se registra el error y se mantiene el servidor web. No se toca ninguna otra aplicación. La prueba Linux simula el servicio, no acredita permisos ni registro en consola.
 
 Se genera un paquete de acceso para el catálogo homebrew de ps5-payload-websrv, siguiendo su estructura documentada: directorio HiddenKernelStores con eboot.elf y sce_sys/icon0.png. El icono pertenece a HiddenKernel. Este acceso no es un icono nativo de Multimedia; el lanzador existente debe poder iniciar el ELF. El funcionamiento físico sigue pendiente. Referencia: https://github.com/ps5-payload-dev/websrv#installing-homebrew.
 

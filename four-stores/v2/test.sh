@@ -1,12 +1,16 @@
 set -eu
 d=$(mktemp -d)
 trap 'rm -rf "$d"' EXIT
-if [ ! -f visuals.h ] || [ ! -f browser_page.h ]; then
+if [ ! -f visuals.h ] || [ ! -f browser_page.h ] || [ ! -f launcher-icon.png ]; then
   while read -r idx digest url; do
     curl -fsSL --retry 2 --max-time 25 --max-filesize 2097152 "$url" -o "$d/$idx.png" || echo "Sin icono $idx"
   done < icons.txt
   "${PYTHON:-python3}" visuals.py "$d"
 fi
+python3 gen_asset.py launcher-icon.png launcher_icon.h hkl_launcher_icon
+cc -std=c11 -O2 -Wall -Wextra -Werror shortcut_test.c -o "$d/shortcut"
+mkdir "$d/shortcut-root"
+(cd "$d/shortcut-root" && ../shortcut)
 cc -std=c11 -O2 -Wall -Werror startup_test.c -o "$d/startup"
 "$d/startup"
 cc -std=c11 -O2 -Wall -Wextra -Werror tests.c -lz -o "$d/test"
