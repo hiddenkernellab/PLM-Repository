@@ -1,4 +1,4 @@
-name: Publish HiddenKernel Stores 2.0.2-dev diagnostic build
+name: Publish HiddenKernel Stores 2.0.3 web build
 on:
   push:
     branches: [development/stores-v2]
@@ -9,36 +9,46 @@ permissions:
 jobs:
   publish:
     runs-on: ubuntu-24.04
+    timeout-minutes: 15
     env:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
-      RUN_ID: '49153517809'
-      SOURCE: '87686aa144d267b345054391d395dbcc819b3153'
-      TAG: hiddenkernel-4stores-v2.0.2-dev
-      DIGEST: '198aa0fef362a4b64b976ad7f92e435df266f33d780600f12f587fbe2ce85b16'
+      RUN_ID: '49156967852'
+      SOURCE: 'a6024c0c5e6f73b88dcc2d91813b2a448b689c0b'
+      TAG: hiddenkernel-4stores-v2.0.3
     steps:
-      - name: Verify the tested artifact and publish a separate prerelease
+      - name: Require exact successful build and verify artifacts
         run: |
           set -euo pipefail
           test "$GH_REPO" = hiddenkernellab/PLM-Repository
-          test "$(gh api "repos/$GH_REPO/actions/runs/$RUN_ID" --jq '.head_sha + ":" + .conclusion')" = "$SOURCE:success"
-          gh run download "$RUN_ID" -n HiddenKernel-Stores-2.0.2-dev-diagnostic
-          echo "$DIGEST  HiddenKernel-4Stores.elf" | sha256sum -c -
-          sha256sum -c SHA256SUMS
-          cat > notes.md <<'END'
-          **Desarrollo experimental. Sin prueba física en PS5. No configurar arranque automático.**
-
-          Solicita el aviso de inicio antes de abrir el menú. Si el cargador no llega a main, la aplicación no puede avisar. Menú en castellano con 14 fichas. Escritura limitada a la instalación de EmuStore 0.4.0, la actualización desde 0.3.1 y la retirada confirmada de archivos identificados. Los datos adicionales se conservan en la copia anterior y no se migran automáticamente.
-
-          Pruebas de archivos en Linux. El ELF omite el arranque estándar del SDK y requiere inicialización y resolución externa de bibliotecas. El arranque en PLM no está validado. Sin icono permanente. Primero intenta la vista nativa; si falla, intenta el navegador local. Registra las etapas en /data/hiddenkernel-stores-startup.log y stderr. Las imágenes son simulaciones. Consulta README.md para conocer el alcance.
-          END
+          for i in $(seq 1 60); do
+            gh api "repos/$GH_REPO/actions/runs/$RUN_ID" > run.json
+            test "$(jq -r .head_sha run.json)" = "$SOURCE"
+            if [ "$(jq -r .status run.json)" = completed ]; then break; fi
+            sleep 10
+          done
+          test "$(jq -r '.status + ":" + .conclusion' run.json)" = completed:success
           gh api "repos/$GH_REPO/compare/$SOURCE...$GITHUB_SHA" --jq '.files[].filename' > changes
           test "$(sort -u changes)" = ".github/workflows/stores-v2-publish.yml"
-          gh release create "$TAG" --target "$GITHUB_SHA" --prerelease --latest=false --title 'HiddenKernel Stores 2.0.2-dev · Diagnóstico' --notes-file notes.md HiddenKernel-4Stores.elf SHA256SUMS README.md FONT-LICENSE preview/*.png
-          gh release view "$TAG" --json isDraft,isPrerelease,url,assets --jq '[.isDraft,.isPrerelease,.url,.assets[].name]'
+          gh run download "$RUN_ID" -n HiddenKernel-Stores-2.0.3-web
+          sha256sum -c SHA256SUMS
+          DIGEST=$(sha256sum HiddenKernel-4Stores.elf | cut -d' ' -f1)
+          unzip -t HiddenKernel-Stores-WebLauncher.zip
+          unzip -p HiddenKernel-Stores-WebLauncher.zip homebrew/HiddenKernelStores/eboot.elf | sha256sum | grep -Fx "$DIGEST  -"
+          echo "DIGEST=$DIGEST" >> "$GITHUB_ENV"
+      - name: Publish versioned release
+        run: |
+          set -euo pipefail
+          cat > notes.md <<'END'
+          **Compilación experimental; funcionamiento físico en PS5 sin verificar. No configurar autoload.**
+          Menú web local en 127.0.0.1:8846, sin dependencia de VideoOut. El servidor permanece activo si falla la apertura automática del navegador.
+          Incluye un paquete con icono cuadrado para el catálogo homebrew de websrv, no un registro nativo en Multimedia. El cargador debe iniciar el ELF. Las operaciones de gestión de tiendas no se amplían.
+          END
+          gh release create "$TAG" --target "$GITHUB_SHA" --latest=false --title 'HiddenKernel Stores 2.0.3 · Web local' --notes-file notes.md HiddenKernel-4Stores.elf SHA256SUMS README.md FONT-LICENSE preview/*.png HiddenKernel-Stores-WebLauncher.zip launcher-icon.png
           gh release download "$TAG" -p HiddenKernel-4Stores.elf -D verify
           echo "$DIGEST  verify/HiddenKernel-4Stores.elf" | sha256sum -c -
-      - name: Register verified diagnostic release in PLM
+          gh release view "$TAG" --json isDraft,isPrerelease --jq '(.isDraft == false and .isPrerelease == false)' | grep -x true
+      - name: Register verified release in PLM
         run: |
           set -euo pipefail
           gh api "repos/$GH_REPO/contents/payloads.json?ref=main" > current.json
@@ -50,15 +60,15 @@ jobs:
           entries=[x for x in catalog['payloads'] if x.get('id')=='hiddenkernel-4stores']
           assert len(entries)==1
           e=entries[0]
-          assert e['version']=='2.0.1' and e['checksum']=='5dfb2dc83e1c8c1badfacf774d999b8b309497441f361dcfcf435591b4dc1078', 'Catalog changed; refuse to overwrite'
+          assert e['version']=='2.0.2-dev' and e['checksum']=='198aa0fef362a4b64b976ad7f92e435df266f33d780600f12f587fbe2ce85b16', 'Catalog changed; refuse to overwrite'
           url=f"https://github.com/{os.environ['GH_REPO']}/releases/download/{os.environ['TAG']}/HiddenKernel-4Stores.elf"
-          e.update(version='2.0.2-dev',url=url,source_direct=url,
+          e.update(version='2.0.3',url=url,source_direct=url,
               checksum=os.environ['DIGEST'],last_update='2026-12-13',
               details_url=f"https://github.com/{os.environ['GH_REPO']}/releases/tag/{os.environ['TAG']}",
-              description='Diagnóstico experimental: interfaz nativa primero, navegador local alternativo y registro de inicio. Compatibilidad física PS5 pendiente. No activar autoload. Operaciones de tiendas sin cambios respecto a 2.0.1.')
+              description='Experimental: menú web local, sin VideoOut; icono disponible para el catálogo homebrew de websrv. Arranque físico sin verificar. No activar autoload. Operaciones de tiendas sin cambios.')
           content=base64.b64encode((json.dumps(catalog,ensure_ascii=False,indent=2)+'\n').encode()).decode()
-          Path('update.json').write_text(json.dumps(dict(message='Register HiddenKernel Stores 2.0.2-dev verified diagnostic ELF',content=content,sha=current['sha'],branch='main')))
+          Path('update.json').write_text(json.dumps(dict(message='Register HiddenKernel Stores 2.0.3 web ELF',content=content,sha=current['sha'],branch='main')))
           PY
           gh api --method PUT "repos/$GH_REPO/contents/payloads.json" --input update.json --jq '.commit.sha'
           gh api "repos/$GH_REPO/contents/payloads.json?ref=main" --jq .content | base64 -d > registered.json
-          jq -e --arg digest "$DIGEST" --arg tag "$TAG" 'any(.payloads[]; .id == "hiddenkernel-4stores" and .version == "2.0.2-dev" and .checksum == $digest and (.url | contains($tag)))' registered.json
+          jq -e --arg digest "$DIGEST" --arg tag "$TAG" 'any(.payloads[]; .id == "hiddenkernel-4stores" and .version == "2.0.3" and .checksum == $digest and (.url | contains($tag)))' registered.json
