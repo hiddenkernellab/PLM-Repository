@@ -21,7 +21,7 @@ static void scan(Row *s) {
     s->copies=-1;
     int count=0;
     if (!hkl_store_has_identity(a) ||
-        collect_copies(a->title_id,a->asset,0,locations,&count)) return;
+        collect_copies(a->title_id,a->asset,strstr(a->asset,".zip")!=NULL,locations,&count)) return;
     s->copies=count;
     if (!count) return;
     strcpy(s->path,locations[0].path);
@@ -33,6 +33,11 @@ static void scan(Row *s) {
 }
 enum Mode { INSTALL, UPDATE, REMOVE };
 static int plan(const Row *s,enum Mode mode) {
+#ifndef HKL_HOST_TEST
+    // No distribution was cleared. The production inventory is read-only.
+    (void)s; (void)mode;
+    return HKL_BLOCKED;
+#endif
     if (s->copies<0 || s->copies>1 || (s->copies && s->version<0)) return HKL_BLOCKED;
     struct hkl_store_selection sel=hkl_store_initial(s->copies?HKL_PRESENT:HKL_ABSENT);
     if (mode==INSTALL && !s->copies) hkl_store_toggle(&sel);
@@ -43,8 +48,8 @@ static int plan(const Row *s,enum Mode mode) {
         s->version>0?HKL_RELEASE_NEWER_VERIFIED:HKL_RELEASE_CURRENT);
 }
 static const char *status(const Row *s) {
-    return s->copies<0?"Lectura incompleta":s->copies>1?DUPE:!s->copies?"Sin instalar":
-        s->version<0?UNKNOWN:s->version?"Actualización disponible":"Al día";
+    return !*s->history->app.title_id?"ID sin verificar":s->copies<0?"Lectura incompleta":s->copies>1?DUPE:!s->copies?"Sin instalar":
+        s->version<0?UNKNOWN:s->version?"Actualización disponible":"Versión identificada";
 }
 static int same(const Row *a,const Row *b) {
     return a->copies==b->copies && a->version==b->version && !strcmp(a->path,b->path);

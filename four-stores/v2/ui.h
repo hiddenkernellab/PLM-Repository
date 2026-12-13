@@ -40,23 +40,28 @@ static void label(int x,int y,int scale,unsigned fg,unsigned bg,const char *fmt,
     }
 }
 static void thumbnail(int x,int y,int size,int idx) {
-    if(idx) {box(x,y,size,size,0x243754);label(x+18,y+size/2-16,1,INK,0x243754,"HK");return;}
+    if(idx!=10) {
+        const char *initials[]={"JL","PS","OR","BB","PG","PL","SH","RS","OD","PA","WI","HL","EM","FD"};
+        const unsigned palette[]={0x25587a,0x48467b,0x186c66,0x704468};
+        unsigned tile=palette[idx%4];
+        box(x,y,size,size,tile);label(x+size/2-21,y+size/2-16,1,INK,tile,"%s",initials[idx]);return;
+    }
     for(int j=0;j<size;j++) for(int i=0;i<size;i++) {
         const unsigned char *p=icon+3*((j*512/size)*512+i*512/size);
         pixel(x+i,y+j,(p[0]<<16)|(p[1]<<8)|p[2]);
     }
 }
 static int cursor,grid=1,confirm,mode;
-static char message[160]="Solo se gestionan versiones verificadas. Las copias anteriores se conservan.";
+static char message[160]="0 autorizadas. Opciones consulta la versión de GitHub de la ficha actual.";
 static const char *actions[]={"Instalar","Actualizar","Desinstalar"};
 static void draw(Row *rows,int n) {
     box(0,0,1920,1080,NIGHT);
     label(94,60,2,INK,NIGHT,"HiddenKernel Stores");
     label(1470,83,1,MINT,NIGHT,"2.0.0-beta   /   PS5");
-    label(96,165,1,FADE,NIGHT,"COMPATIBLES    %02d",n);
-    label(1250,165,1,MINT,NIGHT,"L1  /  R1      %s",actions[mode]);
+    label(96,165,1,FADE,NIGHT,"EN REVISIÓN    %02d     /     SOLO LECTURA",n);
+    label(1250,165,1,MINT,NIGHT,"Página %d de %d",cursor/(grid?8:4)+1,(n+(grid?7:3))/(grid?8:4));
     int per=grid?8:4;
-    for(int i=cursor/per*per;i<n && i<(cursor/per+1)*per;i++) {
+for(int i=cursor/per*per;i<n && i<(cursor/per+1)*per;i++) {
         int k=i%per,x=96+(grid?k%4*435:0),y=228+(grid?k/4*232:k*116);
         int w=grid?418:1720,h=grid?216:103,size=grid?106:76;
         unsigned bg=i==cursor?0x183553:0x10243d;
@@ -66,19 +71,20 @@ static void draw(Row *rows,int n) {
         thumbnail(x+20,y+14,size,i);
         int tx=x+size+38;
         label(tx,y+15,1,INK,bg,"%s",s->history->app.name);
-        label(tx,y+54,1,FADE,bg,"%s",s->history->app.title_id);
+        label(tx,y+54,1,FADE,bg,"%s",*s->history->app.title_id?s->history->app.title_id:"Sin ID");
         label(grid?x+20:x+630,grid?y+145:y+33,1,MINT,bg,"%s",status(s));
-        if(s->marked) label(x+w-70,y+14,1,MINT,bg,"[x]");
+        if(s->marked) label(x+w-65,y+57,1,MINT,bg,"[x]");
     }
     Row *s=rows+cursor;
     label(96,706,1,INK,NIGHT,"Instalada    %s",s->version>=0?s->history[s->version].tag:status(s));
-    label(840,706,1,INK,NIGHT,"GitHub verificada    %s",s->history->tag);
-    label(96,751,1,FADE,NIGHT,"%s%s%s",s->copies? s->path:"Destino   " ROOT,
+    label(710,706,1,INK,NIGHT,"GitHub    %s",*latest?latest:"Sin verificar");
+    label(1230,706,1,INK,NIGHT,"Revisada    %s",s->history->tag);
+    label(96,751,1,FADE,NIGHT,"%s%s%s",s->copies>0?s->path:s->history->app.repository,
         s->copies>1?"    +    ":"",s->second);
     label(96,815,1,MINT,NIGHT,"%s",message);
     box(96,879,1720,2,0x254362);
-    label(96,906,1,INK,NIGHT,"X  Aplicar a marcadas o actual      Cuadrado  Marcar      Triángulo  Cambiar vista      O  Salir");
-    label(96,954,1,FADE,NIGHT,"L2  Instalar todas       R2  Actualizar todas       Opciones  Volver a buscar       Cruceta  Mover");
+    label(96,906,1,INK,NIGHT,"Cuadrado  Marcar      Triángulo  Cambiar vista      O  Salir");
+    label(96,954,1,FADE,NIGHT,"Opciones  Revisar disco y GitHub       Cruceta  Mover       Instalación, actualización y borrado bloqueados");
     if(confirm) {
         box(310,370,1300,274,0x213957);
         label(370,420,1,INK,0x213957,"Desinstalar %d aplicación(es). Se guardará una copia local.",confirm);

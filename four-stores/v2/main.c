@@ -1,18 +1,13 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "manager.h"
+#include "latest.h"
 #include "ui.h"
-static const Release wings[]={
-    {{"Wings","LaRazaDelSol/wings-app","PPSA99178","PPSA99178.ffpkg"},"v0.1.3","32f898959d70c62a06a294249b5af0681fc4d039722b2d7d0521d706aab1503d"},
-    {{"Wings","LaRazaDelSol/wings-app","PPSA99178","PPSA99178.ffpkg"},"v0.1.2","99b90add3628a6466510ddf0c646c331fcb6be50fde83332c34b1ab7d9168e49"},
-    {{"Wings","LaRazaDelSol/wings-app","PPSA99178","PPSA99178.ffpkg"},"v0.1.1","ce2945c7f4c8eaa208a1138827c4e8782588e4acaeaae45acc4c85a5c4131e45"},
-    {{"Wings","LaRazaDelSol/wings-app","PPSA99178","PPSA99178.ffpkg"},"v0.1.0","7597dc7c53f4174302af89aafa1d049745564c0b8f76433b6fade88e4a05105d"},
-    {{0},0,0}
-};
-static Row rows[]={{.history=wings}};
+#include "inventory.h"
 #define COUNT ((int)(sizeof rows/sizeof rows[0]))
 enum {OPTIONS=8,UP=16,RIGHT=32,DOWN=64,LEFT=128,L2=256,R2=512,L1=1024,R1=2048,
       TRI=4096,CIRCLE=8192,CROSS=16384,SQUARE=32768};
 static void refresh(void) {
+    latest[0]=0;
     for(int i=0;i<COUNT;i++) {scan(rows+i);rows[i].marked=0;}
 }
 static int input(unsigned key) {
@@ -23,9 +18,11 @@ static int input(unsigned key) {
         accepted=1; confirm=0;
     } else {
         int step=grid?4:1;
+        if(key & (LEFT|RIGHT|UP|DOWN)) latest[0]=0;
         switch(key) {
           case CIRCLE:return 1;
-          case OPTIONS:refresh();strcpy(message,"Lectura completada.");return 0;
+          case OPTIONS:refresh();check_latest(rows[cursor].history);
+              strcpy(message,"Lectura completada. GitHub muestra la última etiqueta estable si responde.");return 0;
           case TRI:grid=!grid;return 0;
           case RIGHT:if(cursor+1<COUNT) cursor++;return 0;
           case LEFT:if(cursor) cursor--;return 0;
@@ -47,7 +44,7 @@ static int input(unsigned key) {
     for(int i=0;i<n;i++)
         if((all||!marked||list[i].marked) && plan(list+i,mode)>0) eligible++;
     if(!eligible) {
-        strcpy(message,"Sin cambios aplicables. Comprueba el estado y la acción elegida.");
+        strcpy(message,"Solo lectura. Ninguna aplicación está autorizada en esta compilación.");
         return 0;
     }
     if(mode==REMOVE && !accepted) {confirm=eligible;return 0;}
@@ -71,7 +68,14 @@ int main(void) {
     snapshot("grid.raw");input(TRI);snapshot("list.raw");
     input(SQUARE);assert(rows[0].marked);
     input(R1);input(R1);rows[0].copies=1;rows[0].version=0;
-    input(CROSS);assert(confirm);input(CIRCLE);assert(!confirm && rows[0].copies);
+    input(CROSS);assert(!confirm && rows[0].copies);
+    for(int i=0;i<COUNT;i++) {
+        assert(plan(rows+i,INSTALL)==HKL_BLOCKED && plan(rows+i,REMOVE)==HKL_BLOCKED);
+        assert(plan(rows+i,UPDATE)==HKL_BLOCKED);
+    }
+    input(RIGHT);input(SQUARE);assert(rows[1].marked && rows[0].marked);
+    input(L2);input(R2);assert(rows[0].copies);
+    input(TRI);cursor=10;snapshot("page2.raw");
     free(pixels);net_close();
 }
 #else
@@ -126,8 +130,7 @@ int main(void) {
     int64_t phys=0;void *mem=NULL;
     if(sceKernelAllocateDirectMemory(0,sceKernelGetDirectMemorySize(),2*FRAME,0x200000,3,&phys)>=0) {
         if(sceKernelMapDirectMemory(&mem,2*FRAME,0x33,0,phys,0x200000)>=0) {
-            refresh();
-            if(!net_init()) {rc=run(pad,video,mem);net_close();}
+            if(!net_init()) {refresh();rc=run(pad,video,mem);net_close();}
             sceVideoOutClose(video);
             sceKernelMunmap(mem,2*FRAME);
         } else sceVideoOutClose(video);

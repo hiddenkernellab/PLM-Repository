@@ -20,6 +20,7 @@ assets_cacert_pem.h: gen_asset.py
 	$(PYTHON) gen_asset.py cacert.pem $@ hk_cacert_pem
 	rm cacert.pem
 
-HiddenKernel-4Stores.elf: main.c legacy.h manager.h ui.h visuals.h assets_cacert_pem.h
-	$(CC) $(CFLAGS) -Wl,--gc-sections -o $@ main.c $(LIBS) -lScePad -lSceVideoOut
-	$(PS5_PAYLOAD_SDK)/bin/prospero-strip $@
+HiddenKernel-4Stores.elf: main.c legacy.h inventory.h manager.h latest.h ui.h visuals.h assets_cacert_pem.h
+	$(CC) $(CFLAGS) -nostartfiles -fPIC -pie -Wl,-e,main -Wl,--gc-sections -Wl,-Map=module.map -o $@ main.c $(LIBS) -lScePad -lSceVideoOut
+	! grep -E "crt1[.]o|__patch_init|kernel_set_ucred|kernel_copyin" module.map
+	@echo "Development module only"

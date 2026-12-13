@@ -3,3 +3,4 @@ visuals.h
 *.raw
 *.elf
 SHA256SUMS
+module.map
