@@ -19,3 +19,9 @@ jobs:
           nm -D -u stores.elf | grep -E 'scePad|sceVideoOut|sceUserService| fopen| malloc| printf' || true
           nm stores.elf | grep -E ' (main|_start)$'
           curl -fsSL --proto '=https' https://raw.githubusercontent.com/hiddenkernellab/PLM-Repository/main/payloads.json | jq -c '.payloads[] | select(.id=="hiddenkernel-4stores") | {version,checksum}'
+          curl -fsSL --proto '=https' --retry 3 --retry-all-errors 'https://raw.githubusercontent.com/hiddenkernellab/PLM-Repository/main/four-stores/testing/payloads.json' -o catalog.json
+          curl -fsSL --proto '=https' --retry 3 --retry-all-errors 'https://raw.githubusercontent.com/hiddenkernellab/PLM-Repository/main/four-stores/testing/icons.json' -o icons.json
+          jq -e '.payloads | length == 1' catalog.json
+          jq -e '.payloads[0] | .id=="hiddenkernel-4stores" and .version=="2.0" and .url=="https://github.com/hiddenkernellab/PLM-Repository/releases/download/hiddenkernel-4stores-v2.0/HiddenKernel-4Stores.elf"' catalog.json
+          echo "$(jq -r '.payloads[0].checksum' catalog.json)  stores.elf" | sha256sum -c -
+          jq -e '.icons["hiddenkernel-4stores"] | startswith("data:image/svg+xml;base64,")' icons.json
