@@ -144,23 +144,43 @@ extern int sceNetCtlInit(void);
 #endif
 static int browser_menu(void) {
     int server=socket(AF_INET,SOCK_STREAM,0);
-    if(server<0) return 0;
+    if(server<0) {
+#ifndef HKL_BROWSER_TEST
+        web_trace("socket",errno,0);
+#endif
+        return 0;
+    }
     struct sockaddr_in addr={0};
     addr.sin_family=AF_INET;
     addr.sin_addr.s_addr=htonl(UINT32_C(0x7f000001))  /* 127.0.0.1 only, including SDKs without INADDR_LOOPBACK */;
+    #ifndef HKL_BROWSER_TEST
+    addr.sin_port=htons(8846);
+    #endif
     socklen_t len=sizeof addr;
     int active=0;
     if(bind(server,(struct sockaddr*)&addr,len) || listen(server,4) ||
-       getsockname(server,(struct sockaddr*)&addr,&len)) goto done;
+       getsockname(server,(struct sockaddr*)&addr,&len)) {
+#ifndef HKL_BROWSER_TEST
+        web_trace("bind/listen",errno,0);
+#endif
+        goto done;
+    }
     snprintf(authority,sizeof authority,"127.0.0.1:%u",(unsigned)ntohs(addr.sin_port));
     char url[80];snprintf(url,sizeof url,"http://%s/",authority);
 #ifdef HKL_BROWSER_TEST
     puts(url);fflush(stdout);
 #else
-    if(sceSystemServiceLaunchWebBrowser(url)!=0) goto done;
+    web_trace("HTTP listening on 127.0.0.1:8846",0,0);
+    web_notice("HiddenKernel Stores 2.0.3 | http://127.0.0.1:8846/");
+    web_trace("browser launch",sceSystemServiceLaunchWebBrowser(url),0);
 #endif
+#ifdef HKL_BROWSER_TEST
     time_t expiry=time(NULL)+18;
     while(time(NULL)<expiry) {
+#else
+    /* Keep local service available even if automatic browser launch fails. */
+    for(;;) {
+#endif
         struct pollfd waitfd={server,POLLIN,0};
         int rc=poll(&waitfd,1,1000);
         if(rc<0 && errno==EINTR)continue;
@@ -171,7 +191,11 @@ static int browser_menu(void) {
         int state=request_menu(fd,active);
         close(fd);
         if(state==2)break;
-        if(state==1){active=1;expiry=time(NULL)+600;}
+        if(state==1){active=1;
+#ifdef HKL_BROWSER_TEST
+            expiry=time(NULL)+600;
+#endif
+        }
     }
 done:
     close(server);

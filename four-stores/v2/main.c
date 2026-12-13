@@ -95,18 +95,14 @@ int main(void) {
     free(pixels);net_close();
 }
 #else
-// VideoOut ABI and buffer layout adapted from BlackBearReloaded (GPL-3.0-or-later).
-extern int sceUserServiceInitialize(void*),sceUserServiceGetInitialUser(int*);
-extern int scePadInit(void),scePadOpen(int,int,int,void*),scePadReadState(int,void*),scePadClose(int);
-extern int sceVideoOutOpen(int,int,int,void*),sceVideoOutClose(int),sceVideoOutWaitVblank(int);
-extern int sceVideoOutSubmitFlip(int,int,unsigned,int64_t);
-extern void sceVideoOutSetBufferAttribute2(void*,uint64_t,unsigned,unsigned,unsigned,uint64_t,unsigned,uint64_t);
-extern int sceVideoOutRegisterBuffers2(int,int,int,void*,int,void*,int,void*);
-extern size_t sceKernelGetDirectMemorySize(void);
-extern int sceKernelAllocateDirectMemory(int64_t,int64_t,size_t,size_t,int,int64_t*);
-extern int sceKernelMapDirectMemory(void**,size_t,int,int,int64_t,size_t);
-extern int sceKernelReleaseDirectMemory(int64_t,size_t),sceKernelMunmap(void*,size_t);
-#define FRAME 0x1000000
+#include "web_startup.h"
 #include "browser.h"
-#include "startup.h"
+int main(void) {
+    web_trace("main entered 2.0.3",0,1);
+    web_notice("HiddenKernel Stores 2.0.3 | Iniciando servidor web");
+    web_trace("network service",sceNetCtlInit(),0);
+    int rc=browser_menu();
+    web_trace("server exit",rc,0);
+    return rc?0:1;
+}
 #endif

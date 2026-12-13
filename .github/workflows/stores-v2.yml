@@ -54,12 +54,19 @@ jobs:
           readelf -h HiddenKernel-4Stores.elf
           sha256sum HiddenKernel-4Stores.elf > SHA256SUMS
           cat SHA256SUMS
+          mkdir -p homebrew/HiddenKernelStores/sce_sys
+          cp HiddenKernel-4Stores.elf homebrew/HiddenKernelStores/eboot.elf
+          cp launcher-icon.png homebrew/HiddenKernelStores/sce_sys/icon0.png
+          zip -qr HiddenKernel-Stores-WebLauncher.zip homebrew
+          unzip -t HiddenKernel-Stores-WebLauncher.zip
       - uses: actions/upload-artifact@v4
         with:
-          name: HiddenKernel-Stores-2.0.2-dev-diagnostic
+          name: HiddenKernel-Stores-2.0.3-web
           path: |
             four-stores/v2/preview/*.png
             four-stores/v2/README.md
             four-stores/v2/SHA256SUMS
             four-stores/v2/HiddenKernel-4Stores.elf
             four-stores/v2/FONT-LICENSE
+            four-stores/v2/HiddenKernel-Stores-WebLauncher.zip
+            four-stores/v2/launcher-icon.png

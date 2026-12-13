@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>HiddenKernel Stores</title>
+<link rel="icon" href="/*APP_ICON*/">
 <style>
 *{box-sizing:border-box}body{margin:0;background:#081222;color:#f1f6ff;font:1.28vw Arial,sans-serif;padding:3.1vh 4vw}header,nav,footer,.line{display:flex;align-items:center;justify-content:space-between}
 h1{font-size:2.55vw;letter-spacing:-.08vw;margin:0}b,.green{color:#65dfbd}small{color:#b4c9df;font-size:1.04vw}button{font:inherit;color:inherit;cursor:pointer;background:#152b45;border:2px solid transparent;border-radius:.72vw;padding:.6vw .95vw}button:hover,button:focus-visible{outline:2px solid white}button:disabled{opacity:.42;cursor:default}
@@ -13,13 +14,13 @@ section{margin:2vh 0;padding:1vw 1.25vw;background:#102338;border-radius:.7vw}
 #path{display:block;margin-top:.7vw;overflow-wrap:anywhere}#notice{color:#7eeacb;min-height:4vh;margin:1vh 0}footer{gap:.4vw;justify-content:flex-start;flex-wrap:wrap}footer button{font-size:1.12vw}#hint{display:block;margin-top:1.4vh}
 #overlay{position:fixed;inset:0;background:#040d1ee6;display:grid;place-items:center}#overlay[hidden]{display:none}article{width:59vw;border-radius:1vw;padding:2vw;background:#19304c}article p{line-height:1.5}article button{margin-right:1vw}
 </style>
-<header><h1>HiddenKernel Stores</h1><small>PS5　 /　 2.0.2-dev　 ·　 DIAGNÓSTICO</small></header>
+<header><h1>HiddenKernel Stores</h1><small>PS5　 /　 2.0.3　 ·　 PRUEBAS</small></header>
 <nav><div id="actions"></div><small id="pages"></small></nav>
 <main id="cards"></main>
 <section><div class="line"><strong id="name"></strong><span id="local"></span><span id="source"></span><span id="review"></span></div><small id="path"></small></section>
 <div id="notice" role="status">Abriendo el menú local…</div>
 <footer>
-<button data-k="16384" class="active">X　Aplicar</button><button data-k="32768">□　Marcar</button><button data-k="4096">△　Vista</button><button data-k="8">Revisar</button><button data-k="256">Instalar compatibles</button><button data-k="512">Actualizar todas</button><button data-k="8192">○　Salir</button>
+<button data-k="16384" class="active">X　Aplicar</button><button data-k="32768">□　Marcar</button><button data-k="4096">△　Vista</button><button data-k="8">Revisar</button><button data-k="256">Instalar compatibles</button><button data-k="512">Actualizar todas</button><button data-k="8192">○　Detener servidor</button>
 </footer>
 <small id="hint">Cruceta · Mover　　 L1 / R1 · Acción　　 Solo EmuStore admite instalación y actualización.</small>
 <div id="overlay" hidden><article><h2 id="question"></h2><p id="details"></p><button id="cancel" class="active">Cancelar</button><button id="yes">Confirmar</button></article></div>
@@ -67,7 +68,7 @@ async function send(k){
  const response=await fetch('/key/'+k,{method:'POST',headers:{'X-HKL-Menu':'1'},cache:'no-store'});
  if(!response.ok)throw Error();
  const s=await response.json();
- if(s.closed){closed=true;el('notice').textContent='Stores cerrado. Ya puedes volver a PLM.';document.querySelectorAll('button').forEach(b=>b.disabled=true);return}
+ if(s.closed){closed=true;el('notice').textContent='Stores cerrado. Vuelve a ejecutar el ELF para reiniciar el servidor.';document.querySelectorAll('button').forEach(b=>b.disabled=true);return}
  paint(s)
  }catch(e){el('notice').textContent='Se perdió la conexión con Stores. Comprueba el estado antes de repetir la operación.'}
  finally{busy=false}

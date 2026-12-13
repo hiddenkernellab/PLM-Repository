@@ -1,4 +1,4 @@
-# HiddenKernel Stores 2.0.2-dev de diagnóstico
+# HiddenKernel Stores 2.0.3 · Web local
 
 **Escritura experimental. Compatibilidad con el cargador PLM sin verificar. No usar en una consola de producción.** Se mantiene el ID de catálogo `hiddenkernel-4stores`. La versión 2.0 publicada no mostraba avisos de inicio.
 
@@ -6,24 +6,11 @@ La revisión del 13 de diciembre de 2026 no acreditó a la vez la distribución 
 
 ## Diagnóstico de inicio
 
-Primero se intenta dibujar la interfaz nativa, antes de inicializar el mando, la red y el inventario. Si la sesión nativa falla, se liberan sus recursos antes de intentar el menú local en el navegador (127.0.0.1, puerto temporal). No crea icono en el inicio de PS5. El navegador espera hasta 18 segundos la primera respuesta y se cierra al salir o tras diez minutos sin acciones. Una salida normal de la vista nativa no abre el navegador.
+La compilación 2.0.3 inicia únicamente un servidor HTTP local en 127.0.0.1:8846. No intenta VideoOut ni abre una sesión de mando nativa. El navegador se solicita después de escuchar y un fallo de apertura no detiene el servicio. Cerrar el navegador permite volver a abrir la URL mientras se mantenga el proceso. El botón Detener servidor termina el proceso. No se publica el servicio en la red local.
 
-La aplicación intenta escribir /data/hiddenkernel-stores-startup.log y stderr desde la entrada en main. El fichero se reinicia en cada arranque. Si no puede escribirse por permisos o falta de almacenamiento, stderr es la alternativa. Se registran las notificaciones, etapas de vídeo, memoria, mando, red, inventario y resultado de la alternativa web. La falta de fichero no demuestra por sí sola que main no se ejecutó. No modifica permisos ni el runtime del cargador.
+El fichero /data/hiddenkernel-stores-startup.log y stderr registran entrada en main, red, escucha HTTP y resultado de apertura del navegador. El ELF continúa requiriendo que el cargador inicialice las bibliotecas; no se modifican privilegios ni se registra una aplicación en el menú Multimedia del sistema.
 
-En el menú local, el primer paso muestra qué fichas se modificarán. Para aceptar, selecciona Confirmar. El foco inicial está en Cancelar. Ambas vistas usan el mismo inventario, el mismo planificador y la misma lógica de recuperación. La comprobación de los 14 registros y sus iconos es independiente del funcionamiento del cargador.
-
- La notificación «Iniciando pantalla» se solicita al entrar en main. Si no aparece, puede que las notificaciones estén ocultas o que el cargador no haya llegado a ejecutar main. La entrega del archivo por PLM no verifica que la aplicación se haya iniciado.
-
-| Código | Etapa |
-|---|---|
-| V01 | Abrir la salida de vídeo |
-| V02 | Registrar los búferes |
-| V03 y V04 | Presentar o sincronizar la imagen |
-| M01 y M02 | Reservar o asignar memoria |
-| U01 y U02 | Servicio de usuario o usuario activo |
-| P01 a P03 | Inicializar, abrir o leer el mando |
-
-En la vista nativa prioritaria la primera imagen se envía antes de iniciar el mando, la red y el análisis del disco. Si falla la red, se mantiene la consulta local. Los escenarios de startup_test.c usan servicios simulados. Falta la comprobación en PS5.
+Se genera un paquete de acceso para el catálogo homebrew de ps5-payload-websrv, siguiendo su estructura documentada: directorio HiddenKernelStores con eboot.elf y sce_sys/icon0.png. El icono pertenece a HiddenKernel. Este acceso no es un icono nativo de Multimedia; el lanzador existente debe poder iniciar el ELF. El funcionamiento físico sigue pendiente. Referencia: https://github.com/ps5-payload-dev/websrv#installing-homebrew.
 
 ## Operaciones disponibles
 

@@ -34,7 +34,15 @@ with open("visuals.h","w") as f:
 # Bundle only the already verified upstream PNGs. No third-party requests from the UI.
 import base64, json
 icons={i:'data:image/png;base64,'+base64.b64encode((Path(sys.argv[1])/(str(i)+'.png')).read_bytes()).decode() for i in images}
-page=Path('menu.html').read_text().replace('/*ICON_DATA*/{}',json.dumps(icons)).encode()
+# Original square launcher art (no third-party trademark).
+app=Image.new("RGB",(512,512),"#091323")
+d=ImageDraw.Draw(app)
+d.rounded_rectangle((24,24,488,488),radius=84,fill="#183553",outline="#65dfbd",width=10)
+for x,y,c in [(105,100,"#65dfbd"),(276,100,"#e1eaff"),(105,270,"#e1eaff"),(276,270,"#65dfbd")]:
+    d.rounded_rectangle((x,y,x+130,y+130),radius=24,fill=c)
+app.save("launcher-icon.png")
+favicon="data:image/png;base64,"+base64.b64encode(Path("launcher-icon.png").read_bytes()).decode()
+page=Path('menu.html').read_text().replace('/*ICON_DATA*/{}',json.dumps(icons)).replace('/*APP_ICON*/',favicon).encode()
 with open('browser_page.h','w') as f:
     print('static const char menu_page[] =',file=f)
     for i in range(0,len(page),2048):

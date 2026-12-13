@@ -23,8 +23,8 @@ assets_cacert_pem.h: gen_asset.py
 	$(PYTHON) gen_asset.py cacert.pem $@ hk_cacert_pem
 	rm cacert.pem
 
-HiddenKernel-4Stores.elf: main.c $(ZOBJ) manifest.h archive.h legacy.h inventory.h manager.h startup.h browser.h browser_page.h latest.h ui.h visuals.h assets_cacert_pem.h
+HiddenKernel-4Stores.elf: main.c $(ZOBJ) manifest.h archive.h legacy.h inventory.h manager.h web_startup.h browser.h browser_page.h latest.h ui.h visuals.h assets_cacert_pem.h
 	sed -e "s/ph_text   PT_LOAD FLAGS (0x7)/ph_text   PT_LOAD FLAGS (0x5)/" -e "s/PROVIDE_HIDDEN (__image_start/. = 0x4000; PROVIDE_HIDDEN (__image_start/" $(PS5_PAYLOAD_SDK)/ldscripts/elf_x86_64.x > layout.ld
-	$(CC) $(CFLAGS) -nostartfiles -fPIC -pie -Wl,-T,layout.ld -Wl,-e,main -Wl,--gc-sections -Wl,-Map=module.map -o $@ main.c $(ZOBJ) $(LIBS) -lScePad -lSceVideoOut -lkernel
+	$(CC) $(CFLAGS) -nostartfiles -fPIC -pie -Wl,-T,layout.ld -Wl,-e,main -Wl,--gc-sections -Wl,-Map=module.map -o $@ main.c $(ZOBJ) $(LIBS) -lkernel
 	! grep -E "crt1[.]o|__patch_init|kernel_set_ucred|kernel_copyin" module.map
 	@echo "Development module only"
