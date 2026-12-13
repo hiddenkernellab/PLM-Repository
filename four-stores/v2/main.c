@@ -6,6 +6,7 @@
 #define COUNT ((int)(sizeof rows/sizeof rows[0]))
 enum {OPTIONS=8,UP=16,RIGHT=32,DOWN=64,LEFT=128,L2=256,R2=512,L1=1024,R1=2048,
       TRI=4096,CIRCLE=8192,CROSS=16384,SQUARE=32768};
+static int online=1;
 static void refresh(void) {
     latest[0]=0;
     for(int i=0;i<COUNT;i++) {scan(rows+i);rows[i].marked=0;}
@@ -21,7 +22,9 @@ static int input(unsigned key) {
         if(key & (LEFT|RIGHT|UP|DOWN)) latest[0]=0;
         switch(key) {
           case CIRCLE:return 1;
-          case OPTIONS:refresh();check_latest(rows[cursor].history);
+          case OPTIONS:refresh();
+              if(!online) {strcpy(message,"Lectura local completada. Red no disponible.");return 0;}
+              check_latest(rows[cursor].history);
               strcpy(message,"Lectura completada. GitHub muestra la última etiqueta estable si responde.");return 0;
           case TRI:grid=!grid;return 0;
           case RIGHT:if(cursor+1<COUNT) cursor++;return 0;
@@ -37,6 +40,7 @@ static int input(unsigned key) {
           default:return 0;
         }
     }
+    if(!online && mode!=REMOVE) {strcpy(message,"No se pudo iniciar la red. Descargas desactivadas.");return 0;}
     int marked=0,eligible=0,bad=0;
     for(int i=0;i<COUNT;i++) marked+=rows[i].marked;
     Row *list=all||marked?rows:rows+cursor;
@@ -100,52 +104,5 @@ extern int sceKernelAllocateDirectMemory(int64_t,int64_t,size_t,size_t,int,int64
 extern int sceKernelMapDirectMemory(void**,size_t,int,int,int64_t,size_t);
 extern int sceKernelReleaseDirectMemory(int64_t,size_t),sceKernelMunmap(void*,size_t);
 #define FRAME 0x1000000
-static int run(int pad,int video,void *mem) {
-    uint64_t attr[10]={0};
-    void *buffers[2][4]={{mem},{(char*)mem+FRAME}};
-    sceVideoOutSetBufferAttribute2(attr,UINT64_C(0x8000000022000000),0,1920,1080,0,0,0);
-    if(sceVideoOutRegisterBuffers2(video,0,0,buffers,2,attr,0,NULL)<0) return 1;
-    unsigned held=~0u;
-    int dirty=1,back=0,errors=0;
-    for(;;) {
-        if(dirty) {
-            pixels=buffers[back][0];
-            draw(rows,COUNT);
-            __asm__ volatile("sfence":::"memory");
-            if(sceVideoOutSubmitFlip(video,back,1,0)<0) return 1;
-            back^=1; dirty=0;
-            if(sceVideoOutWaitVblank(video)<0) return 1;
-        }
-        if(sceVideoOutWaitVblank(video)<0) return 1;
-        uint32_t data[128]={0};
-        if(scePadReadState(pad,data)<0 || !data[19]) {
-            held=~0u;if(++errors>600) return 1;continue;
-        }
-        errors=0;
-        unsigned key=data[0]&~held;held=data[0];
-        if(!key) continue;
-        if(input(key)) return 0;
-        dirty=1;
-    }
-}
-int main(void) {
-    int user=0,rc=1;
-    sceUserServiceInitialize(NULL);
-    if(sceUserServiceGetInitialUser(&user)<0 || scePadInit()<0) return 1;
-    int pad=scePadOpen(user,0,0,NULL);
-    if(pad<0) return 1;
-    int video=sceVideoOutOpen(255,0,0,NULL);
-    if(video<0) {scePadClose(pad);return 1;}
-    int64_t phys=0;void *mem=NULL;
-    if(sceKernelAllocateDirectMemory(0,sceKernelGetDirectMemorySize(),2*FRAME,0x200000,3,&phys)>=0) {
-        if(sceKernelMapDirectMemory(&mem,2*FRAME,0x33,0,phys,0x200000)>=0) {
-            if(!net_init()) {cursor=12;refresh();rc=run(pad,video,mem);net_close();}
-            sceVideoOutClose(video);
-            sceKernelMunmap(mem,2*FRAME);
-        } else sceVideoOutClose(video);
-        sceKernelReleaseDirectMemory(phys,2*FRAME);
-    } else sceVideoOutClose(video);
-    scePadClose(pad);
-    return rc;
-}
+#include "startup.h"
 #endif

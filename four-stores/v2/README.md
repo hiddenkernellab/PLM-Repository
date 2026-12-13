@@ -1,8 +1,23 @@
-# HiddenKernel Stores 2.0 en desarrollo
+# HiddenKernel Stores 2.0.1 de diagnóstico
 
-**Escritura experimental. Compatibilidad con el cargador PLM sin verificar. No usar en una consola de producción.** Se mantiene el ID de catálogo `hiddenkernel-4stores`. No se ha sustituido la versión publicada.
+**Escritura experimental. Compatibilidad con el cargador PLM sin verificar. No usar en una consola de producción.** Se mantiene el ID de catálogo `hiddenkernel-4stores`. La versión 2.0 publicada no mostraba avisos de inicio.
 
 La revisión del 13 de diciembre de 2026 no acreditó a la vez la distribución autorizada, el uso legítimo y la ausencia de mecanismos de explotación, evasión o elevación en ninguna distribución completa. Esto no implica que todos los proyectos infrinjan alguna condición. Una licencia del código no cubre automáticamente todos los archivos de una publicación.
+
+## Diagnóstico de inicio
+
+El ELF abre una pantalla temporal, sin crear un icono en el inicio de PS5. La notificación «Iniciando pantalla» se solicita al entrar en main. Si no aparece, puede que las notificaciones estén ocultas o que el cargador no haya llegado a ejecutar main. La entrega del archivo por PLM no verifica que la aplicación se haya iniciado.
+
+| Código | Etapa |
+|---|---|
+| V01 | Abrir la salida de vídeo |
+| V02 | Registrar los búferes |
+| V03 y V04 | Presentar o sincronizar la imagen |
+| M01 y M02 | Reservar o asignar memoria |
+| U01 y U02 | Servicio de usuario o usuario activo |
+| P01 a P03 | Inicializar, abrir o leer el mando |
+
+La primera imagen se envía antes de iniciar el mando, la red y el análisis del disco. Si falla la red, se mantiene la consulta local. Los escenarios de startup_test.c usan servicios simulados. Falta la comprobación en PS5.
 
 ## Operaciones disponibles
 

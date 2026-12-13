@@ -47,12 +47,13 @@ jobs:
           entry=$(readelf -h HiddenKernel-4Stores.elf | awk '/Entry point/ {print $NF}')
           start=$(awk '$3=="main"{print "0x"$1}' symbols)
           test -n "$start" && (( entry > 0 && entry == start )) || exit 1
+          grep -q sceKernelSendNotificationRequest symbols
           readelf -h HiddenKernel-4Stores.elf
           sha256sum HiddenKernel-4Stores.elf > SHA256SUMS
           cat SHA256SUMS
       - uses: actions/upload-artifact@v4
         with:
-          name: HiddenKernel-Stores-2.0-development
+          name: HiddenKernel-Stores-2.0.1-diagnostic
           path: |
             four-stores/v2/preview/*.png
             four-stores/v2/README.md

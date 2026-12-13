@@ -7,6 +7,8 @@ if [ ! -f visuals.h ]; then
   done < icons.txt
   "${PYTHON:-python3}" visuals.py "$d"
 fi
+cc -std=c11 -O2 -Wall -Werror startup_test.c -o "$d/startup"
+"$d/startup"
 cc -std=c11 -O2 -Wall -Wextra -Werror tests.c -lz -o "$d/test"
 (cd "$d" && ./test)
 python3 gen_asset.py /etc/ssl/certs/ca-certificates.crt assets_cacert_pem.h hk_cacert_pem
