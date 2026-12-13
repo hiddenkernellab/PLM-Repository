@@ -12,10 +12,10 @@ jobs:
       - name: Verify the exact public asset
         run: |
           url='https://raw.githubusercontent.com/hiddenkernellab/PLM-Repository/main/payloads.json'
-          curl -fsSL "$url?revision=a09c739e66662f8ecfabea5ca3edb315eed72011" -o catalog.json
+          curl -fsSL "$url?revision=199dcfb6ade2f4343f14e56c2541cc811fdb3e40" -o catalog.json
           jq -e '[.payloads[] | select(.id=="hiddenkernel-4stores")] | length==1' catalog.json
           jq '.payloads[] | select(.id=="hiddenkernel-4stores")' catalog.json > entry.json
-          jq -e '.version=="2.0" and .url==.source_direct and .url=="https://github.com/hiddenkernellab/PLM-Repository/releases/download/hiddenkernel-4stores-v2.0/HiddenKernel-4Stores.elf" and .checksum=="b23570a6c9b62b17872415ae937f1ad99141ae467ae26752740ed92c5419473a"' entry.json
+          jq -e '.version=="2.0.1" and .url==.source_direct and .url=="https://github.com/hiddenkernellab/PLM-Repository/releases/download/hiddenkernel-4stores-v2.0.1/HiddenKernel-4Stores.elf" and .checksum=="5dfb2dc83e1c8c1badfacf774d999b8b309497441f361dcfcf435591b4dc1078"' entry.json
           curl -fsSL --retry 2 --proto '=https' "$(jq -r .url entry.json)" -o stores.elf
           echo "$(jq -r .checksum entry.json)  stores.elf" | sha256sum -c -
           jq -c '{id,version,checksum}' entry.json
