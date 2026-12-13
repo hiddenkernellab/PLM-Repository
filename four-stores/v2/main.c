@@ -62,7 +62,10 @@ static int input(unsigned key) {
         bad?"    Comprueba conexión, permisos, espacio y copias.":"");
     return 0;
 }
-#ifdef PREVIEW
+#ifdef HKL_BROWSER_TEST
+#include "browser.h"
+int main(void) {return browser_menu()?0:1;}
+#elif defined(PREVIEW)
 #include <assert.h>
 static void snapshot(const char *file) {
     draw(rows,COUNT);
@@ -104,5 +107,6 @@ extern int sceKernelAllocateDirectMemory(int64_t,int64_t,size_t,size_t,int,int64
 extern int sceKernelMapDirectMemory(void**,size_t,int,int,int64_t,size_t);
 extern int sceKernelReleaseDirectMemory(int64_t,size_t),sceKernelMunmap(void*,size_t);
 #define FRAME 0x1000000
+#include "browser.h"
 #include "startup.h"
 #endif

@@ -1,7 +1,7 @@
 set -eu
 d=$(mktemp -d)
 trap 'rm -rf "$d"' EXIT
-if [ ! -f visuals.h ]; then
+if [ ! -f visuals.h ] || [ ! -f browser_page.h ]; then
   while read -r idx digest url; do
     curl -fsSL --retry 2 --max-time 25 --max-filesize 2097152 "$url" -o "$d/$idx.png" || echo "Sin icono $idx"
   done < icons.txt
@@ -24,4 +24,10 @@ for name in ('grid','list','page2'):
     raw=(Path(sys.argv[1])/(name+'.raw')).read_bytes()
     Image.frombytes('RGB',(1920,1080),raw,'raw','BGRX').save(Path(sys.argv[2])/(name+'.png'))
 PY
+fi
+
+if [ "${BROWSER_TEST:-0}" = 1 ]; then
+  cc -std=c11 -O1 -Wall -Wextra -Werror -DHKL_LOCAL_ROOT -DHKL_BROWSER_TEST -Wno-unused-function main.c -lcurl -lz -o "$d/web"
+  python3 browser_test.py "$d/web"
+  cp /tmp/stores-page*.png "${PREVIEW_DIR:?}/"
 fi

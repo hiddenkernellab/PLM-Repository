@@ -31,3 +31,12 @@ with open("visuals.h","w") as f:
     for idx in images:
         print(f"[{idx}]=image{idx},",file=f)
     print("};",file=f)
+# Bundle only the already verified upstream PNGs. No third-party requests from the UI.
+import base64, json
+icons={i:'data:image/png;base64,'+base64.b64encode((Path(sys.argv[1])/(str(i)+'.png')).read_bytes()).decode() for i in images}
+page=Path('menu.html').read_text().replace('/*ICON_DATA*/{}',json.dumps(icons)).encode()
+with open('browser_page.h','w') as f:
+    print('static const char menu_page[] =',file=f)
+    for i in range(0,len(page),2048):
+        print('"' + ''.join(chr(b) if 32<=b<127 and b not in (34,92,63) else ('\\%03o'%b) for b in page[i:i+2048])+'"',file=f)
+    print(';',file=f)

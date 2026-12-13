@@ -23,7 +23,7 @@ static int scePadInit(void){return phase==7?-7:0;}
 static int scePadOpen(int u,int a,int b,void *p){if(phase==7||phase==8)return -8;return ++control;}
 static void scePadClose(int p){control--;}
 static int scePadReadState(int p,uint32_t *d){d[19]=1;d[0]=reads++?8192:0;return phase==9?-9:0;}
-static int sceVideoOutOpen(int a,int b,int c,void *p){assert(notices==1);if(phase==1)return -1;return ++opened;}
+static int sceVideoOutOpen(int a,int b,int c,void *p){assert(notices==2);if(phase==1)return -1;return ++opened;}
 static void sceVideoOutClose(int v){opened--;}
 static int sceVideoOutWaitVblank(int v){return phase==10?-10:0;}
 static int sceVideoOutSubmitFlip(int v,int i,int mode,int count){frames++;return phase==12?-12:0;}
@@ -34,6 +34,8 @@ static int sceKernelAllocateDirectMemory(int a,int b,int c,int d,int e,int64_t *
 static int sceKernelMapDirectMemory(void **p,...){if(phase==3)return -3;mapped++;*p=mem;return 0;}
 static void sceKernelMunmap(void *p,int n){mapped--;}
 static void sceKernelReleaseDirectMemory(int64_t p,int n){allocated--;}
+static int sceNetCtlInit(void){return 0;}
+static int browser_menu(void){return 0;}
 #define main app_start
 #include "startup.h"
 #undef main
@@ -49,7 +51,7 @@ int main(void){
         frames=reads=notices=scans=0;
         int result=app_start();
         assert(!opened&&!allocated&&!mapped&&!control);
-        if(*want[phase])assert(result==1&&notices==2&&strstr(last,want[phase]));
+        if(*want[phase])assert(result==1&&notices==3&&strstr(last,want[phase]));
         else assert(!result&&frames==2&&scans==1&&online==(phase==0));
     }
     puts("PASS 13 simulated startup paths: initial notification, screen before scan, offline, error codes, cleanup");

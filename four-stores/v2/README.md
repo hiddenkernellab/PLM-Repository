@@ -6,7 +6,11 @@ La revisión del 13 de diciembre de 2026 no acreditó a la vez la distribución 
 
 ## Diagnóstico de inicio
 
-El ELF abre una pantalla temporal, sin crear un icono en el inicio de PS5. La notificación «Iniciando pantalla» se solicita al entrar en main. Si no aparece, puede que las notificaciones estén ocultas o que el cargador no haya llegado a ejecutar main. La entrega del archivo por PLM no verifica que la aplicación se haya iniciado.
+El ELF abre un menú local en el navegador de la consola, siguiendo el modelo de [Payload Manager](https://github.com/itsPLK/ps5-payload-manager/blob/f4f014e8a6b7cd33cdf552e38c4e236ebde27a3d/src/main.c). No crea un icono en el inicio de PS5. La interfaz se incluye en el ELF. Usa un puerto local temporal en 127.0.0.1. Si no recibe el primer mensaje del navegador en 18 segundos, intenta abrir la pantalla nativa. El menú local se cierra al salir o tras diez minutos sin acciones. Si el navegador queda abierto tras salir, se puede cerrar manualmente.
+
+En el menú local, el primer paso muestra qué fichas se modificarán. Para aceptar, selecciona Confirmar. El foco inicial está en Cancelar. Ambas vistas usan el mismo inventario, el mismo planificador y la misma lógica de recuperación. La comprobación de los 14 registros y sus iconos es independiente del funcionamiento del cargador.
+
+ La notificación «Iniciando pantalla» se solicita al entrar en main. Si no aparece, puede que las notificaciones estén ocultas o que el cargador no haya llegado a ejecutar main. La entrega del archivo por PLM no verifica que la aplicación se haya iniciado.
 
 | Código | Etapa |
 |---|---|
@@ -17,7 +21,7 @@ El ELF abre una pantalla temporal, sin crear un icono en el inicio de PS5. La no
 | U01 y U02 | Servicio de usuario o usuario activo |
 | P01 a P03 | Inicializar, abrir o leer el mando |
 
-La primera imagen se envía antes de iniciar el mando, la red y el análisis del disco. Si falla la red, se mantiene la consulta local. Los escenarios de startup_test.c usan servicios simulados. Falta la comprobación en PS5.
+En la alternativa nativa la primera imagen se envía antes de iniciar el mando, la red y el análisis del disco. Si falla la red, se mantiene la consulta local. Los escenarios de startup_test.c usan servicios simulados. Falta la comprobación en PS5.
 
 ## Operaciones disponibles
 

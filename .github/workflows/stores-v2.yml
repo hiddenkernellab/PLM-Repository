@@ -29,7 +29,10 @@ jobs:
           cd four-stores/v2
           sudo apt-get update -qq
           sudo apt-get install -y libcurl4-openssl-dev python3-pil fonts-dejavu-core
-          PYTHON=/usr/bin/python3 PREVIEW_DIR=preview bash test.sh
+          python3 -m venv /tmp/hkl-browser
+          source /tmp/hkl-browser/bin/activate
+          pip install --quiet playwright==1.51.0
+          PYTHON=/usr/bin/python3 PREVIEW_DIR=preview BROWSER_TEST=1 bash test.sh
           bash integration.sh
           git clone --quiet --depth 1 --branch v1.3.1 https://github.com/madler/zlib.git /tmp/hkl-zlib
           test "$(git -C /tmp/hkl-zlib rev-parse HEAD)" = "51b7f2abdade71cd9bb0e7a373ef2610ec6f9daf"

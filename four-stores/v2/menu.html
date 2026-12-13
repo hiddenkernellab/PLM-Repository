@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HiddenKernel Stores</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#081222;color:#f1f6ff;font:1.28vw Arial,sans-serif;padding:3.1vh 4vw}header,nav,footer,.line{display:flex;align-items:center;justify-content:space-between}
+h1{font-size:2.55vw;letter-spacing:-.08vw;margin:0}b,.green{color:#65dfbd}small{color:#b4c9df;font-size:1.04vw}button{font:inherit;color:inherit;cursor:pointer;background:#152b45;border:2px solid transparent;border-radius:.72vw;padding:.6vw .95vw}button:hover,button:focus-visible{outline:2px solid white}button:disabled{opacity:.42;cursor:default}
+nav{margin:3vh 0 2vh}nav button{margin-right:.5vw}.active{background:#60ddbb;color:#061a25;font-weight:bold}
+main{display:grid;grid-template-columns:repeat(4,1fr);gap:1vw;grid-auto-rows:19.8vh;min-height:41vh;align-content:start}
+.tile{text-align:left;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;padding:1.1vw}.tile span{display:flex;align-items:center;gap:1vw;width:100%}.tile strong{font-size:1.32vw;line-height:1.6}.tile small{display:block;font-weight:400}.tile img,.tile i{width:5.25vw;height:5.25vw;object-fit:contain;border-radius:.62vw;flex-shrink:0}.tile i{background:#2b4d70;display:grid;place-items:center;font:bold 1.7vw Arial;font-style:normal}.tile b{font-size:1.15vw}
+.current{background:#1b3d5b;border-color:#65dfbd}.marked{box-shadow:inset 0 -.36vw #65dfbd}
+main.list{grid-template-columns:1fr;grid-auto-rows:9vh;gap:1vh}.list .tile{flex-direction:row;align-items:center}.list .tile img,.list .tile i{width:3.5vw;height:3.5vw}.list .tile b{white-space:nowrap}
+section{margin:2vh 0;padding:1vw 1.25vw;background:#102338;border-radius:.7vw}
+#path{display:block;margin-top:.7vw;overflow-wrap:anywhere}#notice{color:#7eeacb;min-height:4vh;margin:1vh 0}footer{gap:.4vw;justify-content:flex-start;flex-wrap:wrap}footer button{font-size:1.12vw}#hint{display:block;margin-top:1.4vh}
+#overlay{position:fixed;inset:0;background:#040d1ee6;display:grid;place-items:center}#overlay[hidden]{display:none}article{width:59vw;border-radius:1vw;padding:2vw;background:#19304c}article p{line-height:1.5}article button{margin-right:1vw}
+</style>
+<header><h1>HiddenKernel Stores</h1><small>PS5　 /　 2.0.1　 ·　 DIAGNÓSTICO</small></header>
+<nav><div id="actions"></div><small id="pages"></small></nav>
+<main id="cards"></main>
+<section><div class="line"><strong id="name"></strong><span id="local"></span><span id="source"></span><span id="review"></span></div><small id="path"></small></section>
+<div id="notice" role="status">Abriendo el menú local…</div>
+<footer>
+<button data-k="16384" class="active">X　Aplicar</button><button data-k="32768">□　Marcar</button><button data-k="4096">△　Vista</button><button data-k="8">Revisar</button><button data-k="256">Instalar compatibles</button><button data-k="512">Actualizar todas</button><button data-k="8192">○　Salir</button>
+</footer>
+<small id="hint">Cruceta · Mover　　 L1 / R1 · Acción　　 Solo EmuStore admite instalación y actualización.</small>
+<div id="overlay" hidden><article><h2 id="question"></h2><p id="details"></p><button id="cancel" class="active">Cancelar</button><button id="yes">Confirmar</button></article></div>
+<script>
+'use strict';
+const icons=/*ICON_DATA*/{}, labels=['Instalar','Actualizar','Retirar'], el=id=>document.getElementById(id);
+let state=null,busy=false,closed=false,pending=0,previous=0;
+function node(tag,text){const n=document.createElement(tag);n.textContent=text;return n}
+function paint(s){
+ state=s;const n=s.grid?8:4,p=Math.floor(s.cursor/n),r=s.rows[s.cursor],marked=s.rows.filter(x=>x.marked).length;
+ el('actions').textContent='';labels.forEach((v,i)=>{const a=node('button',v);if(i===s.mode)a.className='active';a.onclick=()=>send(200+i);el('actions').appendChild(a)});
+ el('pages').textContent=marked+' marcadas　 /　 Página '+(p+1)+' de '+Math.ceil(s.rows.length/n);
+ const box=el('cards');box.textContent='';box.className=s.grid?'':'list';
+ s.rows.forEach((v,i)=>{
+  if(Math.floor(i/n)!==p)return;
+  const card=node('button','');card.className='tile'+(i===s.cursor?' current':'')+(v.marked?' marked':'');
+  const top=node('span',''),title=node('strong',v.name);
+  if(icons[i]){const img=node('img','');img.src=icons[i];img.alt='';top.appendChild(img)}
+  else top.appendChild(node('i',['JL','PS','OR','BB','PG','PL','SH','RS','OD','PA','WI','HL','EM','FD'][i]));
+  title.appendChild(node('small',v.id||'ID sin verificar'));top.appendChild(title);card.appendChild(top);
+  card.appendChild(node('b',(v.marked?'✓  ':'')+v.status));card.onclick=()=>send(100+i);box.appendChild(card);
+ });
+ el('name').textContent=r.name;el('local').textContent='Instalada · '+r.local;el('review').textContent='Revisada · '+r.tag;
+ el('source').textContent='GitHub · '+(s.latest||'Sin consultar');el('path').textContent=r.path;el('notice').textContent=s.message;
+}
+function closeDialog(){pending=0;el('overlay').hidden=true}
+function choose(k){
+ if(!state||busy||closed||pending)return;
+ if(k===16384||k===256||k===512){
+  const mode=k===256?0:k===512?1:state.mode;
+  const any=state.rows.some(r=>r.marked);
+  let rows=state.rows.filter((r,i)=>k!==16384||(any?r.marked:i===state.cursor));
+  const ok=rows.filter(r=>r.allowed[mode]);
+  if(!ok.length||(mode===2&&rows.length!==ok.length)){el('notice').textContent='Sin cambios compatibles. Revisa la versión, la ubicación y las marcas.';return}
+  pending=k;el('question').textContent=labels[mode]+' · '+ok.map(r=>r.name).join(', ');
+  el('details').textContent=mode===2?'Se moverán los archivos verificados a una copia local en el mismo disco.':'Se descargará la versión previa 0.4.0 de EmuStore. Los datos adicionales se conservarán en la copia anterior.';
+  el('overlay').hidden=false;el('cancel').focus();return;
+ }
+ send(k)
+}
+async function send(k){
+ if(busy||closed||pending)return;busy=true;
+ if(k===8||k===16384||k===256||k===512)el('notice').textContent='Procesando…';
+ try{
+ const response=await fetch('/key/'+k,{method:'POST',headers:{'X-HKL-Menu':'1'},cache:'no-store'});
+ if(!response.ok)throw Error();
+ const s=await response.json();
+ if(s.closed){closed=true;el('notice').textContent='Stores cerrado. Ya puedes volver a PLM.';document.querySelectorAll('button').forEach(b=>b.disabled=true);return}
+ paint(s)
+ }catch(e){el('notice').textContent='Se perdió la conexión con Stores. Comprueba el estado antes de repetir la operación.'}
+ finally{busy=false}
+}
+function accept(){const k=pending;if(k){closeDialog();send(k)}}
+function key(k){
+ if(pending){if(k===8192)closeDialog();else if(k===32||k===128)(document.activeElement===el('yes')?el('cancel'):el('yes')).focus();else if(k===16384){if(document.activeElement===el('yes'))accept();else closeDialog()}return}
+ choose(k)
+}
+el('cancel').onclick=closeDialog;el('yes').onclick=accept;
+document.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>choose(+b.dataset.k));
+document.addEventListener('keydown',e=>{
+ const k={ArrowLeft:128,ArrowRight:32,ArrowUp:16,ArrowDown:64,Enter:16384,Escape:8192,Backspace:8192,Space:32768,KeyV:4096,KeyQ:1024,KeyE:2048}[e.code||e.key];
+ if(k){e.preventDefault();if(!e.repeat)key(k)}
+});
+function gamepad(){
+ try{const pad=navigator.getGamepads&&navigator.getGamepads()[0];let now=0;
+ if(pad)[16384,8192,32768,4096,1024,2048,256,512,0,8,0,0,16,64,128,32].forEach((m,i)=>{if(pad.buttons[i]&&pad.buttons[i].pressed)now|=m});
+ const down=now&~previous;previous=now;if(down&&!(down&(down-1)))key(down)}catch(e){}
+ if(!closed)requestAnimationFrame(gamepad)
+}
+send(0);gamepad();
+</script></html>

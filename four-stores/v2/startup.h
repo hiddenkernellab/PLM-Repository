@@ -17,7 +17,7 @@ static int present(int video,int index,void *buffer) {
     rc=sceVideoOutWaitVblank(video);
     return rc<0?report("V04 Sincronizar pantalla",rc):0;
 }
-static int session_menu(int video,void *mem) {
+static int session_menu(int video,void *mem,int user_init) {
     uint64_t attr[10]={0};
     void *buffers[2][4]={{mem},{(char*)mem+FRAME}};
     sceVideoOutSetBufferAttribute2(attr,UINT64_C(0x8000000022000000),0,1920,1080,0,0,0);
@@ -29,7 +29,7 @@ static int session_menu(int video,void *mem) {
     if(present(video,0,buffers[0][0])) return 1;
 
     int user=0;
-    int init=sceUserServiceInitialize(NULL);
+    int init=user_init;
     rc=sceUserServiceGetInitialUser(&user);
     if(rc<0) return report(init<0?"U01 Servicio de usuario":"U02 Usuario activo",init<0?init:rc);
     rc=scePadInit();
@@ -67,6 +67,12 @@ static int session_menu(int video,void *mem) {
 int main(void) {
     static Notice start={.message="HiddenKernel Stores 2.0.1 | Iniciando pantalla"};
     sceKernelSendNotificationRequest(0,&start,sizeof start,0);
+    int priority=256;
+    sceNetCtlInit();
+    int user_init=sceUserServiceInitialize(&priority);
+    if(browser_menu()) return 0;
+    static Notice fallback={.message="HiddenKernel Stores | Menú local no disponible. Probando vídeo."};
+    sceKernelSendNotificationRequest(0,&fallback,sizeof fallback,0);
     int video=sceVideoOutOpen(255,0,0,NULL);
     if(video<0) return report("V01 Abrir pantalla",video);
     int64_t phys=0;
@@ -74,7 +80,7 @@ int main(void) {
     int rc=sceKernelAllocateDirectMemory(0,sceKernelGetDirectMemorySize(),2*FRAME,0x200000,3,&phys);
     if(rc<0) {sceVideoOutClose(video);return report("M01 Reservar memoria",rc);}
     rc=sceKernelMapDirectMemory(&mem,2*FRAME,0x33,0,phys,0x200000);
-    int result=rc<0?report("M02 Mapear memoria",rc):session_menu(video,mem);
+    int result=rc<0?report("M02 Mapear memoria",rc):session_menu(video,mem,user_init);
     sceVideoOutClose(video);
     if(rc>=0) sceKernelMunmap(mem,2*FRAME);
     sceKernelReleaseDirectMemory(phys,2*FRAME);
