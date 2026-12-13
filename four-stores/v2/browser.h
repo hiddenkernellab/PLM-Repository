@@ -147,7 +147,7 @@ static int browser_menu(void) {
     if(server<0) return 0;
     struct sockaddr_in addr={0};
     addr.sin_family=AF_INET;
-    addr.sin_addr.s_addr=htonl(INADDR_LOOPBACK);
+    addr.sin_addr.s_addr=htonl(UINT32_C(0x7f000001))  /* 127.0.0.1 only, including SDKs without INADDR_LOOPBACK */;
     socklen_t len=sizeof addr;
     int active=0;
     if(bind(server,(struct sockaddr*)&addr,len) || listen(server,4) ||
