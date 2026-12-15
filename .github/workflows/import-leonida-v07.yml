@@ -1,0 +1,49 @@
+name: Importar Leonida v0.7 ES
+
+on:
+  push:
+    branches: [main]
+    paths: ["Leonida_v0.7_ES_auto_repo.zip"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: hiddenkernel-store-update
+  cancel-in-progress: false
+
+jobs:
+  importar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Validar paquete exacto y actualizar entrada existente
+        shell: bash
+        run: |
+          set -euo pipefail
+          ZIP=Leonida_v0.7_ES_auto_repo.zip
+          test -f "$ZIP"
+          echo "f041e6500f4b6564d92abe1d5c6a5d92ea4788afcbc114f428ab148237486d33  $ZIP" | sha256sum -c -
+          TEMP=$(mktemp -d)
+          unzip -j "$ZIP" LeonidaLoader_v0.6.elf language.json actualizar.py -d "$TEMP"
+          python3 "$TEMP/actualizar.py" "$PWD"
+          python3 - <<'PY'
+          import json, hashlib
+          from pathlib import Path
+          r=[r for r in json.loads(Path("payloads.json").read_text())["payloads"] if r["id"]=="leonida-menu"]
+          assert len(r)==1 and r[0]["version"]=="v0.7"
+          assert r[0]["filename"]=="LeonidaLoader_v0.6.elf"
+          assert hashlib.sha256(Path(r[0]["filename"]).read_bytes()).hexdigest()==r[0]["checksum"]=="66d92cf481ab1aad7da34d2df22a14305688c6c2a03c4ffec6c34c1cfe123183"
+          PY
+          git rm -- "$ZIP"
+          git add -- payloads.json LeonidaLoader_v0.6.elf
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Actualizar Leonida a v0.7 ES experimental sin cambiar identidad"
+          git push origin HEAD:main
