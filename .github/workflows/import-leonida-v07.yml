@@ -1,9 +1,9 @@
-name: Importar Leonida v0.7 ES
+name: Restaurar Leonida v0.7 original (revision HKL 1)
 
 on:
   push:
     branches: [main]
-    paths: ["Leonida_v0.7_ES_auto_repo.zip", ".github/workflows/import-leonida-v07.yml"]
+    paths: [".github/workflows/import-leonida-v07.yml"]
   workflow_dispatch:
 
 permissions:
@@ -14,7 +14,7 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  importar:
+  restaurar:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -23,55 +23,61 @@ jobs:
           ref: main
           fetch-depth: 0
 
-      - name: Validar paquete exacto y actualizar entrada existente
+      - name: Recuperar ELF original exacto y conservar traduccion separada
         shell: bash
         run: |
           set -euo pipefail
-          ZIP=Leonida_v0.7_ES_auto_repo.zip
-          test -f "$ZIP"
-          echo "f041e6500f4b6564d92abe1d5c6a5d92ea4788afcbc114f428ab148237486d33  $ZIP" | sha256sum -c -
-          TEMP=$(mktemp -d)
-          unzip -j "$ZIP" LeonidaLoader_v0.6.elf language.json actualizar.py -d "$TEMP"
-          python3 - "$TEMP" <<'PY'
-          import copy, hashlib, json, sys
+          python3 - <<'PY'
+          import copy, hashlib, json, struct
           from pathlib import Path
-          root = Path(sys.argv[1])
-          sha = lambda b: hashlib.sha256(b).hexdigest()
-          elf = (root / "LeonidaLoader_v0.6.elf").read_bytes()
-          lang = (root / "language.json").read_bytes()
-          assert elf.startswith(b"\x7fELF")
-          assert sha(elf) == "66d92cf481ab1aad7da34d2df22a14305688c6c2a03c4ffec6c34c1cfe123183"
-          assert sha(lang) == "fab58aa59ed60971cbcecc20782afd9e4685750eb9f5270244a846023089d972"
-          assert len([k for k in json.loads(lang) if not k.startswith("_")]) == 3964
+          digest = lambda b: hashlib.sha256(b).hexdigest()
           manifest = Path("payloads.json")
           old = json.loads(manifest.read_text(encoding="utf-8"))
           data = copy.deepcopy(old)
-          rows = data["payloads"]
-          ids = [r["id"] for r in rows]
+          ids = [r["id"] for r in data["payloads"]]
           assert len(ids) == len(set(ids)) and ids.count("leonida-menu") == 1
           i = ids.index("leonida-menu")
-          r = rows[i]
+          r = data["payloads"][i]
+          path = Path("LeonidaLoader_v0.6.elf")
           base = "https://raw.githubusercontent.com/hiddenkernellab/PLM-Repository/main/LeonidaLoader_v0.6.elf"
-          assert r["version"] == "v0.6"
+          assert r["filename"] == path.name and r["url"] == r["source_direct"] == base
           assert r["name"] == "Leonida Menu (GTA VI)" and r["icon_key"] == "leonida-menu"
-          assert r["filename"] == "LeonidaLoader_v0.6.elf" and r["url"] == r["source_direct"] == base
-          target = Path(r["filename"])
-          assert sha(target.read_bytes()) == r["checksum"], "El ELF anterior no coincide con el catalogo"
-          r.update(version="v0.7", checksum=sha(elf), last_update="2026-12-15",
-                   description="IMPORTANTE: REQUIERE PS5DEBUG-NG ANTES DE INICIAR LEONIDA. NO AUTOCARGAR. Requiere cargador ELF. Ejecutar desde el menú de PS5 o la pantalla de título antes de entrar al modo historia para Close game fix. GTA VI 01.002.001. Incluye VI2GETHER experimental, garaje ampliado y nuevas funciones de personalización. Traducción castellana integrada: instala language.json cuando el cargador lee el idioma por primera vez en cada ejecución. Modificación binaria experimental, validada localmente, sin prueba física en PS5. Evitar parches equivalentes simultáneos.")
-          # Scoped validation: compare the full catalog, allowing only four metadata fields on this exact row.
+          raw = path.read_bytes()
+          official = "8a7cc4e7c699fc5e37c3a34ff84a8e329d000f04d2433672d8604b1e12a035b9"
+          if r["version"] == "v0.7.1" and r["checksum"] == digest(raw) == official:
+              print("Ya restaurado")
+              raise SystemExit(0)
+          assert r["version"] == "v0.7"
+          assert digest(raw) == r["checksum"] == "66d92cf481ab1aad7da34d2df22a14305688c6c2a03c4ffec6c34c1cfe123183"
+          lang = raw[0x18fc000:]
+          assert len(lang) == 176285
+          assert digest(lang) == "fab58aa59ed60971cbcecc20782afd9e4685750eb9f5270244a846023089d972"
+          assert len([k for k in json.loads(lang) if not k.startswith("_")]) == 3964
+          b = bytearray(raw[:26195720])
+          struct.pack_into("<H", b, 56, 4)
+          b[64+4*56:64+5*56] = bytes(56)
+          struct.pack_into("<QQ", b, 64+32, 0x7f89d1, 0x7f89d1)
+          b[0x304eb:0x304f0] = bytes.fromhex("e8a0290000")
+          b[0x7fc9e0:0x7fc9e0+191] = bytes(191)
+          shoff = struct.unpack_from("<Q", b, 40)[0]
+          struct.pack_into("<Q", b, shoff+64+32, 0x7f89d1)
+          assert digest(b) == official, "No coincide con ELF original"
+          r.update(version="v0.7.1", checksum=official, last_update="2026-12-15",
+                   description="Revision de distribucion HiddenKernel 1 del Leonida oficial v0.7 (NO es una nueva version del autor). ELF original sin modificar, SHA-256 verificado. Corrige el paquete experimental que daba error 500 al iniciar. Traduccion castellana v0.7 disponible por separado en leonida/language.json del repositorio; copiar a /data/leonida/lang/language.json. REQUIERE PS5DEBUG-NG antes de iniciar. NO AUTOCARGAR. GTA VI 01.002.001. Arranque en consola pendiente de verificar.")
           check = copy.deepcopy(data)
           for key in ("version", "checksum", "last_update", "description"):
               check["payloads"][i][key] = old["payloads"][i][key]
-          assert check == old, "Cambio ajeno a la actualizacion de Leonida"
-          target.write_bytes(elf)
-          assert sha(target.read_bytes()) == r["checksum"]
+          assert check == old
+          path.write_bytes(b)
+          dest = Path("leonida/language.json")
+          dest.parent.mkdir(exist_ok=True)
+          dest.write_bytes(lang)
           manifest.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-          print("Leonida v0.7: identidad conservada, checksum verificado, resto del catalogo intacto")
+          print("ELF original exacto recuperado; traduccion separada; identidad conservada")
           PY
-          git rm -- "$ZIP"
-          git add -- payloads.json LeonidaLoader_v0.6.elf
+          git add -- payloads.json LeonidaLoader_v0.6.elf leonida/language.json
+          if git diff --cached --quiet; then exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "Actualizar Leonida a v0.7 ES experimental sin cambiar identidad"
+          git commit -m "Restaurar Leonida oficial v0.7 tras error 500; revision HKL 1"
           git push origin HEAD:main
