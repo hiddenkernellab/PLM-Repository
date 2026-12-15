@@ -22,9 +22,9 @@ PINNED = {
     },
     "leonida-menu": {
         "name": "Leonida Menu (GTA VI)",
-        "filename": "LeonidaLoader_v0.6.elf",
-        "url": "https://raw.githubusercontent.com/hiddenkernellab/PLM-Repository/main/LeonidaLoader_v0.6.elf",
-        "source_direct": "https://raw.githubusercontent.com/hiddenkernellab/PLM-Repository/main/LeonidaLoader_v0.6.elf",
+        "filename": "LeonidaLoader_v0.7.elf",
+        "url": "https://raw.githubusercontent.com/hiddenkernellab/PLM-Repository/main/LeonidaLoader_v0.7.elf",
+        "source_direct": "https://raw.githubusercontent.com/hiddenkernellab/PLM-Repository/main/LeonidaLoader_v0.7.elf",
         "icon_key": "leonida-menu",
     },
 }
@@ -92,6 +92,19 @@ def validate(current, previous=None):
                     and before[ident].get("url") == before[ident].get("source_direct") == old_url
                     and rows[ident].get("version") == "2.0.1"
                     and rows[ident].get("checksum") == "5dfb2dc83e1c8c1badfacf774d999b8b309497441f361dcfcf435591b4dc1078"
+                )
+            # Reviewed one-time migration: same verified official ELF, original filename.
+            if ident == "leonida-menu":
+                old_url = "https://raw.githubusercontent.com/hiddenkernellab/PLM-Repository/main/LeonidaLoader_v0.6.elf"
+                new_url = "https://raw.githubusercontent.com/hiddenkernellab/PLM-Repository/main/LeonidaLoader_v0.7.elf"
+                release_update = (
+                    before[ident].get("version") == "v0.7.1"
+                    and rows[ident].get("version") == "v0.7.2"
+                    and before[ident].get("checksum") == rows[ident].get("checksum") == "8a7cc4e7c699fc5e37c3a34ff84a8e329d000f04d2433672d8604b1e12a035b9"
+                    and before[ident].get("filename") == "LeonidaLoader_v0.6.elf"
+                    and rows[ident].get("filename") == "LeonidaLoader_v0.7.elf"
+                    and before[ident].get("url") == before[ident].get("source_direct") == old_url
+                    and rows[ident].get("url") == rows[ident].get("source_direct") == new_url
                 )
             for field in FIELDS:
                 if before[ident].get(field) != rows[ident].get(field):

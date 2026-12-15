@@ -329,15 +329,15 @@
       "id": "leonida-menu",
       "icon_key": "leonida-menu",
       "name": "Leonida Menu (GTA VI)",
-      "filename": "LeonidaLoader_v0.6.elf",
-      "version": "v0.7.1",
-      "source": "https://github.com/hiddenkernellab/PLM-Repository/blob/main/LeonidaLoader_v0.6.elf",
-      "url": "https://raw.githubusercontent.com/hiddenkernellab/PLM-Repository/main/LeonidaLoader_v0.6.elf",
-      "source_direct": "https://raw.githubusercontent.com/hiddenkernellab/PLM-Repository/main/LeonidaLoader_v0.6.elf",
+      "filename": "LeonidaLoader_v0.7.elf",
+      "version": "v0.7.2",
+      "source": "https://github.com/hiddenkernellab/PLM-Repository/blob/main/LeonidaLoader_v0.7.elf",
+      "url": "https://raw.githubusercontent.com/hiddenkernellab/PLM-Repository/main/LeonidaLoader_v0.7.elf",
+      "source_direct": "https://raw.githubusercontent.com/hiddenkernellab/PLM-Repository/main/LeonidaLoader_v0.7.elf",
       "checksum": "8a7cc4e7c699fc5e37c3a34ff84a8e329d000f04d2433672d8604b1e12a035b9",
       "last_update": "2026-12-15",
       "category": "TRUCOS / PARTIDAS",
-      "description": "Revision de distribucion HiddenKernel 1 del Leonida oficial v0.7 (NO es una nueva version del autor). ELF original sin modificar, SHA-256 verificado. Corrige el paquete experimental que daba error 500 al iniciar. Traduccion castellana v0.7 disponible por separado en leonida/language.json del repositorio; copiar a /data/leonida/lang/language.json. REQUIERE PS5DEBUG-NG antes de iniciar. NO AUTOCARGAR. GTA VI 01.002.001. Arranque en consola pendiente de verificar."
+      "description": "Revision de distribucion HiddenKernel 2: Leonida oficial v0.7, ELF original sin modificar y con nombre original. Misma entrada PLM; nueva ruta de descarga y version de catalogo para reinstalacion. SHA-256 verificado. La revision no cambia el binario ni garantiza resolver el error 500 de lanzamiento. REQUIERE PS5DEBUG-NG antes de iniciar. NO AUTOCARGAR. GTA VI 01.002.001. Traduccion castellana por separado en leonida/language.json; copiar a /data/leonida/lang/language.json."
     },
     {
       "id": "ps5save",
