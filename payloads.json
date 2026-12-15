@@ -330,14 +330,14 @@
       "icon_key": "leonida-menu",
       "name": "Leonida Menu (GTA VI)",
       "filename": "LeonidaLoader_v0.6.elf",
-      "version": "v0.6",
+      "version": "v0.7",
       "source": "https://github.com/hiddenkernellab/PLM-Repository/blob/main/LeonidaLoader_v0.6.elf",
       "url": "https://raw.githubusercontent.com/hiddenkernellab/PLM-Repository/main/LeonidaLoader_v0.6.elf",
       "source_direct": "https://raw.githubusercontent.com/hiddenkernellab/PLM-Repository/main/LeonidaLoader_v0.6.elf",
-      "checksum": "c4024da2a8e6e1958fb61c83de31e1427ddce7d9740f81f20db515cd6a8dccf0",
-      "last_update": "2026-12-05",
+      "checksum": "66d92cf481ab1aad7da34d2df22a14305688c6c2a03c4ffec6c34c1cfe123183",
+      "last_update": "2026-12-15",
       "category": "TRUCOS / PARTIDAS",
-      "description": "IMPORTANTE: REQUIERE EJECUTAR PS5DEBUG-NG ANTES DE INICIAR LEONIDA. NO AUTOCARGAR. Requiere cargador ELF. Ejecutar Leonida desde el menú de PS5 o la pantalla de título ANTES de entrar en el modo historia para que funcione Close game fix. El loader v0.6 espera a PS5Debug si aún no está activo. Menú para el modo historia de GTA VI 01.002.001, loader 1.9; el autor indica pruebas en FW 11.40 y 13.42. Incluye ViceOnline experimental, monitor de rendimiento y corrección de cierre del juego. Copia de seguridad antes de modificar partidas. Evitar parches equivalentes simultáneos. Distribución manual desde ZIP recibido; actualizaciones revisadas individualmente. Sin prueba física propia."
+      "description": "IMPORTANTE: REQUIERE PS5DEBUG-NG ANTES DE INICIAR LEONIDA. NO AUTOCARGAR. Requiere cargador ELF. Ejecutar desde el menú de PS5 o la pantalla de título antes de entrar al modo historia para Close game fix. GTA VI 01.002.001. Incluye VI2GETHER experimental, garaje ampliado y nuevas funciones de personalización. Traducción castellana integrada: instala language.json cuando el cargador lee el idioma por primera vez en cada ejecución. Modificación binaria experimental, validada localmente, sin prueba física en PS5. Evitar parches equivalentes simultáneos."
     },
     {
       "id": "ps5save",
