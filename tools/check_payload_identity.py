@@ -16,8 +16,8 @@ PINNED = {
     "hiddenkernel-4stores": {
         "name": "HiddenKernel Stores",
         "filename": "HiddenKernel-4Stores.elf",
-        "url": "https://github.com/hiddenkernellab/PLM-Repository/releases/download/hiddenkernel-4stores-v2.0.1/HiddenKernel-4Stores.elf",
-        "source_direct": "https://github.com/hiddenkernellab/PLM-Repository/releases/download/hiddenkernel-4stores-v2.0.1/HiddenKernel-4Stores.elf",
+        "url": "https://github.com/hiddenkernellab/PLM-Repository/releases/download/hiddenkernel-4stores-v2.0.5/HiddenKernel-4Stores.elf",
+        "source_direct": "https://github.com/hiddenkernellab/PLM-Repository/releases/download/hiddenkernel-4stores-v2.0.5/HiddenKernel-4Stores.elf",
         "icon_key": "hiddenkernel-4stores",
     },
     "leonida-menu": {
