@@ -4,12 +4,14 @@ on:
     paths:
       - 'four-stores/src/selection.h'
       - 'tools/check_payload_identity.py'
+      - 'tools/test_catalog_identity_regression.py'
       - 'payloads.json'
       - '.github/workflows/check-store-selection.yml'
   pull_request:
     paths:
       - 'four-stores/src/selection.h'
       - 'tools/check_payload_identity.py'
+      - 'tools/test_catalog_identity_regression.py'
       - 'payloads.json'
       - '.github/workflows/check-store-selection.yml'
 permissions:
@@ -27,6 +29,7 @@ jobs:
         run: |
           set -eu
           python3 tools/check_payload_identity.py payloads.json
+          python3 tools/test_catalog_identity_regression.py
           if [ -n "$BASE_SHA" ] && git cat-file -e "$BASE_SHA:payloads.json" 2>/dev/null; then
             git show "$BASE_SHA:payloads.json" > /tmp/previous-payloads.json
             python3 tools/check_payload_identity.py payloads.json /tmp/previous-payloads.json

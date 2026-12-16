@@ -106,9 +106,31 @@ def validate(current, previous=None):
                     and before[ident].get("url") == before[ident].get("source_direct") == old_url
                     and rows[ident].get("url") == rows[ident].get("source_direct") == new_url
                 )
+            # KStuff-NG uses an exact version token in its display name.
+            # Never allow a different product name or an unverified release path.
+            kstuff_version_label = (
+                ident == 'kstuff-ng' and release_update
+                and before[ident].get('source') == 'https://github.com/EchoStretch/kstuff-ng/releases'
+                and before[ident].get('name') == f"KStuff-NG {before[ident]['version']} EXPERIMENTAL"
+                and rows[ident].get('name') == f"KStuff-NG {rows[ident]['version']} EXPERIMENTAL"
+            )
+            # Reviewed one-time repair of the boot-test icon collision. IDs,
+            # version, checksum and all other identity fields remain unchanged.
+            boot_icon_repair = (
+                ident == 'hiddenkernel-boot-test'
+                and before[ident].get('icon_key') == 'hiddenkernel-4stores'
+                and rows[ident].get('icon_key') == ident
+                and before.get('hiddenkernel-4stores', {}).get('icon_key') == 'hiddenkernel-4stores'
+                and rows.get('hiddenkernel-4stores', {}).get('icon_key') == 'hiddenkernel-4stores'
+                and all(before[ident].get(f) == rows[ident].get(f) for f in (*FIELDS, 'version', 'checksum') if f != 'icon_key')
+            )
             for field in FIELDS:
                 if before[ident].get(field) != rows[ident].get(field):
                     if release_update and field in ('filename', 'url', 'source_direct'):
+                        continue
+                    if field == 'name' and kstuff_version_label:
+                        continue
+                    if field == 'icon_key' and boot_icon_repair:
                         continue
                     raise ValueError(f"Identity changed: {ident}.{field}")
         # Detect a new ID reusing an existing filename, URL or icon key.
