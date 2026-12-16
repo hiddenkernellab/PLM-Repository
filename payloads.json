@@ -18,16 +18,16 @@
     {
       "id": "kstuff-ng",
       "icon_key": "kstuff-ng",
-      "name": "KStuff-NG v1.04 EXPERIMENTAL",
+      "name": "KStuff-NG v1.05 EXPERIMENTAL",
       "filename": "kstuff.elf",
-      "version": "v1.04",
+      "version": "v1.05",
       "category": "ESENCIALES",
       "source": "https://github.com/EchoStretch/kstuff-ng/releases",
-      "url": "https://github.com/EchoStretch/kstuff-ng/releases/download/v1.04/kstuff.elf",
-      "source_direct": "https://github.com/EchoStretch/kstuff-ng/releases/download/v1.04/kstuff.elf",
-      "checksum": "e026e08c000faba8a9efc22e37380f689f4978133ed2bfaff7f2f7d863bb0d00",
-      "last_update": "2026-12-04",
-      "description": "Rama independiente BETA. No combinar con otro KStuff o HEN que lo incluya. NO AUTOCARGAR. Sin prueba física propia."
+      "url": "https://github.com/EchoStretch/kstuff-ng/releases/download/v1.05/kstuff.elf",
+      "source_direct": "https://github.com/EchoStretch/kstuff-ng/releases/download/v1.05/kstuff.elf",
+      "checksum": "9eaf97eb17fe570ae8d30d553ff4b980252304ee06826070a5c565245e20bdcf",
+      "last_update": "2026-12-16",
+      "description": "Release oficial de EchoStretch. Compatibilidad FW 1.00-13.60 declarada; mejoras verificadas por el autor en 4.03 y 13.60. Menor carga de CPU, mejoras de reposo y estabilidad. Sin prueba física propia en 7.20/11.40/11.60. No combinar con otro KStuff o HEN que lo incluya. NO AUTOCARGAR."
     },
     {
       "name": "nanoDNS",
@@ -519,7 +519,7 @@
       "last_update": "2026-12-13",
       "category": "UTILIDADES",
       "checksum": "629d0d01315bcfe8ca7536ce2a5fb1e1e7a4d3d4f353b12ee6b7f355d7675515",
-      "icon_key": "hiddenkernel-4stores",
+      "icon_key": "hiddenkernel-boot-test",
       "details_url": "https://github.com/hiddenkernellab/PLM-Repository/releases/tag/hiddenkernel-boot-test-v1.0.0",
       "author": "HiddenKernelLab"
     }

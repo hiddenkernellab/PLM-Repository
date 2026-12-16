@@ -493,6 +493,11 @@ def clean_description(item):
         d = ('Simula localmente el estado de inicio de sesión para una cuenta activada offline; no conecta realmente a PSN. Proyecto trasladado a Forgejo: https://git.etawen.dev/earthonion/np-fake-signin/. Reinicio necesario según documentación del autor; usar sólo si se necesita. No autocargar.')
     elif ident == 'pldmgr-install-update':
         d = ('Instalador experimental propio de Payload Manager. La v0.1.1-beta puede sustituir autoload.txt: guardar copia antes de usar.' if version == 'v0.1.1-beta' else 'Instalador propio de Payload Manager: SHA-256 oficial, conserva autoload y diagnostica errores de conexión. Beta pendiente de validación física; no autocargar.')
+    elif ident == 'kstuff-ng':
+        item['name'] = f'KStuff-NG {version} EXPERIMENTAL'
+        if version != 'v1.05' and 'Release oficial de EchoStretch.' in d:
+            d = ('KStuff-NG de EchoStretch. Consultar notas oficiales de la versión actual y compatibilidad. '
+                 'Sin prueba física propia. No combinar con otro KStuff o HEN que lo incluya. NO AUTOCARGAR.')
     elif ident == 'kstuff-lite':
         d = ('KStuff Lite de EchoStretch. v1.11: firmware 1.00-13.60 declarado por el autor; '
              'no equivale a compatibilidad universal de aplicaciones. BETA. '
@@ -754,6 +759,12 @@ def transform_base(catalog, icon_data, offline=False, *, refresh_item=None):
         if not offline and ident != 'vi-patch':
             x = (refresh_item or refresh)(x, cache)
         x.setdefault('icon_key', ident)
+        # Migrar únicamente el icono compartido antiguo de la prueba de arranque.
+        # Conservar los IDs de ambas aplicaciones y la imagen original de Stores.
+        if ident == 'hiddenkernel-boot-test' and x['icon_key'] == 'hiddenkernel-4stores':
+            x['icon_key'] = ident
+            if images.get('hiddenkernel-4stores') and not images.get(ident):
+                images[ident] = images['hiddenkernel-4stores']
         clean_description(x)
         entries[ident] = x
     order = {c:i for i,c in enumerate(CATEGORIES)}
