@@ -340,6 +340,20 @@
       "description": "Revision de distribucion HiddenKernel 2: Leonida oficial v0.7, ELF original sin modificar y con nombre original. Misma entrada PLM; nueva ruta de descarga y version de catalogo para reinstalacion. SHA-256 verificado. La revision no cambia el binario ni garantiza resolver el error 500 de lanzamiento. REQUIERE PS5DEBUG-NG antes de iniciar. NO AUTOCARGAR. GTA VI 01.002.001. Traduccion castellana por separado en leonida/language.json; copiar a /data/leonida/lang/language.json."
     },
     {
+      "id": "todo-en-uno-gta6",
+      "icon_key": "leonida-menu",
+      "name": "Todo en Uno GTA6",
+      "filename": "Todo-en-Uno-GTA6.elf",
+      "version": "v2026.12.18",
+      "source": "https://youtu.be/Ue6KkKf82qA",
+      "url": "https://raw.githubusercontent.com/hiddenkernellab/PLM-Repository/main/Todo-en-Uno-GTA6.elf",
+      "source_direct": "https://raw.githubusercontent.com/hiddenkernellab/PLM-Repository/main/Todo-en-Uno-GTA6.elf",
+      "checksum": "6c3a7f4ea335751c99deb881f3d2ab2ffe4f2a994386ffa5616cb9cca47777ed",
+      "last_update": "2026-12-18",
+      "category": "TRUCOS / PARTIDAS",
+      "description": "LenonART. Leonida v0.7, Frame Gen NEXT y Miami YTRadio o radio local GTA6-FM. Lanzar antes de abrir GTA VI. No duplicar los componentes. Traducción de Leonida por separado. Versión de catálogo por fecha."
+    },
+    {
       "id": "ps5save",
       "icon_key": "ps5save",
       "name": "PS5Save v4 EXPERIMENTAL",
