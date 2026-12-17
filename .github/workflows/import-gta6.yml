@@ -1,0 +1,25 @@
+name: Publicar Todo en Uno GTA6
+on:
+  push:
+    branches: [import/gta6-6c3a7f4e]
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - run: |
+          set -eo pipefail
+          test "$(git hash-object payloads.json)" = "15c2b29e48f08523812cffad3b93440c70473231"
+          git fetch --depth=1 origin "$GITHUB_SHA"
+          for i in {0..8}; do git show "$GITHUB_SHA:bundle/part$i"; done | gzip -dc > Todo-en-Uno-GTA6.elf
+          echo "6c3a7f4ea335751c99deb881f3d2ab2ffe4f2a994386ffa5616cb9cca47777ed  Todo-en-Uno-GTA6.elf" | sha256sum -c -
+          git show "$GITHUB_SHA:bundle/catalog.json" > payloads.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f Todo-en-Uno-GTA6.elf payloads.json
+          git commit -m "Añadir Todo en Uno GTA6 de LenonART al catálogo PLM"
+          git push origin HEAD:main
