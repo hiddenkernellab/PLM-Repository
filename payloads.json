@@ -185,15 +185,15 @@
     },
     {
       "name": "ps5upload",
-      "filename": "ps5upload-13.1.39.elf",
-      "url": "https://github.com/phantomptr/ps5upload/releases/download/v13.1.39/ps5upload-13.1.39.elf",
+      "filename": "ps5upload-13.1.40.elf",
+      "url": "https://github.com/phantomptr/ps5upload/releases/download/v13.1.40/ps5upload-13.1.40.elf",
       "source": "https://github.com/phantomptr/ps5upload/releases",
-      "source_direct": "https://github.com/phantomptr/ps5upload/releases/download/v13.1.39/ps5upload-13.1.39.elf",
+      "source_direct": "https://github.com/phantomptr/ps5upload/releases/download/v13.1.40/ps5upload-13.1.40.elf",
       "description": "Servidor de transferencias y gestión remota: reanudación, extracción RAR y gestión de payloads. Usar versiones compatibles de cliente y helper. Desde v7.0.34 corrige problemas de mayúsculas/minúsculas; desde v7.1.13 incluye envío de ELF con confirmación explícita y mejoras SMB. Revisar cambios upstream.",
       "last_update": "2026-12-17",
-      "version": "v13.1.39",
+      "version": "v13.1.40",
       "category": "ARCHIVOS / RED",
-      "checksum": "6579c7f0d39c33751804cc71378ae682ab18b04349ce471f19efd8e524a17b94",
+      "checksum": "58f0f9e0da149c8b5da06101ad02e4eb885811a1ce27f6f5d87b85bd303118a6",
       "id": "ps5upload",
       "icon_key": "ps5upload"
     },
@@ -340,20 +340,6 @@
       "description": "Revision de distribucion HiddenKernel 2: Leonida oficial v0.7, ELF original sin modificar y con nombre original. Misma entrada PLM; nueva ruta de descarga y version de catalogo para reinstalacion. SHA-256 verificado. La revision no cambia el binario ni garantiza resolver el error 500 de lanzamiento. REQUIERE PS5DEBUG-NG antes de iniciar. NO AUTOCARGAR. GTA VI 01.002.001. Traduccion castellana por separado en leonida/language.json; copiar a /data/leonida/lang/language.json."
     },
     {
-      "id": "todo-en-uno-gta6",
-      "icon_key": "todo-en-uno-gta6",
-      "name": "Todo en Uno GTA6",
-      "filename": "Todo-en-Uno-GTA6.elf",
-      "version": "v2026.12.18",
-      "source": "https://youtu.be/Ue6KkKf82qA",
-      "url": "https://raw.githubusercontent.com/hiddenkernellab/PLM-Repository/main/Todo-en-Uno-GTA6.elf",
-      "source_direct": "https://raw.githubusercontent.com/hiddenkernellab/PLM-Repository/main/Todo-en-Uno-GTA6.elf",
-      "checksum": "6c3a7f4ea335751c99deb881f3d2ab2ffe4f2a994386ffa5616cb9cca47777ed",
-      "last_update": "2026-12-18",
-      "category": "TRUCOS / PARTIDAS",
-      "description": "LenonART. Leonida v0.7, Frame Gen NEXT y Miami YTRadio o radio local GTA6-FM. Lanzar antes de abrir GTA VI. No duplicar los componentes. Traducción de Leonida por separado. Versión de catálogo por fecha."
-    },
-    {
       "id": "ps5save",
       "icon_key": "ps5save",
       "name": "PS5Save v4 EXPERIMENTAL",
@@ -380,6 +366,20 @@
       "last_update": "2026-10-15",
       "category": "TRUCOS / PARTIDAS",
       "description": "Copias de partidas PS5 por USB/WebDAV y sincronizacion LAN. Panel web 8082. Edicion y sincronizacion avanzada experimentales; probar restauraciones antes de confiar en copias automaticas."
+    },
+    {
+      "id": "todo-en-uno-gta6",
+      "icon_key": "todo-en-uno-gta6",
+      "name": "Todo en Uno GTA6",
+      "filename": "Todo-en-Uno-GTA6.elf",
+      "version": "v2026.12.18",
+      "source": "https://youtu.be/Ue6KkKf82qA",
+      "url": "https://raw.githubusercontent.com/hiddenkernellab/PLM-Repository/main/Todo-en-Uno-GTA6.elf",
+      "source_direct": "https://raw.githubusercontent.com/hiddenkernellab/PLM-Repository/main/Todo-en-Uno-GTA6.elf",
+      "checksum": "6c3a7f4ea335751c99deb881f3d2ab2ffe4f2a994386ffa5616cb9cca47777ed",
+      "last_update": "2026-12-18",
+      "category": "TRUCOS / PARTIDAS",
+      "description": "LenonART. Leonida v0.7, Frame Gen NEXT y Miami YTRadio o radio local GTA6-FM. Lanzar antes de abrir GTA VI. No duplicar los componentes. Traducción de Leonida por separado. Versión de catálogo por fecha."
     },
     {
       "id": "vi-patch",
@@ -456,15 +456,15 @@
     {
       "id": "ps5-medic",
       "icon_key": "ps5-medic",
-      "name": "PS5 Medic v0.6.3 EXPERIMENTAL",
+      "name": "PS5 Medic v0.6.4 EXPERIMENTAL",
       "filename": "ps5medic-launcher.elf",
-      "version": "v0.6.3",
+      "version": "v0.6.4",
       "category": "UTILIDADES",
       "source": "https://github.com/strongt1me/ps5-medic-ui-tool/releases",
-      "url": "https://github.com/strongt1me/ps5-medic-ui-tool/releases/download/v0.6.3/ps5medic-launcher.elf",
-      "source_direct": "https://github.com/strongt1me/ps5-medic-ui-tool/releases/download/v0.6.3/ps5medic-launcher.elf",
-      "checksum": "8cb79439744606785a0100f4c4bdef15818bd88d806dee4ad132d97664b19fa4",
-      "last_update": "2026-12-01",
+      "url": "https://github.com/strongt1me/ps5-medic-ui-tool/releases/download/v0.6.4/ps5medic-launcher.elf",
+      "source_direct": "https://github.com/strongt1me/ps5-medic-ui-tool/releases/download/v0.6.4/ps5medic-launcher.elf",
+      "checksum": "9c6e01811d49a2827b9a82e0103e9a5a82e94ff62b69cca969358bf3f406a8a4",
+      "last_update": "2026-12-17",
       "description": "Instalador de la aplicacion de diagnostico y comprobacion del sistema, con informes y reparaciones reversibles. Castellano. El autor documenta pruebas limitadas en 12.00; consultar dependencias y hacer copia antes de reparar. NO AUTOCARGAR. Sin prueba física propia. EN VIGILANCIA: revisar compatibilidad y estabilidad antes de recomendar; no autocargar sin prueba."
     },
     {
