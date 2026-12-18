@@ -25,6 +25,14 @@ class IdentityRegression(unittest.TestCase):
         row["name"] = "Different product"
         with self.assertRaises(ValueError):
             validate(new, before)
+    def test_unique_catalog_icons(self):
+        owners = {}
+        for row in self.current["payloads"]:
+            key = row["icon_key"]
+            self.assertTrue(key, row["id"])
+            self.assertNotIn(key, owners, f"{row['id']} shares {key} with {owners.get(key)}")
+            owners[key] = row["id"]
+
     def test_boot_icon_repair(self):
         before = copy.deepcopy(self.current)
         self.row(before, "hiddenkernel-boot-test")["icon_key"] = "hiddenkernel-4stores"
