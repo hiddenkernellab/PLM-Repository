@@ -7,6 +7,8 @@ on:
     branches:
       - main
     paths:
+      - "payloads.json"
+      - "icons.json"
       - "actualizador.py"
       - "actualizador_pkg.py"
       - "payloads/fpkg-tests/**"
