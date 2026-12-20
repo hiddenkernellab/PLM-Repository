@@ -1,3 +1,11 @@
+# HiddenKernel Stores 2.0.6-dev · Prueba de inicio
+
+Esta revisión de desarrollo sirve el menú local mientras el navegador se abre en un hilo independiente. No registra ni modifica el icono de Multimedia. Solo escucha en la propia consola. No cambia el catálogo ni los permisos de instalación. El cierre espera a que termine la llamada al navegador.
+
+En /data/hiddenkernel-stores-startup.log, comprobar «main entered 2.0.6-dev», «HTTP listening», «browser thread», «browser launch begin», «HTTP first connection», «menu initialized» y «browser launch returned». El orden de los avisos del navegador y del servidor puede variar. No se requiere instalar ni eliminar aplicaciones para comprobar el arranque. Si no hay un registro nuevo, no se puede descartar un problema del cargador o de escritura del registro.
+
+La prueba launch_test.c usa una apertura síncrona simulada en Linux que espera el HTML y solicita el estado del menú antes de cerrar. La 2.0.5 agotaba el tiempo en este supuesto. Pendiente de prueba física. Las notas siguientes describen la versión anterior.
+
 # HiddenKernel Stores 2.0.5 · Web local
 
 **Escritura experimental. Compatibilidad con el cargador PLM sin verificar. No usar en una consola de producción.** Se mantiene el ID de catálogo `hiddenkernel-4stores`. La versión 2.0 publicada no mostraba avisos de inicio.

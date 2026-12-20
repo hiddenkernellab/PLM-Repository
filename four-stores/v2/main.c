@@ -96,7 +96,6 @@ int main(void) {
 }
 #else
 #include "web_startup.h"
-#include "shortcut.h"
 #include "browser.h"
 int main(void) {
     web_begin();

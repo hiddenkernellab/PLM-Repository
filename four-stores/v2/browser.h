@@ -141,6 +141,16 @@ reject:
 #ifndef HKL_BROWSER_TEST
 extern int sceSystemServiceLaunchWebBrowser(const char *);
 extern int sceNetCtlInit(void);
+#include <pthread.h>
+/* The system browser may wait for HTTP before returning. Keep the accept
+ * loop independent. Only authority (already initialized) is shared. */
+static void *open_local_menu(void *arg) {
+    web_trace("browser launch begin",0,0);
+    int rc=sceSystemServiceLaunchWebBrowser((const char *)arg);
+    web_trace("browser launch returned",rc,0);
+    if(rc) web_notice("HiddenKernel Stores | Abre http://127.0.0.1:8846/ en la consola");
+    return NULL;
+}
 #endif
 static int browser_menu(void) {
     int server=socket(AF_INET,SOCK_STREAM,0);
@@ -159,6 +169,8 @@ static int browser_menu(void) {
     #endif
     socklen_t len=sizeof addr;
     int active=0;
+    int reuse=1;
+    setsockopt(server,SOL_SOCKET,SO_REUSEADDR,&reuse,sizeof reuse);
     if(bind(server,(struct sockaddr*)&addr,len) || listen(server,4) ||
        getsockname(server,(struct sockaddr*)&addr,&len)) {
 #ifndef HKL_BROWSER_TEST
@@ -173,16 +185,13 @@ static int browser_menu(void) {
     puts(url);fflush(stdout);
 #else
     web_trace("HTTP listening on 127.0.0.1:8846",0,0);
-    web_notice("HiddenKernel Stores 2.0.5 | http://127.0.0.1:8846/");
-    int launch_rc=sceSystemServiceLaunchWebBrowser(url);
-    web_trace("browser launch",launch_rc,0);
+    web_notice("HiddenKernel Stores 2.0.6-dev | http://127.0.0.1:8846/");
+    pthread_t opener;
+    int launch_rc=pthread_create(&opener,NULL,open_local_menu,url);
+    web_trace("browser thread",launch_rc,0);
     if(launch_rc) web_notice("HiddenKernel Stores | Abre http://127.0.0.1:8846/ en la consola");
-    int shortcut_rc=register_shortcut();
-    web_trace("Multimedia shortcut registration",shortcut_rc,0);
-    if(shortcut_rc){
-        char msg[160];snprintf(msg,sizeof msg,"HiddenKernel Stores | Icono no registrado (0x%08X)",(unsigned)shortcut_rc);
-        web_notice(msg);
-    }else web_notice("HiddenKernel Stores | Acceso Multimedia registrado");
+    /* This diagnostic build does not register or change a Multimedia icon. */
+    int first_request=1;
 #endif
 #ifdef HKL_BROWSER_TEST
     time_t expiry=time(NULL)+18;
@@ -198,7 +207,13 @@ static int browser_menu(void) {
         if(!rc)continue;
         int fd=accept(server,NULL,NULL);
         if(fd<0)continue;
+#ifndef HKL_BROWSER_TEST
+        if(first_request){web_trace("HTTP first connection",0,0);first_request=0;}
+#endif
         int state=request_menu(fd,active);
+#ifndef HKL_BROWSER_TEST
+        if(!active && state==1) web_trace("menu initialized",0,0);
+#endif
         close(fd);
         if(state==2)break;
         if(state==1){active=1;
@@ -207,8 +222,14 @@ static int browser_menu(void) {
 #endif
         }
     }
-done:
     close(server);
+#ifndef HKL_BROWSER_TEST
+    /* Do not unload the application while the browser call is running. */
+    if(!launch_rc) pthread_join(opener,NULL);
+#endif
     if(active && online)net_close();
     return active;
+done:
+    close(server);
+    return 0;
 }

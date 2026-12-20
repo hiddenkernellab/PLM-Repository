@@ -18,6 +18,9 @@ cc -std=c11 -O2 -Wall -Werror startup_test.c -o "$d/startup"
 cc -std=c11 -O2 -Wall -Wextra -Werror tests.c -lz -o "$d/test"
 (cd "$d" && ./test)
 python3 gen_asset.py /etc/ssl/certs/ca-certificates.crt assets_cacert_pem.h hk_cacert_pem
+cc -std=c11 -O1 -Wall -Wextra -Werror -Wno-unused-function launch_test.c -pthread -lcurl -lz -o "$d/launch"
+mkdir "$d/launch-root"
+(cd "$d/launch-root" && mkdir mnt && ../launch && ../launch)
 cc -std=c11 -O2 -Wall -Wextra -DPREVIEW main.c -lz -lcurl -o "$d/preview"
 (cd "$d" && ./preview && test -s grid.raw && test -s list.raw)
 if [ -n "${PREVIEW_DIR:-}" ]; then

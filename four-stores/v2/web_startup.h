@@ -12,9 +12,9 @@ static void web_trace(const char *stage,int rc,int reset) {
 }
 /* No stdio or allocation before the first visible sign of life. */
 static void web_begin(void) {
-    static WebNotice first={.message="HiddenKernel Stores 2.0.5 | Iniciando servidor web"};
+    static WebNotice first={.message="HiddenKernel Stores 2.0.6-dev | Iniciando servidor web"};
     int rc=sceKernelSendNotificationRequest(0,&first,sizeof first,0);
-    web_trace("main entered 2.0.5",0,1);
+    web_trace("main entered 2.0.6-dev",0,1);
     web_trace("notification",rc,0);
 }
 static void web_notice(const char *msg){
