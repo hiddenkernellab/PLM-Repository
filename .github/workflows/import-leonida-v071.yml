@@ -1,0 +1,58 @@
+name: Importar Leonida oficial v0.7.1
+on:
+  push:
+    branches: [hkl-leonida-v071-import]
+permissions:
+  contents: write
+concurrency:
+  group: hiddenkernel-store-update
+  cancel-in-progress: false
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Verificar ELF y aplicar solo la entrada Leonida a main
+        shell: bash
+        run: |
+          set -euo pipefail
+          temp="$(mktemp -d)"
+          cat .leonida-import/elf.gz.part0 .leonida-import/elf.gz.part1 | gzip -dc > "$temp/LeonidaLoader_v0.7.1.elf"
+          echo "c9742632003c7fa05a2c5fd17c2bd7265b35b3653144b91c15c639babd41abbc  $temp/LeonidaLoader_v0.7.1.elf" | sha256sum -c
+          test "$(wc -c < "$temp/LeonidaLoader_v0.7.1.elf")" = 35256624
+          test "$(git hash-object "$temp/LeonidaLoader_v0.7.1.elf")" = fe21a7c608707549967e801360cc5fd31cf6d271
+          cp payloads.json "$temp/new-catalog.json"
+          cp leonida/language.json "$temp/language.json"
+          git fetch origin main
+          git switch -C main origin/main
+          cp "$temp/LeonidaLoader_v0.7.1.elf" .
+          cp "$temp/language.json" leonida/language.json
+          python3 - "$temp/new-catalog.json" <<'PY'
+          import json, sys, hashlib
+          from pathlib import Path
+          p=Path("payloads.json")
+          old=json.loads(p.read_text(encoding="utf-8"))
+          candidate=json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
+          matches=[r for r in old["payloads"] if r["id"]=="leonida-menu"]
+          assert len(matches)==1
+          e=matches[0]
+          n=next(r for r in candidate["payloads"] if r["id"]=="leonida-menu")
+          assert e["name"]==n["name"] and e["icon_key"]==n["icon_key"]
+          assert e["version"] in ("v0.7.2","v7.1.1")
+          assert n["version"]=="v7.1.1"
+          assert hashlib.sha256(Path(n["filename"]).read_bytes()).hexdigest()==n["checksum"]
+          lang=json.loads(Path("leonida/language.json").read_text(encoding="utf-8"))
+          assert len([k for k in lang if not k.startswith("_")])==4240
+          assert all(v and len(v.encode("utf-8"))<=120 for k,v in lang.items() if not k.startswith("_"))
+          e.update(n)
+          p.write_text(json.dumps(old,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+          PY
+          git add -- LeonidaLoader_v0.7.1.elf payloads.json leonida/language.json
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Actualizar Leonida oficial v0.7.1 (catalogo HKL v7.1.1)"
+          git push origin HEAD:main
