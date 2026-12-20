@@ -1,4 +1,4 @@
-name: Publish HiddenKernel Stores 2.0.5 web build
+name: Publish HiddenKernel Stores 2.0.6 web build
 on:
   push:
     branches: [development/stores-v2]
@@ -13,9 +13,9 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
-      RUN_ID: '49171923090'
-      SOURCE: 'c02067c8c37f44ce6734129cd01614066a072dd2'
-      TAG: hiddenkernel-4stores-v2.0.5
+      RUN_ID: '50689660844'
+      SOURCE: '638177fa79f593797bc3706816d5e29b4bf89d14'
+      TAG: hiddenkernel-4stores-v2.0.6
     steps:
       - name: Require exact successful build and verify artifacts
         run: |
@@ -33,6 +33,7 @@ jobs:
           gh run download "$RUN_ID" -n HiddenKernel-Stores-2.0.5-web
           sha256sum -c SHA256SUMS
           DIGEST=$(sha256sum HiddenKernel-4Stores.elf | cut -d' ' -f1)
+          test "$DIGEST" = "eb94371d89a346e9673dca623d558157a48a6ecc662bbaaef881dcb106c045e1"
           unzip -t HiddenKernel-Stores-WebLauncher.zip
           unzip -p HiddenKernel-Stores-WebLauncher.zip homebrew/HiddenKernelStores/eboot.elf | sha256sum | grep -Fx "$DIGEST  -"
           echo "DIGEST=$DIGEST" >> "$GITHUB_ENV"
@@ -41,34 +42,9 @@ jobs:
           set -euo pipefail
           cat > notes.md <<'END'
           **Compilación experimental; funcionamiento físico en PS5 sin verificar. No configurar autoload.**
-          Primer aviso antes del registro de diagnóstico. Se solicita el navegador antes de registrar el icono. Se conserva el método de enlace de 2.0.4. Menú web local en 127.0.0.1:8846, sin dependencia de VideoOut. El servidor permanece activo si falla la apertura automática del navegador.
-          Intenta registrar un acceso propio en Multimedia mediante el servicio AppInstUtil existente, sin modificar privilegios. Si falla conserva el servidor local y registra el error. Incluye también el paquete de acceso websrv. El cargador debe iniciar el ELF. Las operaciones de gestión de tiendas no se amplían.
+          Diagnóstico 2.0.6-dev. El servidor atiende peticiones mientras se abre el navegador. Sin registro de icono de Multimedia. No amplía las tiendas instalables.
           END
-          gh release create "$TAG" --target "$GITHUB_SHA" --latest=false --title 'HiddenKernel Stores 2.0.5 · Aviso inicial y apertura web' --notes-file notes.md HiddenKernel-4Stores.elf SHA256SUMS README.md FONT-LICENSE preview/*.png HiddenKernel-Stores-WebLauncher.zip launcher-icon.png
+          gh release create "$TAG" --target "$GITHUB_SHA" --latest=false --title 'HiddenKernel Stores 2.0.6 · Arranque web de diagnóstico' --notes-file notes.md HiddenKernel-4Stores.elf SHA256SUMS README.md FONT-LICENSE preview/*.png HiddenKernel-Stores-WebLauncher.zip launcher-icon.png
           gh release download "$TAG" -p HiddenKernel-4Stores.elf -D verify
           echo "$DIGEST  verify/HiddenKernel-4Stores.elf" | sha256sum -c -
           gh release view "$TAG" --json isDraft,isPrerelease --jq '(.isDraft == false and .isPrerelease == false)' | grep -x true
-      - name: Register verified release in PLM
-        run: |
-          set -euo pipefail
-          gh api "repos/$GH_REPO/contents/payloads.json?ref=main" > current.json
-          python3 - <<'PY'
-          import base64, json, os
-          from pathlib import Path
-          current=json.loads(Path('current.json').read_text())
-          catalog=json.loads(base64.b64decode(current['content']))
-          entries=[x for x in catalog['payloads'] if x.get('id')=='hiddenkernel-4stores']
-          assert len(entries)==1
-          e=entries[0]
-          assert e['version']=='2.0.4' and e['checksum']=='f16548fa610b176025b217dade87afc19e239acd9f31237b5f13f79cb220244c', 'Catalog changed; refuse to overwrite'
-          url=f"https://github.com/{os.environ['GH_REPO']}/releases/download/{os.environ['TAG']}/HiddenKernel-4Stores.elf"
-          e.update(version='2.0.5',url=url,source_direct=url,
-              checksum=os.environ['DIGEST'],last_update='2026-12-13',
-              details_url=f"https://github.com/{os.environ['GH_REPO']}/releases/tag/{os.environ['TAG']}",
-              description='Experimental. Aviso antes del registro y apertura del navegador antes de crear el icono. Mismo método de enlace que 2.0.4. Sin verificar en consola. No activar autoload.')
-          content=base64.b64encode((json.dumps(catalog,ensure_ascii=False,indent=2)+'\n').encode()).decode()
-          Path('update.json').write_text(json.dumps(dict(message='Register HiddenKernel Stores 2.0.5 web ELF',content=content,sha=current['sha'],branch='main')))
-          PY
-          gh api --method PUT "repos/$GH_REPO/contents/payloads.json" --input update.json --jq '.commit.sha'
-          gh api "repos/$GH_REPO/contents/payloads.json?ref=main" --jq .content | base64 -d > registered.json
-          jq -e --arg digest "$DIGEST" --arg tag "$TAG" 'any(.payloads[]; .id == "hiddenkernel-4stores" and .version == "2.0.5" and .checksum == $digest and (.url | contains($tag)))' registered.json
