@@ -16,8 +16,8 @@ PINNED = {
     "hiddenkernel-4stores": {
         "name": "HiddenKernel Stores",
         "filename": "HiddenKernel-4Stores.elf",
-        "url": "https://github.com/hiddenkernellab/PLM-Repository/releases/download/hiddenkernel-4stores-v2.0.5/HiddenKernel-4Stores.elf",
-        "source_direct": "https://github.com/hiddenkernellab/PLM-Repository/releases/download/hiddenkernel-4stores-v2.0.5/HiddenKernel-4Stores.elf",
+        "url": "https://github.com/hiddenkernellab/PLM-Repository/releases/download/hiddenkernel-4stores-v2.0.6/HiddenKernel-4Stores.elf",
+        "source_direct": "https://github.com/hiddenkernellab/PLM-Repository/releases/download/hiddenkernel-4stores-v2.0.6/HiddenKernel-4Stores.elf",
         "icon_key": "hiddenkernel-4stores",
     },
     "leonida-menu": {
@@ -82,16 +82,15 @@ def validate(current, previous=None):
         before = index(previous)
         for ident in before.keys() & rows.keys():
             release_update = ident not in PINNED and versioned_release_update(before[ident], rows[ident])
-            # Only the reviewed Stores 2.0 -> 2.0.1 URL migration. The exact
-            # destination remains enforced by PINNED above.
+            # Only the verified Stores 2.0.5 -> 2.0.6 migration.
             if ident == "hiddenkernel-4stores":
-                old_url = "https://github.com/hiddenkernellab/PLM-Repository/releases/download/hiddenkernel-4stores-v2.0/HiddenKernel-4Stores.elf"
+                old_url = "https://github.com/hiddenkernellab/PLM-Repository/releases/download/hiddenkernel-4stores-v2.0.5/HiddenKernel-4Stores.elf"
                 release_update = (
-                    before[ident].get("version") == "2.0"
-                    and before[ident].get("checksum") == "b23570a6c9b62b17872415ae937f1ad99141ae467ae26752740ed92c5419473a"
+                    before[ident].get("version") == "2.0.5"
+                    and before[ident].get("checksum") == "d4d67db71c105b33d4105dffc7d2e5030af58a2a92af4d2a132e89af966b7f68"
                     and before[ident].get("url") == before[ident].get("source_direct") == old_url
-                    and rows[ident].get("version") == "2.0.1"
-                    and rows[ident].get("checksum") == "5dfb2dc83e1c8c1badfacf774d999b8b309497441f361dcfcf435591b4dc1078"
+                    and rows[ident].get("version") == "2.0.6"
+                    and rows[ident].get("checksum") == "eb94371d89a346e9673dca623d558157a48a6ecc662bbaaef881dcb106c045e1"
                 )
             # Reviewed one-time migration: same verified official ELF, original filename.
             if ident == "leonida-menu":
