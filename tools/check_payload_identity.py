@@ -106,6 +106,16 @@ def validate(current, previous=None):
                     and before[ident].get("url") == before[ident].get("source_direct") == old_url
                     and rows[ident].get("url") == rows[ident].get("source_direct") == new_url
                 )
+                # Repair the exact erroneous 0.7.1 filename migration; keep the pinned identity.
+                release_update = release_update or (
+                    before[ident].get("version") == "v7.1.1"
+                    and rows[ident].get("version") == "v7.1.2"
+                    and before[ident].get("checksum") == rows[ident].get("checksum") == "c9742632003c7fa05a2c5fd17c2bd7265b35b3653144b91c15c639babd41abbc"
+                    and before[ident].get("filename") == "LeonidaLoader_v0.7.1.elf"
+                    and rows[ident].get("filename") == "LeonidaLoader_v0.7.elf"
+                    and before[ident].get("url") == before[ident].get("source_direct") == "https://raw.githubusercontent.com/hiddenkernellab/PLM-Repository/main/LeonidaLoader_v0.7.1.elf"
+                    and rows[ident].get("url") == rows[ident].get("source_direct") == new_url
+                )
             # KStuff-NG uses an exact version token in its display name.
             # Never allow a different product name or an unverified release path.
             kstuff_version_label = (

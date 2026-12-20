@@ -329,15 +329,15 @@
       "id": "leonida-menu",
       "icon_key": "leonida-menu",
       "name": "Leonida Menu (GTA VI)",
-      "filename": "LeonidaLoader_v0.7.1.elf",
-      "version": "v7.1.1",
-      "source": "https://github.com/hiddenkernellab/PLM-Repository/blob/main/LeonidaLoader_v0.7.1.elf",
-      "url": "https://raw.githubusercontent.com/hiddenkernellab/PLM-Repository/main/LeonidaLoader_v0.7.1.elf",
-      "source_direct": "https://raw.githubusercontent.com/hiddenkernellab/PLM-Repository/main/LeonidaLoader_v0.7.1.elf",
+      "filename": "LeonidaLoader_v0.7.elf",
+      "version": "v7.1.2",
+      "source": "https://github.com/hiddenkernellab/PLM-Repository/blob/main/LeonidaLoader_v0.7.elf",
+      "url": "https://raw.githubusercontent.com/hiddenkernellab/PLM-Repository/main/LeonidaLoader_v0.7.elf",
+      "source_direct": "https://raw.githubusercontent.com/hiddenkernellab/PLM-Repository/main/LeonidaLoader_v0.7.elf",
       "checksum": "c9742632003c7fa05a2c5fd17c2bd7265b35b3653144b91c15c639babd41abbc",
       "last_update": "2026-12-20",
       "category": "TRUCOS / PARTIDAS",
-      "description": "Leonida oficial v0.7.1 (Loader 1.9), ELF original sin modificar. Version v7.1.1 solo de catalogo HKL para forzar actualizacion. Plugins Lua/Luau en modo historia, nuevo tema y mejoras de traduccion. REQUIERE PS5DEBUG-NG antes de iniciar. NO AUTOCARGAR. GTA VI 01.002.001. Traduccion castellana por separado en leonida/language.json; copiar a /data/leonida/lang/language.json. Sin prueba fisica propia."
+      "description": "Leonida oficial v0.7.1 (Loader 1.9), ELF original sin modificar. Version v7.1.2 solo de catalogo HKL: mantiene el nombre y la ruta historicos para forzar la actualizacion de la misma entrada. Plugins Lua/Luau en modo historia, nuevo tema y mejoras de traduccion. REQUIERE PS5DEBUG-NG antes de iniciar. NO AUTOCARGAR. GTA VI 01.002.001. Traduccion castellana por separado en leonida/language.json; copiar a /data/leonida/lang/language.json. Sin prueba fisica propia."
     },
     {
       "id": "ps5save",

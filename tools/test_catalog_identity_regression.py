@@ -25,6 +25,20 @@ class IdentityRegression(unittest.TestCase):
         row["name"] = "Different product"
         with self.assertRaises(ValueError):
             validate(new, before)
+    def test_leonida_exact_filename_repair(self):
+        new = copy.deepcopy(self.current)
+        before = copy.deepcopy(self.current)
+        old = self.row(before, "leonida-menu")
+        row = self.row(new, "leonida-menu")
+        digest = "c9742632003c7fa05a2c5fd17c2bd7265b35b3653144b91c15c639babd41abbc"
+        bad_url = "https://raw.githubusercontent.com/hiddenkernellab/PLM-Repository/main/LeonidaLoader_v0.7.1.elf"
+        old.update(version="v7.1.1", filename="LeonidaLoader_v0.7.1.elf", url=bad_url, source_direct=bad_url, checksum=digest)
+        row.update(version="v7.1.2", checksum=digest)
+        validate(new, before)
+        old["checksum"] = "0" * 64
+        with self.assertRaises(ValueError):
+            validate(new, before)
+
     def test_unique_catalog_icons(self):
         owners = {}
         for row in self.current["payloads"]:
