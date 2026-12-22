@@ -470,16 +470,16 @@
     {
       "id": "ps5-web-file-manager",
       "icon_key": "ps5-web-file-manager",
-      "name": "PS5 Web File Manager v1.17 EXPERIMENTAL",
-      "filename": "web-file-mgr-v1.17.elf",
-      "url": "https://github.com/owendswang/ps5-web-file-manager/releases/download/v1.17/web-file-mgr-v1.17.elf",
-      "source_direct": "https://github.com/owendswang/ps5-web-file-manager/releases/download/v1.17/web-file-mgr-v1.17.elf",
+      "name": "PS5 Web File Manager v1.18 EXPERIMENTAL",
+      "filename": "web-file-mgr-v1.18.elf",
+      "url": "https://github.com/owendswang/ps5-web-file-manager/releases/download/v1.18/web-file-mgr-v1.18.elf",
+      "source_direct": "https://github.com/owendswang/ps5-web-file-manager/releases/download/v1.18/web-file-mgr-v1.18.elf",
       "source": "https://github.com/owendswang/ps5-web-file-manager/releases",
       "description": "Gestor web de archivos de PS5: copiar, mover, borrar, permisos, editor de texto y acceso SMB/FTP/WebDAV. Servicio HTTP desde puerto 8888 o siguiente libre; instala acceso en pantalla multimedia. Lanzar solo cuando se necesite; no exponer a redes no confiables. NO AUTOCARGAR. Sin prueba física propia.",
-      "last_update": "2026-12-16",
-      "version": "v1.17",
+      "last_update": "2026-12-22",
+      "version": "v1.18",
       "category": "UTILIDADES",
-      "checksum": "0f15a7c4599b95f9e587ed72453b05dec117187dd6f2724c913d58050f2b0b06"
+      "checksum": "256cea35bffa7e3135561af3dab61e6aa258e91ecd6b6b41348e9a5f382cd9f8"
     },
     {
       "name": "Lapy JB Daemon",
