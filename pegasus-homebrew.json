@@ -107,13 +107,13 @@
     {
       "titleId": "SLIB00001",
       "title": "Spectrum Library",
-      "version": "2.0.0",
+      "version": "2.0.1",
       "description": "Biblioteca y gestor de contenido para PS5. Las versiones actuales incluyen soporte Homebrew PS5 y seleccion de contenido PS4/PS5. La funcion Homebrew requiere LegacyJB compatible o etaHEN con Jailbreak Legacy activado.",
       "downloadSource": "https://github.com/Phoenixx1202/Spectrum-Library",
       "downloadLinks": [
         {
           "name": "Descarga",
-          "url": "https://github.com/Phoenixx1202/Spectrum-Library/releases/download/2.0.0/Spectrum_Library_2.0.0.pkg"
+          "url": "https://github.com/Phoenixx1202/Spectrum-Library/releases/download/2.0.1/Spectrum_Library_2.0.1.pkg"
         }
       ],
       "sizeBytes": 120862966
