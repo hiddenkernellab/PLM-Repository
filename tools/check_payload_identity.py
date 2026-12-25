@@ -42,6 +42,14 @@ def versioned_release_update(old, new):
         return False
     prefix = f'https://github.com/{match.group(1)}/releases/download/'
     for row, version in ((old, old_version), (new, new_version)):
+        # The publisher tagged 1.7beta13b as 1.17beta13b. Bind this spelling
+        # to the verified asset, including when it becomes the baseline.
+        if (row.get('id') == 'shadowmountplus' and version == '1.7beta13b'
+                and source == 'https://github.com/drakmor/ShadowMountPlus/releases'):
+            if (row.get('filename') != 'shadowmountplus.elf'
+                    or row.get('checksum') != 'ae28a25402ffa3d11edf0de835aab052d2514ac7b1a4b0a50c38ddb853b5986e'):
+                return False
+            version = '1.17beta13b'
         url, direct = row.get('url'), row.get('source_direct')
         if not isinstance(url, str) or url != direct or not url.startswith(prefix + version + '/'):
             return False
