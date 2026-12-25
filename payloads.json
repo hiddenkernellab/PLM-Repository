@@ -63,7 +63,7 @@
       "url": "https://github.com/drakmor/ShadowMountPlus/releases/download/1.17beta13b/shadowmountplus.elf",
       "source": "https://github.com/drakmor/ShadowMountPlus/releases",
       "source_direct": "https://github.com/drakmor/ShadowMountPlus/releases/download/1.17beta13b/shadowmountplus.elf",
-      "description": "ShadowMountPlus 1.7beta13b, gestor de montaje y biblioteca para PS5. Desde 1.7beta12: migración de configuración a v2, perfiles separados, recuperación de montaje y mejoras de escaneo y M.2. Publicación oficial marcada Latest por Drakmor el 23/12/2026. Etiqueta upstream 1.17beta13b. Compatibilidad con FW 13.60 según la rama 1.7; sin prueba física propia. Beta: no confundir publicación con estabilidad. No ejecutar a la vez que Kraken Mount u otro gestor equivalente sin validación. No se ha demostrado incompatibilidad universal con KStuff; si hay KP, evitar repetir pruebas y no activar autoload. API LAN: sólo red de confianza. Hacer copia de seguridad antes de cambiar de versión.",
+      "description": "ShadowMountPlus 1.7beta13b, gestor de montaje y biblioteca para PS5. Desde 1.7beta12: migración de configuración a v2, perfiles separados, recuperación de montaje y mejoras de escaneo y M.2. Fuente oficial de Drakmor. Beta: no confundir publicación con estabilidad. No ejecutar a la vez que Kraken Mount u otro gestor equivalente sin validación. No se ha demostrado incompatibilidad universal con KStuff; si hay KP, evitar repetir pruebas y no activar autoload. API LAN: sólo red de confianza. Hacer copia de seguridad antes de cambiar de versión.",
       "last_update": "2026-12-23",
       "version": "1.7beta13b",
       "category": "ESENCIALES",
