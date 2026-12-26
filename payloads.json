@@ -536,6 +536,22 @@
       "checksum": "befc55b6209ebb3b51b820fe251a6ac6f7fb60f93ec20b3bda9c63a2b37cdc9d",
       "icon_key": "ps5debug-ng",
       "id": "ps5debug-ng"
+    },
+    {
+      "name": "PS5 USB-C to DisplayPort",
+      "filename": "ps5-usbc-dp.elf",
+      "url": "https://raw.githubusercontent.com/hiddenkernellab/PLM-Repository/main/payloads/ps5-usbc-dp/2026.12.26/ps5-usbc-dp.elf",
+      "source": "https://github.com/Los-Santos-Online/PS5-USB-C-to-DP",
+      "source_direct": "https://raw.githubusercontent.com/hiddenkernellab/PLM-Repository/main/payloads/ps5-usbc-dp/2026.12.26/ps5-usbc-dp.elf",
+      "description": "Utilidad experimental de salida de vídeo DisplayPort por USB-C frontal. El proyecto declara compatibilidad con adaptadores seleccionados. No verificada en consola ni en todos los firmwares; no activar automáticamente. Compilación sin versión oficial declarada: 2026.12.26 es la fecha de incorporación al catálogo. SHA-256 comprobado contra el manifiesto del paquete aportado.",
+      "last_update": "2026-12-26",
+      "version": "2026.12.26",
+      "category": "UTILIDADES",
+      "checksum": "7b748065a3e496f115bfa970a16a27a41a27f1005c2787742b34bdde38875fab",
+      "icon_key": "ps5-usbc-dp",
+      "id": "ps5-usbc-dp",
+      "details_url": "https://github.com/Los-Santos-Online/PS5-USB-C-to-DP",
+      "author": "Los-Santos-Online"
     }
   ],
   "icons_url": "icons.json"
