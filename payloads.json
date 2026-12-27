@@ -18,16 +18,16 @@
     {
       "id": "kstuff-ng",
       "icon_key": "kstuff-ng",
-      "name": "KStuff-NG v1.05 EXPERIMENTAL",
+      "name": "KStuff-NG v1.06 EXPERIMENTAL",
       "filename": "kstuff.elf",
-      "version": "v1.05",
+      "version": "v1.06",
       "category": "ESENCIALES",
       "source": "https://github.com/EchoStretch/kstuff-ng/releases",
-      "url": "https://github.com/EchoStretch/kstuff-ng/releases/download/v1.05/kstuff.elf",
-      "source_direct": "https://github.com/EchoStretch/kstuff-ng/releases/download/v1.05/kstuff.elf",
-      "checksum": "9eaf97eb17fe570ae8d30d553ff4b980252304ee06826070a5c565245e20bdcf",
-      "last_update": "2026-12-16",
-      "description": "Release oficial de EchoStretch. Compatibilidad FW 1.00-13.60 declarada; mejoras verificadas por el autor en 4.03 y 13.60. Menor carga de CPU, mejoras de reposo y estabilidad. Sin prueba física propia en 7.20/11.40/11.60. No combinar con otro KStuff o HEN que lo incluya. NO AUTOCARGAR."
+      "url": "https://github.com/EchoStretch/kstuff-ng/releases/download/v1.06/kstuff.elf",
+      "source_direct": "https://github.com/EchoStretch/kstuff-ng/releases/download/v1.06/kstuff.elf",
+      "checksum": "6dc551d67cbdf35fcaa5bf7f6f23c69e41b0304ebad8f32c5c5a19f1563663e3",
+      "last_update": "2026-12-26",
+      "description": "Rama independiente BETA. No combinar con otro KStuff o HEN que lo incluya. NO AUTOCARGAR. Sin prueba física propia."
     },
     {
       "name": "nanoDNS",
@@ -116,14 +116,14 @@
     {
       "name": "ProsperoMgr",
       "filename": "ProsperoMgr.elf",
-      "url": "https://github.com/notmaj0r/ProsperoMgr/releases/download/v1.2.1/ProsperoMgr.elf",
+      "url": "https://github.com/notmaj0r/ProsperoMgr/releases/download/v1.2.2/ProsperoMgr.elf",
       "source": "https://github.com/notmaj0r/ProsperoMgr/releases",
-      "source_direct": "https://github.com/notmaj0r/ProsperoMgr/releases/download/v1.2.1/ProsperoMgr.elf",
+      "source_direct": "https://github.com/notmaj0r/ProsperoMgr/releases/download/v1.2.2/ProsperoMgr.elf",
       "description": "Gestor web AIO para archivos, payloads, PKG, saves, procesos, autoload y datos del sistema. Release oficial estable. ESTADO: ESTABLE. Consultar las notas de la version actual antes de autocargar.",
-      "last_update": "2026-11-15",
-      "version": "v1.2.1",
+      "last_update": "2026-12-27",
+      "version": "v1.2.2",
       "category": "SISTEMA",
-      "checksum": "f9240e53ac5f035b36fb6eca2845dd49827eddfb133d1bbb2810b1a025db9c5b",
+      "checksum": "642e132dbd4323a259a42278d32fd4f6ff8d3d74058b339ac689b5df998fb1b1",
       "icon_key": "prosperomgr",
       "id": "prosperomgr"
     },

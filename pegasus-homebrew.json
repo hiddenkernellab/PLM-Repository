@@ -20,15 +20,15 @@
       "titleId": "RMTC00001",
       "title": "ezRemote Client (launcher)",
       "version": "4.00",
-      "description": "Acceso directo de ezRemote Client. La release actual del bundle es 2.25; para funcionar hay que extraer ezremote-client.zip en /data/homebrew y cargar websrv.",
+      "description": "Acceso directo de ezRemote Client. La release actual del bundle es 2.26; para funcionar hay que extraer ezremote-client.zip en /data/homebrew y cargar websrv.",
       "downloadSource": "https://github.com/cy33hc/ps5-ezremote-client",
       "downloadLinks": [
         {
           "name": "Descarga",
-          "url": "https://github.com/cy33hc/ps5-ezremote-client/releases/download/2.25/PS5_ezRemote_Client_4.00.pkg"
+          "url": "https://github.com/cy33hc/ps5-ezremote-client/releases/download/2.26/PS5_ezRemote_Client_4.00.pkg"
         }
       ],
-      "posterUrl": "https://raw.githubusercontent.com/cy33hc/ps5-ezremote-client/2.25/data/sce_sys/icon0.png",
+      "posterUrl": "https://raw.githubusercontent.com/cy33hc/ps5-ezremote-client/2.26/data/sce_sys/icon0.png",
       "sizeBytes": 5838818
     },
     {
@@ -107,16 +107,16 @@
     {
       "titleId": "SLIB00001",
       "title": "Spectrum Library",
-      "version": "2.0.5",
+      "version": "2.0.6",
       "description": "Biblioteca y gestor de contenido para PS5. Las versiones actuales incluyen soporte Homebrew PS5 y seleccion de contenido PS4/PS5. La funcion Homebrew requiere LegacyJB compatible o etaHEN con Jailbreak Legacy activado.",
       "downloadSource": "https://github.com/Phoenixx1202/Spectrum-Library",
       "downloadLinks": [
         {
           "name": "Descarga",
-          "url": "https://github.com/Phoenixx1202/Spectrum-Library/releases/download/2.0.5/Spectrum_Library_2.0.5.pkg"
+          "url": "https://github.com/Phoenixx1202/Spectrum-Library/releases/download/2.0.6/Spectrum_Library_2.0.6.pkg"
         }
       ],
-      "sizeBytes": 119879290
+      "sizeBytes": 119944974
     }
   ]
 }
