@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HiddenKernel · Fichas de GitHub</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101722;color:#eef6ff;font:16px system-ui}main{max-width:680px;margin:auto;padding:6vh 20px}small{color:#61e5ca;letter-spacing:2px;font-weight:bold}h1{margin:12px 0;font-size:30px}p,label{color:#bdcada}input,textarea,button{display:block;width:100%;padding:13px;border:1px solid #425267;border-radius:10px;font:inherit;background:#182434;color:white;margin:6px 0 16px}button{background:#61e5ca;color:#10212c;font-weight:bold;cursor:pointer}button:disabled{opacity:.55}section{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:0 16px}textarea{resize:vertical}pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px}details{margin:12px 0 24px}summary{cursor:pointer}
+</style>
+<main><small>HIDDENKERNEL LAB</small><h1>Ficha de proyecto</h1>
+<form id="search"><label>Repositorio público de GitHub<input id="url" required placeholder="https://github.com/usuario/proyecto" autocapitalize="off" spellcheck="false"></label><button>Consultar GitHub</button></form>
+<p id="msg" role="status">Pega un enlace para consultar los datos. El JSON se guarda en tu dispositivo.</p>
+<form id="edit" hidden><section></section><label>Descripción<textarea rows="3" name="description"></textarea></label>
+<details><summary>Vista previa del JSON</summary><pre></pre></details><button>Guardar ficha JSON</button></form></main>
+<script>
+const $=q=>document.querySelector(q),form=$('#edit'),msg=$('#msg'),url=$('#url');
+for(const [key,title] of Object.entries({name:'Proyecto',owner:'Propietario',version:'Versión estable',published:'Fecha de publicación (UTC)',author:'Autor de la versión',license:'Licencia'})){
+ const l=document.createElement('label'),i=document.createElement('input');l.textContent=title;i.name=key;l.append(i);$('section').append(l)
+}
+let source;
+function preview(){return $('pre').textContent=JSON.stringify({repository:source,...Object.fromEntries(new FormData(form))},null,2)}
+form.oninput=preview;
+url.oninput=()=>{form.hidden=true};
+$('#search').onsubmit=async e=>{
+ e.preventDefault();form.hidden=true;
+ const m=url.value.trim().match(/^(?:https:\/\/)?(?:www\.)?github\.com\/([a-z0-9-]+)\/([\w.-]+)(?:[/?#].*)?$/i);
+ if(!m||/^\.*$/.test(m[2].replace(/\.git$/i,''))){msg.textContent='Revisa el enlace de GitHub.';return}
+ const base='https://api.github.com/repos/'+m[1]+'/'+m[2].replace(/\.git$/i,'');
+ const btn=$('#search button');btn.disabled=url.disabled=true;msg.textContent='Consultando…';
+ async function get(path){
+ const r=await fetch(base+path,{credentials:'omit',signal:AbortSignal.timeout(15000)});
+ if(path&&r.status===404)return null;
+ if(!r.ok)throw Error([403,429].includes(r.status)?'GitHub ha limitado las consultas. Inténtalo más tarde.':'GitHub devolvió el error '+r.status+'. Comprueba que el repositorio sea público.');
+ return r.json()}
+ try{
+ const p=await get('');let r,warning='';
+ try{r=await get('/releases/latest')}catch{warning='No se pudo consultar la versión.'}
+ source=p.html_url;
+ const values={name:p.name,owner:p.owner.login,version:r?.tag_name,published:r?.published_at?.slice(0,10),author:r?.author?.login,license:p.license?.spdx_id==='NOASSERTION'?p.license.name:p.license?.spdx_id,description:p.description};
+ for(const [k,v] of Object.entries(values))form.elements.namedItem(k).value=v??'';
+ preview();form.hidden=false;msg.textContent=warning||(r?'Revisa los datos antes de guardar.':'Sin versión estable publicada. Puedes completar la ficha a mano.')
+ }catch(err){msg.textContent=err.message.startsWith('GitHub')?err.message:'No se pudo consultar GitHub. Comprueba la conexión e inténtalo de nuevo.'}
+ finally{btn.disabled=url.disabled=false}
+};
+form.onsubmit=e=>{e.preventDefault();const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([preview()+'\n'],{type:'application/json'}));a.download='ficha-'+form.elements.namedItem('name').value.replace(/[^\w.-]/g,'_')+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)};
+</script></html>
