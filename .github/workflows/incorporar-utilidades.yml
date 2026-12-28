@@ -1,0 +1,167 @@
+name: Incorporar utilidades revisadas
+
+on:
+  workflow_dispatch:
+    inputs:
+      github_url:
+        description: "Enlace de GitHub de una de las dos utilidades revisadas"
+        required: true
+        type: string
+      confirmar:
+        description: "Confirmar incorporación o actualización en el catálogo"
+        required: true
+        type: boolean
+        default: false
+
+concurrency:
+  group: hiddenkernel-store-update
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  incorporar:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - name: Abrir catálogo actual
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Preparar ficha de la versión revisada
+        env:
+          GITHUB_URL: ${{ inputs.github_url }}
+          CONFIRMAR: ${{ inputs.confirmar }}
+        run: |
+          python3 - <<'PY'
+          import base64
+          import copy
+          import json
+          import os
+          import re
+          from pathlib import Path
+
+          # Fichas de estas dos versiones revisadas expresamente.
+          # Los datos fueron comprobados contra los metadatos de sus releases.
+          REVIEWED = json.loads("[{\"repo\":\"earthonion/garlic-savemgr\",\"tag\":\"v2.0.12\",\"filename\":\"garlic-savemgr.elf\",\"id\":\"garlic-savemgr\",\"category\":\"TRUCOS / PARTIDAS\",\"name\":\"Garlic SaveMgr\",\"description\":\"Gestor de copias de seguridad de partidas propias.\",\"checksum\":\"5a85e5a2fa78b0bc8663d9c228fdd8274d6b49220b21c8439c1e124c2e4ac3cc\",\"last_update\":\"2026-12-28\"},{\"repo\":\"mja00/ps5-direct-transfer\",\"tag\":\"v1.0.0\",\"filename\":\"ethftp.elf\",\"id\":\"ps5-direct-transfer\",\"category\":\"ARCHIVOS / RED\",\"name\":\"PS5 Direct Transfer\",\"description\":\"Utilidad de transferencia de archivos mediante Ethernet directa; usar solo en equipos y redes de confianza.\",\"checksum\":\"9c8f4b74d3b5e9586428d4964a22ab5ea34f81f14a531d00d08afc01ea73b313\",\"last_update\":\"2026-12-27\"}]")
+          CAT = Path("payloads.json")
+          ICONS = Path("icons.json")
+
+          def match_reviewed(url):
+              url = url.strip().rstrip("/")
+              for spec in REVIEWED:
+                  root = "https://github.com/" + spec["repo"]
+                  if url in {root, root + "/releases/tag/" + spec["tag"]}:
+                      return spec
+              raise ValueError("Enlace no admitido: solo las dos utilidades y versiones revisadas.")
+
+          def icon():
+              svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><rect width="128" height="128" rx="22" fill="#243d68"/><path d="M25 64h78M64 25v78" stroke="#fff" stroke-width="8" stroke-linecap="round"/></svg>'
+              return "data:image/svg+xml;base64," + base64.b64encode(svg.encode()).decode()
+
+          def unique(items, field):
+              keys = [x.get(field) for x in items]
+              if any(not isinstance(k, str) or not k for k in keys) or len(keys) != len(set(keys)):
+                  raise ValueError("Campo ausente o duplicado: " + field)
+
+          def prepare(catalog, icons, spec):
+              if spec not in REVIEWED:
+                  raise ValueError("Ficha no revisada.")
+              if not isinstance(catalog.get("payloads"), list) or not isinstance(icons.get("icons"), dict):
+                  raise ValueError("Formato de catálogo o iconos inesperado.")
+              old = catalog["payloads"]
+              unique(old, "id")
+              unique(old, "icon_key")
+              new = copy.deepcopy(catalog)
+              new_icons = copy.deepcopy(icons)
+              entries = new["payloads"]
+              idx = next((i for i, x in enumerate(entries) if x["id"] == spec["id"]), None)
+              prior = entries[idx] if idx is not None else None
+              # No sustituir versiones distintas de las comprobadas.
+              if prior is not None:
+                  allowed = {spec["tag"]}
+                  if spec["id"] == "garlic-savemgr":
+                      allowed.add("v2.0.2")
+                  if prior.get("version") not in allowed:
+                      raise ValueError("La versión instalada en el catálogo cambió; requiere nueva revisión.")
+              elif spec["id"] == "garlic-savemgr":
+                  raise ValueError("No se encontró la ficha existente de Garlic; requiere revisión.")
+
+              root = "https://github.com/" + spec["repo"] + "/releases"
+              url = root + "/download/" + spec["tag"] + "/" + spec["filename"]
+              if not re.fullmatch(r"[a-f0-9]{64}", spec["checksum"]):
+                  raise ValueError("SHA-256 inválido.")
+              for x in old:
+                  if x["id"] != spec["id"] and (x.get("url") == url or x.get("source_direct") == url):
+                      raise ValueError("El mismo adjunto ya figura bajo otro identificador.")
+              item = dict(prior or {})
+              item.setdefault("name", spec["name"])
+              item.setdefault("description", spec["description"])
+              item.setdefault("category", spec["category"])
+              item.setdefault("icon_key", spec["id"])
+              item.update(id=spec["id"], filename=spec["filename"], version=spec["tag"],
+                          source=root, url=url, source_direct=url, checksum=spec["checksum"],
+                          last_update=spec["last_update"])
+              if idx is None:
+                  entries.append(item)
+                  action = "Nueva ficha"
+              else:
+                  entries[idx] = item
+                  action = "Ficha existente"
+              unique(entries, "id")
+              unique(entries, "icon_key")
+              if not new_icons["icons"].get(item["icon_key"]):
+                  new_icons["icons"][item["icon_key"]] = icon()
+
+              other_old = [x for x in old if x["id"] != spec["id"]]
+              other_new = [x for x in entries if x["id"] != spec["id"]]
+              if other_old != other_new:
+                  raise ValueError("La operación afectaría a otras fichas.")
+              if any(new_icons["icons"].get(k) != v for k, v in icons["icons"].items() if k != item["icon_key"]):
+                  raise ValueError("La operación afectaría a otros iconos.")
+              if {k:v for k,v in catalog.items() if k != "payloads"} != {k:v for k,v in new.items() if k != "payloads"}:
+                  raise ValueError("La operación cambiaría los metadatos globales.")
+              return new, new_icons, item, action
+
+          def render(obj):
+              return json.dumps(obj, ensure_ascii=False, indent=2) + "\n"
+
+          spec = match_reviewed(os.environ["GITHUB_URL"])
+          catalog = json.loads(CAT.read_text(encoding="utf-8"))
+          icons = json.loads(ICONS.read_text(encoding="utf-8"))
+          new, new_icons, item, action = prepare(catalog, icons, spec)
+          confirm = os.environ.get("CONFIRMAR", "").lower() == "true"
+
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as f:
+              f.write("# " + action + "\n\n")
+              f.write("Proyecto: " + spec["name"] + "\n\n")
+              f.write("Versión: " + spec["tag"] + "\n\n")
+              f.write("Archivo: " + spec["filename"] + "\n\n")
+              f.write("Entradas: " + str(len(catalog["payloads"])) + " → " + str(len(new["payloads"])) + "\n\n")
+              f.write("SHA-256 tomado de los metadatos publicados; no se descargó ni ejecutó el binario.\n\n")
+              f.write("Confirmado: " + ("sí" if confirm else "no; vista previa") + "\n")
+
+          if confirm:
+              if new != catalog:
+                  CAT.write_text(render(new), encoding="utf-8")
+              if new_icons != icons:
+                  ICONS.write_text(render(new_icons), encoding="utf-8")
+          PY
+
+      - name: Guardar solamente las fichas confirmadas
+        if: inputs.confirmar
+        run: |
+          git add -- payloads.json icons.json
+          if git diff --cached --quiet; then
+            echo "Sin cambios."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Actualizar utilidad revisada"
+          git push origin HEAD:main
