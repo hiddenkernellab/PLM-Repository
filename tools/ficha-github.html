@@ -1,36 +1,44 @@
 <!doctype html>
 <html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>HiddenKernel · Fichas de GitHub</title>
+<title>HiddenKernel · Ficha 2.0</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#101722;color:#eef6ff;font:16px system-ui}main{max-width:680px;margin:auto;padding:6vh 20px}small{color:#61e5ca;letter-spacing:2px;font-weight:bold}h1{margin:12px 0;font-size:30px}p,label{color:#bdcada}input,textarea,select,button{display:block;width:100%;padding:13px;border:1px solid #425267;border-radius:10px;font:inherit;background:#182434;color:white;margin:6px 0 16px}button{background:#61e5ca;color:#10212c;font-weight:bold;cursor:pointer}button:disabled{opacity:.55}section{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:0 16px}textarea{resize:vertical}pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px}details{margin:12px 0 24px}summary{cursor:pointer}
-</style>
-<main><small>HIDDENKERNEL LAB</small><h1>Ficha de proyecto</h1>
+main{padding-top:32px}label{min-width:0}input:focus,textarea:focus{outline:2px solid #61e5ca}pre{padding:14px;background:#080e18;border-radius:12px;line-height:1.55;font-size:13px}summary{font-weight:600}p{line-height:1.45}#meta{overflow-wrap:anywhere;font-size:14px}#copy{background:transparent;color:#61e5ca}#missing{border-left:3px solid #eabb78;padding-left:12px;font-size:14px}#count{color:#61e5ca}h2{font-size:19px;margin-top:24px}#result{color:#61e5ca}input,textarea{min-width:0}</style>
+<main><small>HIDDENKERNEL LAB · V2.0</small><h1>Ficha de catálogo</h1>
 <form id="search"><label>Repositorio público de GitHub<input id="url" required placeholder="https://github.com/usuario/proyecto" autocapitalize="off" spellcheck="false"></label><button>Consultar GitHub</button></form>
 <p id="msg" role="status">Pega un enlace para consultar los datos. El JSON se guarda en tu dispositivo.</p>
-<form id="edit" hidden><label>Formato de la ficha<select id="format"><option value="catalog">HiddenKernel · Borrador</option><option value="project">Proyecto de GitHub</option></select></label><p id="note">Completa la categoría y revisa el identificador y el icono. Los campos de archivo, descarga y checksum quedan vacíos.</p><section></section><label>Descripción<textarea rows="3" name="description"></textarea></label>
-<details open><summary>Vista previa del JSON</summary><pre></pre></details><button>Guardar JSON</button></form></main>
+<form id="edit" hidden autocomplete="off">
+<h2>Datos del catálogo</h2><p id="meta"></p>
+<section></section>
+<label>Descripción<textarea rows="4" name="description" placeholder="Añade una descripción si el proyecto no la incluye."></textarea></label>
+<p id="missing">Borrador informativo. Los campos filename, url, source_direct y checksum se guardan vacíos.</p>
+<details open><summary>JSON de HiddenKernel · <span id="count">12 campos</span></summary><pre tabindex="0"></pre></details>
+<button type="button" id="copy">Copiar JSON</button><button>Guardar borrador JSON</button><p role="status" id="result"></p></form></main>
 <script>
 const $=q=>document.querySelector(q),form=$('#edit'),msg=$('#msg'),url=$('#url');
-for(const [key,title] of Object.entries({id:'Identificador',icon_key:'Clave del icono',category:'Categoría',name:'Proyecto',owner:'Propietario',version:'Versión estable',published:'Fecha de publicación (UTC)',author:'Autor de la versión',license:'Licencia'})){
- const l=document.createElement('label'),i=document.createElement('input');l.textContent=title;i.name=key;l.dataset.key=key;l.append(i);$('section').append(l)
+const fields={id:'Identificador',icon_key:'Clave del icono',name:'Nombre visible',version:'Versión',category:'Categoría',last_update:'Última actualización (UTC)'};
+for(const [key,title] of Object.entries(fields)){
+ const l=document.createElement('label'),i=document.createElement('input');
+ l.textContent=title;i.name=key;
+ if(key==='last_update')i.type='date';
+ if(key==='category')i.placeholder='Escribe la categoría';
+ l.append(i);$('section').append(l)
 }
 let source;
-const format=$('#format');
-function record(d,catalog){
- const {id,icon_key,category,...project}=d;
- if(!catalog)return {repository:source,...project};
- return {id,icon_key,name:d.name,filename:'',version:d.version,category,source:source+'/releases',url:'',source_direct:'',checksum:'',last_update:d.published,description:d.description};
+function record(d){
+ return {id:d.id,icon_key:d.icon_key,name:d.name,filename:'',version:d.version,category:d.category,source:source+'/releases',url:'',source_direct:'',checksum:'',last_update:d.last_update,description:d.description};
 }
 function preview(){
- const catalog=format.value==='catalog';
- $('#note').hidden=!catalog;
- for(const l of document.querySelectorAll('section label')){
- const k=l.dataset.key;
- l.hidden=catalog?['owner','author','license'].includes(k):['id','icon_key','category'].includes(k);
- }
- return $('pre').textContent=JSON.stringify(record(Object.fromEntries(new FormData(form)),catalog),null,2)
+ const data=record(Object.fromEntries(new FormData(form)));
+ $('#count').textContent=Object.keys(data).length+' campos';
+ $('#result').textContent='';
+ return $('pre').textContent=JSON.stringify(data,null,2)
 }
-format.onchange=preview;
+$('#copy').onclick=async()=>{
+ const data=preview();
+ try{await navigator.clipboard.writeText(data);$('#result').textContent='JSON copiado.'}
+ catch{ $('details').open=true;const range=document.createRange();range.selectNodeContents($('pre'));const sel=window.getSelection();sel.removeAllRanges();sel.addRange(range);$('pre').scrollIntoView();$('#result').textContent='Texto seleccionado. Usa Copiar en el menú del navegador.'}
+};
 form.oninput=preview;
 url.oninput=()=>{form.hidden=true};
 $('#search').onsubmit=async e=>{
@@ -49,11 +57,13 @@ $('#search').onsubmit=async e=>{
  try{r=await get('/releases/latest')}catch{warning='No se pudo consultar la versión.'}
  source=p.html_url;
  const slug=p.name.toLowerCase().replace(/[^a-z0-9_-]+/g,'-');
- const values={id:slug,icon_key:slug,category:'',name:p.name,owner:p.owner.login,version:r?.tag_name,published:r?.published_at?.slice(0,10),author:r?.author?.login,license:p.license?.spdx_id==='NOASSERTION'?p.license.name:p.license?.spdx_id,description:p.description};
- for(const [k,v] of Object.entries(values))form.elements.namedItem(k).value=v??'';
- preview();form.hidden=false;msg.textContent=warning||(r?'Revisa los datos antes de guardar.':'Sin versión estable publicada. Puedes completar la ficha a mano.')
+ const tag=r?.tag_name||'';
+ const values={id:slug,icon_key:slug,category:'',name:[p.name,tag].filter(Boolean).join(' '),version:tag,last_update:r?.published_at?.slice(0,10),description:p.description?.trim()||''};
+ $('#meta').textContent='Repositorio de '+p.owner.login+(r?.author?.login?' · Publicado por '+r.author.login:'');
+  for(const [k,v] of Object.entries(values))form.elements.namedItem(k).value=v??'';
+ preview();$('details').open=true;form.hidden=false;msg.textContent=warning||(r?'Revisa los datos y completa la categoría.':'Sin versión estable publicada. Puedes completar la ficha a mano.')
  }catch(err){msg.textContent=err.message.startsWith('GitHub')?err.message:'No se pudo consultar GitHub. Comprueba la conexión e inténtalo de nuevo.'}
  finally{btn.disabled=url.disabled=false}
 };
-form.onsubmit=e=>{e.preventDefault();const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([preview()+'\n'],{type:'application/json'}));a.download=(format.value==='catalog'?'borrador-':'ficha-')+form.elements.namedItem('name').value.replace(/[^\w.-]/g,'_')+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)};
+form.onsubmit=e=>{e.preventDefault();const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([preview()+'\n'],{type:'application/json'}));a.download='borrador-'+form.elements.namedItem('name').value.replace(/[^\w.-]/g,'_')+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)};
 </script></html>
