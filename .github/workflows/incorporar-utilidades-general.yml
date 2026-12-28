@@ -1,0 +1,225 @@
+name: Revisar utilidades de GitHub
+
+on:
+  workflow_dispatch:
+    inputs:
+      github_url:
+        description: "URL de un repositorio público de GitHub o de una release"
+        required: true
+        type: string
+      identificador:
+        description: "Identificador propuesto (opcional)"
+        required: false
+        type: string
+      nombre:
+        description: "Nombre visible (opcional)"
+        required: false
+        type: string
+      categoria:
+        description: "Categoría del catálogo (opcional)"
+        required: false
+        type: string
+      descripcion:
+        description: "Descripción de la utilidad (opcional)"
+        required: false
+        type: string
+
+# La revisión es de solo lectura y no publica ni cambia el catálogo activo.
+permissions:
+  contents: read
+
+concurrency:
+  group: revision-inventario-github
+  cancel-in-progress: false
+
+jobs:
+  revisar:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Abrir catálogo en modo lectura
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+
+      - name: Consultar metadatos y revisar posibles conflictos
+        env:
+          GITHUB_URL: ${{ inputs.github_url }}
+          IDENTIFICADOR: ${{ inputs.identificador }}
+          NOMBRE: ${{ inputs.nombre }}
+          CATEGORIA: ${{ inputs.categoria }}
+          DESCRIPCION: ${{ inputs.descripcion }}
+        run: |
+          python3 - <<'PY'
+          import html
+          import json
+          import os
+          import re
+          from pathlib import Path
+          from urllib.parse import urlsplit, unquote, quote
+          from urllib.request import Request, urlopen
+          from urllib.error import HTTPError, URLError
+
+          CATEGORIES = (
+              "ESENCIALES", "HEN / AIO", "SISTEMA", "ARCHIVOS / RED",
+              "PKG / INSTALACION", "JUEGOS / COMPATIBILIDAD",
+              "DESCARGAS / TIENDAS", "EMULADORES", "MULTIMEDIA",
+              "MANDOS / AUDIO", "TRUCOS / PARTIDAS",
+              "PERSONALIZACION", "UTILIDADES", "DESARROLLO / AVANZADO",
+          )
+          IDENTIFIER = re.compile(r"[a-z0-9][a-z0-9_-]{0,127}")
+
+          def parse_url(raw, *, source_only=False):
+              u = urlsplit(raw.strip())
+              if u.scheme != "https" or u.netloc.lower() != "github.com":
+                  raise ValueError("Introduce una URL HTTPS de github.com.")
+              parts = u.path.strip("/").split("/")
+              if len(parts) < 2:
+                  raise ValueError("Falta el propietario o el repositorio.")
+              owner, repo = parts[:2]
+              repo = repo.removesuffix(".git")
+              if (not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9-]{0,38}", owner)
+                      or not re.fullmatch(r"[A-Za-z0-9_.-]{1,100}", repo)
+                      or repo in {".", ".."}):
+                  raise ValueError("Repositorio de GitHub inválido.")
+              if source_only:
+                  return owner + "/" + repo, None
+              tail = parts[2:]
+              if not tail or tail in [["releases"], ["releases", "latest"]]:
+                  tag = None
+              elif tail[:2] == ["releases", "tag"] and len(tail) >= 3:
+                  tag = unquote("/".join(tail[2:]))
+                  if not tag or len(tag) > 250 or any(ord(c) < 32 for c in tag):
+                      raise ValueError("Etiqueta de release inválida.")
+              else:
+                  raise ValueError("Utiliza la URL del repositorio o de una release.")
+              return owner + "/" + repo, tag
+
+          def api(path, optional=False):
+              req = Request(
+                  "https://api.github.com/" + path,
+                  headers={"Accept": "application/vnd.github+json",
+                           "User-Agent": "revision-inventario-github"},
+              )
+              try:
+                  with urlopen(req, timeout=15) as response:
+                      data = response.read(8 * 1024 * 1024 + 1)
+                  if len(data) > 8 * 1024 * 1024:
+                      raise ValueError("Respuesta demasiado grande.")
+                  return json.loads(data)
+              except HTTPError as exc:
+                  if optional and exc.code == 404:
+                      return {}
+                  raise ValueError(f"GitHub API: HTTP {exc.code}.") from None
+              except URLError:
+                  raise ValueError("No se pudo consultar la API de GitHub.") from None
+
+          def clean(value, limit=1000):
+              return " ".join(str(value or "").split())[:limit]
+
+          def catalog_entries(catalog):
+              items = catalog.get("payloads")
+              if not isinstance(items, list):
+                  raise ValueError("Formato de payloads.json inválido.")
+              for field in ("id", "icon_key"):
+                  keys = [x.get(field) for x in items if isinstance(x, dict)]
+                  if (len(keys) != len(items)
+                          or any(not isinstance(k, str) or not k for k in keys)
+                          or len(keys) != len(set(keys))):
+                      raise ValueError("Campo ausente o duplicado: " + field)
+              return items
+
+          def same_repo(item, repo):
+              for field in ("source", "source_direct", "url"):
+                  try:
+                      if parse_url(str(item.get(field) or ""), source_only=True)[0].casefold() == repo.casefold():
+                          return True
+                  except ValueError:
+                      continue
+              return False
+
+          def version_key(v):
+              m = re.fullmatch(r"v?(\d+(?:\.\d+){0,3})", str(v or ""))
+              if not m:
+                  return None
+              parts = tuple(map(int, m[1].split(".")))
+              return parts + (0,) * (4 - len(parts))
+
+          def prepare(info, release, items, inputs):
+              repo, _ = parse_url("https://github.com/" + info["full_name"])
+              candidates = [x for x in items if same_repo(x, repo)]
+              requested_id = inputs.get("IDENTIFICADOR", "").strip()
+              warnings = []
+              if requested_id and not IDENTIFIER.fullmatch(requested_id):
+                  raise ValueError("El identificador debe tener letras minúsculas, números, guiones o guiones bajos.")
+              if len(candidates) > 1:
+                  warnings.append("Varias fichas del mismo repositorio: hace falta distinguirlas manualmente.")
+              existing = (candidates[0] if len(candidates) == 1 else None)
+              if requested_id:
+                  found = next((x for x in items if x["id"] == requested_id), None)
+                  if found and found not in candidates:
+                      warnings.append("El identificador propuesto ya pertenece a otro proyecto.")
+              elif existing:
+                  requested_id = existing["id"]
+              else:
+                  requested_id = re.sub(r"[^a-z0-9-]+", "-", info["name"].lower()).strip("-")
+                  if not IDENTIFIER.fullmatch(requested_id):
+                      warnings.append("El nombre no permite asignar un identificador válido automáticamente.")
+                      requested_id = ""
+                  elif any(requested_id in (x["id"], x["icon_key"]) for x in items):
+                      warnings.append("El identificador sugerido ya está en uso.")
+
+              category = clean(inputs.get("CATEGORIA")) or (existing or {}).get("category") or "UTILIDADES"
+              if category not in CATEGORIES:
+                  raise ValueError("Categoría no admitida. Selecciona una de: " + ", ".join(CATEGORIES))
+              if category == "EMULADORES":
+                  warnings.append("Esta categoría está excluida por las reglas actuales del actualizador.")
+
+              version = release.get("tag_name")
+              if not version:
+                  warnings.append("No se encontró una release estable publicada.")
+              if existing and version:
+                  old, new = version_key(existing.get("version")), version_key(version)
+                  if old is not None and new is not None and new < old:
+                      warnings.append("La versión consultada es anterior a la ficha existente.")
+                  elif (old is None or new is None) and existing.get("version") != version:
+                      warnings.append("Nomenclatura de versiones no comparable; revisar antes de decidir.")
+              if release.get("prerelease"):
+                  warnings.append("La release está marcada como preliminar.")
+              if info.get("archived"):
+                  warnings.append("El repositorio está archivado.")
+
+              return {
+                  "repository": repo,
+                  "id_propuesto": requested_id or None,
+                  "name": clean(inputs.get("NOMBRE"), 200) or clean(info["name"], 200),
+                  "author": clean(info["owner"]["login"], 100),
+                  "description": clean(inputs.get("DESCRIPCION")) or clean(info.get("description")),
+                  "category": category,
+                  "license": (info.get("license") or {}).get("spdx_id"),
+                  "version_consultada": version,
+                  "published_at": release.get("published_at"),
+                  "fichas_relacionadas": [{"id": x["id"], "version": x.get("version")} for x in candidates],
+                  "avisos": warnings,
+                  "estado": "solo revisión; sin cambios en el catálogo",
+              }
+
+          repo, tag = parse_url(os.environ["GITHUB_URL"])
+          info = api("repos/" + repo)
+          if info.get("private"):
+              raise ValueError("Solo se admiten repositorios públicos.")
+          canonical, _ = parse_url("https://github.com/" + info["full_name"])
+          endpoint = "tags/" + quote(tag, safe="") if tag else "latest"
+          release = api("repos/" + canonical + "/releases/" + endpoint, optional=not tag)
+          if release.get("draft"):
+              raise ValueError("La release está en borrador.")
+          catalog = json.loads(Path("payloads.json").read_text(encoding="utf-8"))
+          ficha = prepare(info, release, catalog_entries(catalog), os.environ)
+          summary = json.dumps(ficha, ensure_ascii=False, indent=2)
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as f:
+              f.write("# Ficha para revisión\n\n")
+              f.write("<pre>" + html.escape(summary) + "</pre>\n\n")
+              f.write("No se descargan ni ejecutan adjuntos. El catálogo y sus iconos permanecen intactos.\n")
+          PY
