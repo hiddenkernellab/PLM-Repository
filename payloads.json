@@ -243,15 +243,15 @@
     },
     {
       "name": "PatchDL",
-      "filename": "patchdl_0.3.19.elf",
-      "url": "https://github.com/knutwurst/ps5-patchdl/releases/download/v0.3.19/patchdl_0.3.19.elf",
+      "filename": "patchdl_0.3.20.elf",
+      "url": "https://github.com/knutwurst/ps5-patchdl/releases/download/v0.3.20/patchdl_0.3.20.elf",
       "source": "https://github.com/knutwurst/ps5-patchdl/releases",
-      "source_direct": "https://github.com/knutwurst/ps5-patchdl/releases/download/v0.3.19/patchdl_0.3.19.elf",
+      "source_direct": "https://github.com/knutwurst/ps5-patchdl/releases/download/v0.3.20/patchdl_0.3.20.elf",
       "description": "PatchDL v0.3.13: descarga e instala parches oficiales de juegos PS4/PS5 ya instalados; cola, reanudacion y verificacion tras instalar. Desde 0.2.1 distingue errores de DNS, conexion y servidor, ofrece diagnostico e informe por QR, y deja sin actualizar por defecto las apps firmadas por Sony instaladas fuera de Store (Sideloaded), salvo activacion manual. El autor declara FW 1.00-13.60 y prueba en 11.60. No es para descargar juegos ni para parches FPKG; compatibilidad con ShadowMountPlus no confirmada. Consultar notas upstream. Consultar las notas de la version actual antes de autocargar.",
-      "last_update": "2026-12-26",
-      "version": "v0.3.19",
+      "last_update": "2026-12-28",
+      "version": "v0.3.20",
       "category": "DESCARGAS / TIENDAS",
-      "checksum": "66b894fadfc2a9c29827b03a1121c2c552c60827f9dd2eaa6ede8a1af27d8c17",
+      "checksum": "8489503dbc0f66b966c6083bcec1803e66071834101c80d895334605ddb30cae",
       "id": "patchdl",
       "icon_key": "patchdl"
     },
@@ -426,6 +426,22 @@
       "description": "Actualiza payloads instalados desde HiddenKernel con PLDMGR 0.6.5+. Refresco de catalogo, reintentos, notificacion y registro de errores. No instala ni ejecuta nuevos payloads. Version experimental; probar manualmente antes de autocargar."
     },
     {
+      "name": "NexoVR v1.0.1 BETA",
+      "filename": "NexoVR-PS5.elf",
+      "url": "https://github.com/Lilpez/NexoVR/releases/download/v1.0.1/NexoVR-PS5.elf",
+      "source": "https://github.com/Lilpez/NexoVR",
+      "source_direct": "https://github.com/Lilpez/NexoVR/releases/download/v1.0.1/NexoVR-PS5.elf",
+      "description": "Streaming e interoperabilidad VR: permite jugar a títulos PS VR2 propios en Meta Quest por Wi-Fi o USB, sin PC. Requiere la aplicación NexoVR para Quest, disponible en la publicación oficial. Probado por el autor con Quest 2 y PS5 FW 13.60; Quest 1, Pro, 3, 3S, otros firmwares y PS VR1 son experimentales. Puede bloquear el juego o la consola: guardar antes y no autocargar. SHA-256 publicado por GitHub; sin prueba propia.",
+      "last_update": "2026-12-27",
+      "version": "v1.0.1",
+      "category": "UTILIDADES",
+      "checksum": "83c5f527422cbcca4e6a09677c04685f539d71f3e2772e69ad9c4b1768cc0206",
+      "icon_key": "nexovr",
+      "id": "nexovr",
+      "details_url": "https://github.com/Lilpez/NexoVR/releases/tag/v1.0.1",
+      "author": "Lilpez (LPZ)"
+    },
+    {
       "id": "ps5cleanup",
       "icon_key": "ps5cleanup",
       "name": "PS5 Cleanup",
@@ -552,22 +568,6 @@
       "checksum": "a71392faca9a02439973f82daac72180f22a1bae1054b6f3d8dae81af22bddf1",
       "icon_key": "ps5debug-ng",
       "id": "ps5debug-ng"
-    },
-    {
-      "name": "NexoVR v1.0.1 BETA",
-      "filename": "NexoVR-PS5.elf",
-      "url": "https://github.com/Lilpez/NexoVR/releases/download/v1.0.1/NexoVR-PS5.elf",
-      "source": "https://github.com/Lilpez/NexoVR",
-      "source_direct": "https://github.com/Lilpez/NexoVR/releases/download/v1.0.1/NexoVR-PS5.elf",
-      "description": "Streaming e interoperabilidad VR: permite jugar a títulos PS VR2 propios en Meta Quest por Wi-Fi o USB, sin PC. Requiere la aplicación NexoVR para Quest, disponible en la publicación oficial. Probado por el autor con Quest 2 y PS5 FW 13.60; Quest 1, Pro, 3, 3S, otros firmwares y PS VR1 son experimentales. Puede bloquear el juego o la consola: guardar antes y no autocargar. SHA-256 publicado por GitHub; sin prueba propia.",
-      "last_update": "2026-12-27",
-      "version": "v1.0.1",
-      "category": "UTILIDADES",
-      "checksum": "83c5f527422cbcca4e6a09677c04685f539d71f3e2772e69ad9c4b1768cc0206",
-      "icon_key": "nexovr",
-      "id": "nexovr",
-      "details_url": "https://github.com/Lilpez/NexoVR/releases/tag/v1.0.1",
-      "author": "Lilpez (LPZ)"
     }
   ],
   "icons_url": "icons.json"
