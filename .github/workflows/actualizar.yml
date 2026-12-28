@@ -2,6 +2,12 @@ name: Actualizar HiddenKernel Repository
 
 on:
   workflow_dispatch:
+    inputs:
+      ficha_json:
+        description: "Pega la ficha JSON de HiddenKernel (vacío = actualización habitual)"
+        required: false
+        type: string
+        default: ""
 
   push:
     branches:
@@ -41,7 +47,73 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Incorporar ficha al catálogo (solo metadatos)
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.ficha_json != '' }}
+        env:
+          FICHA_JSON: ${{ inputs.ficha_json }}
+        run: |
+          python -B - <<'PYTHON'
+          import json, os, re
+          from datetime import date
+          from urllib.parse import urlsplit
+          from pathlib import Path
+          from actualizador import CATEGORIES, is_retired, icon_fallback, validate, rendered, atomic_bytes
+
+          raw = os.environ['FICHA_JSON'].strip()
+          # Acepta también el bloque de inserción del formulario con coma final.
+          if raw.endswith(','):
+              raw = raw[:-1].rstrip()
+          def no_duplicate_keys(pairs):
+              result = {}
+              for key, value in pairs:
+                  if key in result:
+                      raise ValueError(f'Campo repetido: {key}')
+                  result[key] = value
+              return result
+          item = json.loads(raw, object_pairs_hook=no_duplicate_keys)
+          required = {'id', 'icon_key', 'name', 'filename', 'version', 'category',
+                      'source', 'url', 'source_direct', 'checksum', 'last_update', 'description'}
+          optional = {'author', 'details_url'}
+          if not isinstance(item, dict) or not required <= item.keys() or item.keys() - required - optional:
+              raise ValueError('Se espera una sola ficha con los 12 campos del catálogo')
+          if any(not isinstance(value, str) or not value.strip() for value in item.values()):
+              raise ValueError('Todos los campos presentes deben ser textos no vacíos')
+          for key in ('id', 'icon_key'):
+              if not re.fullmatch(r'[a-z0-9][a-z0-9._-]{0,127}', item[key]):
+                  raise ValueError(f'Identificador inválido: {key}')
+          for key in ('source', 'url', 'source_direct', 'details_url'):
+              if key in item:
+                  u = urlsplit(item[key])
+                  if u.scheme != 'https' or not u.hostname or u.username or u.password:
+                      raise ValueError(f'URL HTTPS inválida: {key}')
+          if not item['filename'].lower().endswith('.elf') or any(c in item['filename'] for c in ('/', chr(92))):
+              raise ValueError('El nombre del archivo debe ser un ELF sin rutas')
+          if not re.fullmatch(r'[0-9]{4}-[0-9]{2}-[0-9]{2}', item['last_update']):
+              raise ValueError('Fecha inválida: debe ser AAAA-MM-DD')
+          date.fromisoformat(item['last_update'])
+          if is_retired(item):
+              raise ValueError('La ficha pertenece a una exclusión del actualizador')
+          catalog_path, icons_path = Path('payloads.json'), Path('icons.json')
+          catalog = json.loads(catalog_path.read_bytes())
+          icons = json.loads(icons_path.read_bytes())
+          for existing in catalog['payloads']:
+              if existing['id'] == item['id'] or existing['icon_key'] == item['icon_key']:
+                  raise ValueError('ID o icon_key ya existente; no se ha sobrescrito ninguna ficha')
+              if existing['url'] == item['url'] or existing['source_direct'] == item['source_direct']:
+                  raise ValueError('La URL de descarga ya está catalogada')
+          catalog['payloads'].append(item)
+          order = {c: i for i, c in enumerate(CATEGORIES)}
+          catalog['payloads'].sort(key=lambda x: (order.get(x['category'], 999), x['name'].casefold()))
+          if not icons['icons'].get(item['icon_key']):
+              icons['icons'][item['icon_key']] = icon_fallback()
+          validate(catalog, icons)
+          atomic_bytes(catalog_path, rendered(catalog))
+          atomic_bytes(icons_path, rendered(icons))
+          print(f'Ficha incorporada: {item["id"]}; total: {len(catalog["payloads"])}')
+          PYTHON
+
       - name: Actualizar catalogos
+        if: ${{ github.event_name != 'workflow_dispatch' || inputs.ficha_json == '' }}
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
@@ -51,18 +123,28 @@ jobs:
 
       - name: Guardar cambios
         shell: bash
+        env:
+          MODO_FICHA: ${{ github.event_name == 'workflow_dispatch' && inputs.ficha_json != '' }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
-          git add -A
+          if [ "$MODO_FICHA" = "true" ]; then
+            git add -- payloads.json icons.json
+          else
+            git add -A
+          fi
 
           if git diff --cached --quiet; then
             echo "No hay cambios."
             exit 0
           fi
 
-          git commit -m "Actualizar HiddenKernel: catalogo, FPKG y workflow"
+          if [ "$MODO_FICHA" = "true" ]; then
+            git commit -m "HiddenKernel: incorporar ficha al catalogo"
+          else
+            git commit -m "Actualizar HiddenKernel: catalogo, FPKG y workflow"
+          fi
 
           git fetch origin main
           if [ "$(git rev-parse origin/main)" != "$(git rev-parse HEAD^)" ]; then
