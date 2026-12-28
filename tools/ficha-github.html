@@ -1,19 +1,19 @@
 <!doctype html>
 <html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>HiddenKernel · Ficha 2.1</title>
+<title>HiddenKernel · Ficha 2.2</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#101722;color:#eef6ff;font:16px system-ui}main{max-width:680px;margin:auto;padding:6vh 20px}small{color:#61e5ca;letter-spacing:2px;font-weight:bold}h1{margin:12px 0;font-size:30px}p,label{color:#bdcada}input,textarea,select,button{display:block;width:100%;padding:13px;border:1px solid #425267;border-radius:10px;font:inherit;background:#182434;color:white;margin:6px 0 16px}button{background:#61e5ca;color:#10212c;font-weight:bold;cursor:pointer}button:disabled{opacity:.55}section{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:0 16px}textarea{resize:vertical}pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px}details{margin:12px 0 24px}summary{cursor:pointer}
-main{padding-top:32px}label{min-width:0}input:focus,textarea:focus{outline:2px solid #61e5ca}pre{padding:14px;background:#080e18;border-radius:12px;line-height:1.55;font-size:13px}summary{font-weight:600}p{line-height:1.45}#meta{overflow-wrap:anywhere;font-size:14px}#copy{background:transparent;color:#61e5ca}#missing{border-left:3px solid #eabb78;padding-left:12px;font-size:14px}#count{color:#61e5ca}h2{font-size:19px;margin-top:24px}#result{color:#61e5ca}input,textarea{min-width:0}</style>
-<main><small>HIDDENKERNEL LAB · V2.1</small><h1>Ficha de catálogo</h1>
+main{padding-top:32px}label{min-width:0}input:focus,textarea:focus{outline:2px solid #61e5ca}pre{padding:14px;background:#080e18;border-radius:12px;line-height:1.55;font-size:13px}summary{font-weight:600}p{line-height:1.45}#meta{overflow-wrap:anywhere;font-size:14px}#copy{background:transparent;color:#61e5ca}#missing{border-left:3px solid #eabb78;padding-left:12px;font-size:14px}#count{color:#61e5ca}h2{font-size:19px;margin-top:24px}#result{color:#61e5ca}input,textarea{min-width:0}#download:not([hidden]){display:block}[hidden]{display:none!important}</style>
+<main><small>HIDDENKERNEL LAB · V2.2</small><h1>Inventario de proyectos</h1>
 <form id="search"><label>Repositorio o enlace a una versión de GitHub<input id="url" required placeholder="https://github.com/usuario/proyecto" autocapitalize="off" spellcheck="false"></label><button>Consultar GitHub</button></form>
 <p id="msg" role="status">Pega un enlace para consultar los datos. El JSON se guarda en tu dispositivo.</p>
 <form id="edit" hidden autocomplete="off">
 <h2>Datos del catálogo</h2><p id="meta"></p>
 <section></section>
 <label>Descripción<textarea rows="4" name="description" placeholder="Añade una descripción si el proyecto no la incluye."></textarea></label>
-<div id="asset" hidden><label>Archivo de la versión<select id="files"></select></label><a id="download" style="display:block;text-align:center;padding:14px;background:#61e5ca;color:#10212c;border-radius:10px;font-weight:bold;text-decoration:none" rel="noopener noreferrer">Descargar ELF</a></div><p id="missing">Borrador informativo. Los campos filename, url, source_direct y checksum se guardan vacíos.</p>
+<div id="asset" hidden><label>Archivo ELF de la versión<select id="files"></select></label><a id="download" style="text-align:center;padding:14px;background:#61e5ca;color:#10212c;border-radius:10px;font-weight:bold;text-decoration:none" rel="noopener noreferrer">Descargar ELF</a></div><p id="missing">Borrador informativo. Los campos filename, url, source_direct y checksum se guardan vacíos.</p>
 <details open><summary>JSON de HiddenKernel · <span id="count">12 campos</span></summary><pre tabindex="0"></pre></details>
-<button type="button" id="copy">Copiar JSON</button><button>Guardar JSON</button><p role="status" id="result"></p></form></main>
+<button type="button" id="copy">Copiar JSON</button><button type="submit">Guardar inventario JSON</button><p role="status" id="result"></p></form></main>
 <script>
 const $=q=>document.querySelector(q),form=$('#edit'),msg=$('#msg'),url=$('#url');
 const fields={id:'Identificador',icon_key:'Clave del icono',name:'Nombre visible',version:'Versión',category:'Categoría',last_update:'Última actualización (UTC)'};
@@ -26,21 +26,27 @@ for(const [key,title] of Object.entries(fields)){
 }
 let source,assets=[],releaseTag='';
 function selected(version){
- return version===releaseTag?assets[Number($('#files').value)]:undefined
+ return version===releaseTag&&$('#files').value!==''?assets[Number($('#files').value)]:undefined
 }
 $('#files').onchange=preview;
 function record(d){
- const a=selected(d.version),link=a?.browser_download_url||'';
+ const a=selected(d.version),link=a?.verifiedLink||'';
  const hash=/^sha256:[a-f0-9]{64}$/i.test(a?.digest||'')?a.digest.slice(7):'';
  return {id:d.id,icon_key:d.icon_key,name:d.name,filename:a?.name||'',version:d.version,category:d.category,source:source+'/releases',url:link,source_direct:link,checksum:hash,last_update:d.last_update,description:d.description};
 }
 function preview(){
  const data=record(Object.fromEntries(new FormData(form)));
  const a=selected(data.version);
- $('#asset').hidden=!a;
+ $('#asset').hidden=!assets.length||data.version!==releaseTag;
+ $('#download').hidden=!data.url;
  $('#download').href=data.url;
  $('#download').textContent=a?'Descargar '+a.name:'';
- $('#missing').textContent=a?(data.checksum?'SHA-256 publicado por GitHub.':'GitHub no indica el SHA-256.'):assets.length?'La versión editada no coincide con la consultada. Vuelve a consultar su enlace.':'Ficha informativa sin archivo. La descarga está habilitada para Garlic SaveMgr.';
+ $('#missing').textContent=a?
+  (data.checksum?'SHA-256 indicado por GitHub. ':'GitHub no indica el SHA-256. ')+(data.url?'':'Inventario local sin enlaces de descarga directa.'):
+  data.version!==releaseTag?'La versión editada no coincide con la consultada.':
+  assets.length?'Selecciona uno de los archivos ELF para completar la ficha.':
+  releaseTag?'La versión no incluye archivos .elf adjuntos.':'No se ha obtenido una versión.';
+ for(const b of [$('#copy'),$('#edit button[type="submit"]')])b.disabled=assets.length>1&&data.version===releaseTag&&!a;
  $('#count').textContent=Object.keys(data).length+' campos';
  $('#result').textContent='';
  return $('pre').textContent=JSON.stringify(data,null,2)
@@ -75,8 +81,13 @@ $('#search').onsubmit=async e=>{
  const tag=r?.tag_name||'';
  const garlic=source.toLowerCase()==='https://github.com/earthonion/garlic-savemgr';
  releaseTag=tag;
- assets=garlic&&/^v\d+\.\d+\.\d+$/.test(tag)?(r.assets||[]).filter(a=>a.name==='garlic-savemgr.elf'&&a.browser_download_url===source+'/releases/download/'+tag+'/'+a.name):[];
+ assets=(r?.assets||[]).filter(a=>/\.elf$/i.test(a.name)&&(!a.state||a.state==='uploaded')).map(a=>({
+  name:a.name,size:a.size,digest:a.digest,
+  verifiedLink:garlic&&/^v\d+\.\d+\.\d+$/.test(tag)&&a.name==='garlic-savemgr.elf'&&a.browser_download_url===source+'/releases/download/'+tag+'/'+a.name?a.browser_download_url:''
+ }));
  $('#files').replaceChildren(...assets.map((a,i)=>new Option(a.name+' · '+(a.size/1048576).toFixed(2)+' MiB',String(i))));
+ if(assets.length>1)$('#files').prepend(new Option('Elige un archivo ELF',''));
+ $('#files').value=assets.length===1?'0':'';
  const values={id:slug,icon_key:slug,category:garlic?'UTILIDADES':'',name:[garlic?'Garlic SaveMgr':p.name,tag].filter(Boolean).join(' '),version:tag,last_update:r?.published_at?.slice(0,10),description:garlic?'Gestor de partidas guardadas de PS5 con copias de seguridad y restauración.':p.description?.trim()||''};
  $('#meta').textContent='Repositorio de '+p.owner.login+(r?.author?.login?' · Publicado por '+r.author.login:'');
   for(const [k,v] of Object.entries(values))form.elements.namedItem(k).value=v??'';
@@ -84,5 +95,5 @@ $('#search').onsubmit=async e=>{
  }catch(err){msg.textContent=err.message.startsWith('GitHub')?err.message:'No se pudo consultar GitHub. Comprueba la conexión e inténtalo de nuevo.'}
  finally{btn.disabled=url.disabled=false}
 };
-form.onsubmit=e=>{e.preventDefault();const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([preview()+'\n'],{type:'application/json'}));a.download=($('#asset').hidden?'borrador-':'ficha-')+form.elements.namedItem('name').value.replace(/[^\w.-]/g,'_')+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)};
+form.onsubmit=e=>{e.preventDefault();const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([preview()+'\n'],{type:'application/json'}));a.download=('inventario-')+form.elements.namedItem('name').value.replace(/[^\w.-]/g,'_')+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)};
 </script></html>
