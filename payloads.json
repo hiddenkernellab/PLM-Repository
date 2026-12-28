@@ -431,7 +431,7 @@
       "url": "https://github.com/Lilpez/NexoVR/releases/download/v1.0.1/NexoVR-PS5.elf",
       "source": "https://github.com/Lilpez/NexoVR",
       "source_direct": "https://github.com/Lilpez/NexoVR/releases/download/v1.0.1/NexoVR-PS5.elf",
-      "description": "Streaming e interoperabilidad VR: permite jugar a títulos PS VR2 propios en Meta Quest por Wi-Fi o USB, sin PC. Requiere la aplicación NexoVR para Quest, disponible en la publicación oficial. Probado por el autor con Quest 2 y PS5 FW 13.60; Quest 1, Pro, 3, 3S, otros firmwares y PS VR1 son experimentales. Puede bloquear el juego o la consola: guardar antes y no autocargar. SHA-256 publicado por GitHub; sin prueba propia.",
+      "description": "Streaming e interoperabilidad VR: permite jugar a títulos PS VR2 propios en Meta Quest por Wi-Fi o USB, sin PC. Requiere la aplicación NexoVR para Quest, disponible en la publicación oficial. Probado por el autor con Quest 2 y PS5 FW 13.60; Quest 1, Pro, 3, 3S, otros firmwares y PS VR1 son experimentales. Puede bloquear el juego o la consola: guardar antes y no autocargar. SHA-256 publicado por GitHub; sin prueba propia. La v1.0.1 incorpora detección de consola desde el visor, actualización de la aplicación Quest y correcciones experimentales de compatibilidad con Switchback VR y Resident Evil 4.",
       "last_update": "2026-12-27",
       "version": "v1.0.1",
       "category": "UTILIDADES",
