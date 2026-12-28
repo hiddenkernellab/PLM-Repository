@@ -564,6 +564,7 @@
       "version": "v1.0.1",
       "category": "UTILIDADES",
       "checksum": "83c5f527422cbcca4e6a09677c04685f539d71f3e2772e69ad9c4b1768cc0206",
+      "icon_key": "nexovr",
       "id": "nexovr",
       "details_url": "https://github.com/Lilpez/NexoVR/releases/tag/v1.0.1",
       "author": "Lilpez (LPZ)"
