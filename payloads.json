@@ -568,6 +568,22 @@
       "checksum": "a71392faca9a02439973f82daac72180f22a1bae1054b6f3d8dae81af22bddf1",
       "icon_key": "ps5debug-ng",
       "id": "ps5debug-ng"
+    },
+    {
+      "name": "PS5 Download Manager",
+      "filename": "PS5-Download-Manager.elf",
+      "url": "https://github.com/jpemendonca/PS5-Download-Manager/releases/download/v2.2.0/PS5-Download-Manager.elf",
+      "source": "https://github.com/jpemendonca/PS5-Download-Manager",
+      "source_direct": "https://github.com/jpemendonca/PS5-Download-Manager/releases/download/v2.2.0/PS5-Download-Manager.elf",
+      "description": "Gestor de descargas de archivos autorizados desde la PS5: HTTP/HTTPS, colas, reanudación, BitTorrent, extracción de archivos y gestión de almacenamiento. v2.2.0 añade BitTorrent nativo y guardado resistente a interrupciones; probado por el autor con USB exFAT. No hay pruebas propias por firmware. Avisos: interfaz sin contraseña, no valida certificados HTTPS y los torrents comparten la IP; usar solo en red de confianza, no exponer a Internet y no autocargar. Evitar el modo reposo durante las transferencias.",
+      "last_update": "2026-12-27",
+      "version": "v2.2.0",
+      "category": "DESCARGAS / TIENDAS",
+      "checksum": "4dcbf2bd09dd98bd311257a4a489e5321e7b830b784912cd3fba7cd9bc5d25ff",
+      "id": "ps5-download-manager",
+      "icon_key": "ps5-download-manager",
+      "details_url": "https://github.com/jpemendonca/PS5-Download-Manager/releases/tag/v2.2.0",
+      "author": "jpemendonca"
     }
   ],
   "icons_url": "icons.json"
