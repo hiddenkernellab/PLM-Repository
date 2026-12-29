@@ -21,7 +21,7 @@ on:
       - ".github/workflows/actualizar.yml"
 
   schedule:
-    - cron: "17 */4 * * *"
+    - cron: "17 */3 * * *"
 
 concurrency:
   group: hiddenkernel-store-update
