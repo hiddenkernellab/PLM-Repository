@@ -74,14 +74,14 @@
     {
       "name": "OnionHEN",
       "filename": "OnionHEN.elf",
-      "url": "https://github.com/aydencharles/onionHEN/releases/download/v1.0.0-beta10/OnionHEN.elf",
+      "url": "https://github.com/aydencharles/onionHEN/releases/download/v1.1.0/OnionHEN.elf",
       "source": "https://github.com/aydencharles/onionHEN/releases",
-      "source_direct": "https://github.com/aydencharles/onionHEN/releases/download/v1.0.0-beta10/OnionHEN.elf",
-      "description": "OnionHEN v1.0.0-beta10: Toolbox, overlay y servicios. BETA. NO AUTOCARGAR. Desde v1.0 no incluye KStuff; consultar requisitos oficiales. Plugins antiguos incompatibles con v1.0; consultar las versiones compatibles. No combinar con otros HEN o inyectores de atajos ni relanzar en la misma sesión. Verificar firmware y estabilidad; sin prueba física propia.",
-      "last_update": "2026-12-21",
-      "version": "v1.0.0-beta10",
+      "source_direct": "https://github.com/aydencharles/onionHEN/releases/download/v1.1.0/OnionHEN.elf",
+      "description": "OnionHEN v1.1.0: Toolbox, overlay y servicios. No autocargar sin validación. Desde v1.0 no incluye KStuff; consultar requisitos oficiales. Plugins antiguos incompatibles con v1.0; consultar las versiones compatibles. No combinar con otros HEN o inyectores de atajos ni relanzar en la misma sesión. Verificar firmware y estabilidad; sin prueba física propia.",
+      "last_update": "2026-12-29",
+      "version": "v1.1.0",
       "category": "HEN / AIO",
-      "checksum": "5da49a32c9b555e075834224e10ef788bf6b8fb0978ddb7dac501795b2b0f44b",
+      "checksum": "a88f144b6b4b9c034ed54589be2193dcfa05c913f7391f5071ed78d5b5c36b67",
       "id": "onionhen",
       "icon_key": "onionhen"
     },
@@ -254,6 +254,22 @@
       "checksum": "8489503dbc0f66b966c6083bcec1803e66071834101c80d895334605ddb30cae",
       "id": "patchdl",
       "icon_key": "patchdl"
+    },
+    {
+      "name": "PS5 Download Manager",
+      "filename": "PS5-Download-Manager.elf",
+      "url": "https://github.com/jpemendonca/PS5-Download-Manager/releases/download/v2.2.0/PS5-Download-Manager.elf",
+      "source": "https://github.com/jpemendonca/PS5-Download-Manager",
+      "source_direct": "https://github.com/jpemendonca/PS5-Download-Manager/releases/download/v2.2.0/PS5-Download-Manager.elf",
+      "description": "Gestor de descargas de archivos autorizados desde la PS5: HTTP/HTTPS, colas, reanudación, BitTorrent, extracción de archivos y gestión de almacenamiento. v2.2.0 añade BitTorrent nativo y guardado resistente a interrupciones; probado por el autor con USB exFAT. No hay pruebas propias por firmware. Avisos: interfaz sin contraseña, no valida certificados HTTPS y los torrents comparten la IP; usar solo en red de confianza, no exponer a Internet y no autocargar. Evitar el modo reposo durante las transferencias.",
+      "last_update": "2026-12-27",
+      "version": "v2.2.0",
+      "category": "DESCARGAS / TIENDAS",
+      "checksum": "4dcbf2bd09dd98bd311257a4a489e5321e7b830b784912cd3fba7cd9bc5d25ff",
+      "id": "ps5-download-manager",
+      "icon_key": "ps5-download-manager",
+      "details_url": "https://github.com/jpemendonca/PS5-Download-Manager/releases/tag/v2.2.0",
+      "author": "jpemendonca"
     },
     {
       "id": "hearbridge",
@@ -568,22 +584,6 @@
       "checksum": "a71392faca9a02439973f82daac72180f22a1bae1054b6f3d8dae81af22bddf1",
       "icon_key": "ps5debug-ng",
       "id": "ps5debug-ng"
-    },
-    {
-      "name": "PS5 Download Manager",
-      "filename": "PS5-Download-Manager.elf",
-      "url": "https://github.com/jpemendonca/PS5-Download-Manager/releases/download/v2.2.0/PS5-Download-Manager.elf",
-      "source": "https://github.com/jpemendonca/PS5-Download-Manager",
-      "source_direct": "https://github.com/jpemendonca/PS5-Download-Manager/releases/download/v2.2.0/PS5-Download-Manager.elf",
-      "description": "Gestor de descargas de archivos autorizados desde la PS5: HTTP/HTTPS, colas, reanudación, BitTorrent, extracción de archivos y gestión de almacenamiento. v2.2.0 añade BitTorrent nativo y guardado resistente a interrupciones; probado por el autor con USB exFAT. No hay pruebas propias por firmware. Avisos: interfaz sin contraseña, no valida certificados HTTPS y los torrents comparten la IP; usar solo en red de confianza, no exponer a Internet y no autocargar. Evitar el modo reposo durante las transferencias.",
-      "last_update": "2026-12-27",
-      "version": "v2.2.0",
-      "category": "DESCARGAS / TIENDAS",
-      "checksum": "4dcbf2bd09dd98bd311257a4a489e5321e7b830b784912cd3fba7cd9bc5d25ff",
-      "id": "ps5-download-manager",
-      "icon_key": "ps5-download-manager",
-      "details_url": "https://github.com/jpemendonca/PS5-Download-Manager/releases/tag/v2.2.0",
-      "author": "jpemendonca"
     }
   ],
   "icons_url": "icons.json"
