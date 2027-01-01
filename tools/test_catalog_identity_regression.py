@@ -25,6 +25,33 @@ class IdentityRegression(unittest.TestCase):
         row["name"] = "Different product"
         with self.assertRaises(ValueError):
             validate(new, before)
+    def test_nexovr_version_label_and_release(self):
+        before = copy.deepcopy(self.current)
+        new = copy.deepcopy(self.current)
+        row = self.row(new, "nexovr")
+        version = "v99.99.99"
+        url = f"https://github.com/Lilpez/NexoVR/releases/download/{version}/NexoVR-PS5.elf"
+        row.update(version=version, name=f"NexoVR {version} BETA",
+                   url=url, source_direct=url, checksum="a" * 64)
+        validate(new, before)
+
+        for changes in (
+            {"name": "Different product"},
+            {"name": "NexoVR v0.0.0 BETA"},
+            {"filename": "other.elf", "url": url.replace("NexoVR-PS5.elf", "other.elf"),
+             "source_direct": url.replace("NexoVR-PS5.elf", "other.elf")},
+            {"url": url.replace("Lilpez/", "other/"),
+             "source_direct": url.replace("Lilpez/", "other/")},
+            {"source_direct": url.replace("v99.99.99", "v99.99.98")},
+            {"checksum": "invalid"},
+            {"icon_key": "unrelated-icon"},
+        ):
+            with self.subTest(changes=changes):
+                invalid = copy.deepcopy(new)
+                self.row(invalid, "nexovr").update(changes)
+                with self.assertRaises(ValueError):
+                    validate(invalid, before)
+
     def test_leonida_exact_filename_repair(self):
         new = copy.deepcopy(self.current)
         before = copy.deepcopy(self.current)

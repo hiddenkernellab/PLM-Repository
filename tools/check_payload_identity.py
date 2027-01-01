@@ -34,6 +34,16 @@ def versioned_release_update(old, new):
     source = old.get('source')
     if not isinstance(source, str) or source != new.get('source'):
         return False
+    # NexoVR records its official repository root as the source.
+    # Require its fixed ELF filename and ordinary release tags.
+    if (old.get('id') == new.get('id') == 'nexovr'
+            and source == 'https://github.com/Lilpez/NexoVR'):
+        for row in (old, new):
+            if (row.get('filename') != 'NexoVR-PS5.elf'
+                    or not re.fullmatch(r'v\d+\.\d+\.\d+', str(row.get('version', '')))
+                    or not re.fullmatch(r'[0-9a-f]{64}', str(row.get('checksum', '')))):
+                return False
+        source += '/releases'
     match = re.fullmatch(r'https://github\.com/([A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+)/releases/?', source)
     if not match:
         return False
@@ -131,6 +141,13 @@ def validate(current, previous=None):
                 and before[ident].get('name') == f"KStuff-NG {before[ident]['version']} EXPERIMENTAL"
                 and rows[ident].get('name') == f"KStuff-NG {rows[ident]['version']} EXPERIMENTAL"
             )
+            # NexoVR's display name contains the exact release version.
+            nexovr_version_label = (
+                ident == 'nexovr' and release_update
+                and before[ident].get('source') == 'https://github.com/Lilpez/NexoVR'
+                and before[ident].get('name') == f"NexoVR {before[ident]['version']} BETA"
+                and rows[ident].get('name') == f"NexoVR {rows[ident]['version']} BETA"
+            )
             # Reviewed one-time repair of the boot-test icon collision. IDs,
             # version, checksum and all other identity fields remain unchanged.
             boot_icon_repair = (
@@ -145,7 +162,7 @@ def validate(current, previous=None):
                 if before[ident].get(field) != rows[ident].get(field):
                     if release_update and field in ('filename', 'url', 'source_direct'):
                         continue
-                    if field == 'name' and kstuff_version_label:
+                    if field == 'name' and (kstuff_version_label or nexovr_version_label):
                         continue
                     if field == 'icon_key' and boot_icon_repair:
                         continue
