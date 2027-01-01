@@ -412,6 +412,20 @@
       "description": "EXPERIMENTAL, NO AUTOCARGAR. Parches de GTA VI de ZiZc3. v1.5 documenta 40/60 FPS, 1080p, primera persona, clima y correcciones gráficas; PPSA38500, juego 01.002.001. Para 40 FPS requiere salida a 120 Hz. No garantiza FPS constantes. No combinar con XML de VI-Patch, HSgod ni otros parches equivalentes. Revisar compatibilidad del juego y notas de la release instalada. Sin prueba física en PS5."
     },
     {
+      "id": "vi-qssr",
+      "icon_key": "vi-qssr",
+      "name": "VI.QSSR (GTA VI)",
+      "filename": "VI.QSSR.elf",
+      "version": "v0.2.7",
+      "source": "https://github.com/Clippy95/VI.QSSR/releases",
+      "url": "https://github.com/Clippy95/VI.QSSR/releases/download/v0.2.7/VI.QSSR.elf",
+      "source_direct": "https://github.com/Clippy95/VI.QSSR/releases/download/v0.2.7/VI.QSSR.elf",
+      "checksum": "fc0a7bbd6eefbd27838e4455fd713f0b7cef36c578edbe6936581416b14a2aae",
+      "last_update": "2026-12-30",
+      "category": "TRUCOS / PARTIDAS",
+      "description": "Reescalado gráfico QSSR (Quick Spectral Super Resolution) para GTA VI en PS5 base. Compatible con PPSA01547 y PPSA38500, versiones 01.002.001 y 01.003.001. El autor probó FW 14.23; el posible mínimo 12.00 no está confirmado. En 01.002.001 usar sin Leonida; en 01.003.001 el autor probó Leonida Enhanced Edition 3.3.0. Requiere PS5 base con entorno homebrew previo, una copia volcada del juego propio y módulo gráfico legítimamente disponible, no incluido; copias retail/PSN sin modificar no compatibles. Uso local en modo historia; NO AUTOCARGAR. SHA-256 indicado por la release oficial. Sin prueba física propia."
+    },
+    {
       "id": "hiddenkernel-boot-test",
       "name": "HiddenKernel - Prueba de arranque",
       "filename": "HiddenKernel-Boot-Test.elf",
