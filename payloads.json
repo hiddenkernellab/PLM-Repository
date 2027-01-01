@@ -470,19 +470,19 @@
       "description": "Actualiza payloads instalados desde HiddenKernel con PLDMGR 0.6.5+. Refresco de catalogo, reintentos, notificacion y registro de errores. No instala ni ejecuta nuevos payloads. Version experimental; probar manualmente antes de autocargar."
     },
     {
-      "name": "NexoVR v1.0.1 BETA",
+      "name": "NexoVR v1.0.2 BETA",
       "filename": "NexoVR-PS5.elf",
-      "url": "https://github.com/Lilpez/NexoVR/releases/download/v1.0.1/NexoVR-PS5.elf",
+      "url": "https://github.com/Lilpez/NexoVR/releases/download/v1.0.2/NexoVR-PS5.elf",
       "source": "https://github.com/Lilpez/NexoVR",
-      "source_direct": "https://github.com/Lilpez/NexoVR/releases/download/v1.0.1/NexoVR-PS5.elf",
-      "description": "Streaming e interoperabilidad VR: permite jugar a títulos PS VR2 propios en Meta Quest por Wi-Fi o USB, sin PC. Requiere la aplicación NexoVR para Quest, disponible en la publicación oficial. Probado por el autor con Quest 2 y PS5 FW 13.60; Quest 1, Pro, 3, 3S, otros firmwares y PS VR1 son experimentales. Puede bloquear el juego o la consola: guardar antes y no autocargar. SHA-256 publicado por GitHub; sin prueba propia. La v1.0.1 incorpora detección de consola desde el visor, actualización de la aplicación Quest y correcciones experimentales de compatibilidad con Switchback VR y Resident Evil 4.",
-      "last_update": "2026-12-27",
-      "version": "v1.0.1",
+      "source_direct": "https://github.com/Lilpez/NexoVR/releases/download/v1.0.2/NexoVR-PS5.elf",
+      "description": "Streaming e interoperabilidad VR: permite jugar a títulos PS VR2 propios en Meta Quest por Wi-Fi o USB, sin PC. Requiere la aplicación NexoVR para Quest de la misma versión. Probado por el autor con Quest 2 y PS5 FW 13.60; Quest 1, Pro, 3, 3S y PS VR1 son experimentales. La v1.0.2 incluye los firmwares 14.23, 14.40 y 14.42 en un solo archivo, mejora la recuperación de la conexión USB, la detección de juegos instalados y la compatibilidad con Resident Evil 4 y Village. Persisten problemas con algunos juegos y visores. Puede bloquear el juego o la consola: guardar antes y no autocargar. SHA-256 publicado por GitHub; sin prueba propia.",
+      "last_update": "2026-12-28",
+      "version": "v1.0.2",
       "category": "UTILIDADES",
-      "checksum": "83c5f527422cbcca4e6a09677c04685f539d71f3e2772e69ad9c4b1768cc0206",
+      "checksum": "23479586c49c93deaed7b0b173a8b37f31d549b986254cd1e5d01a06b9204dec",
       "icon_key": "nexovr",
       "id": "nexovr",
-      "details_url": "https://github.com/Lilpez/NexoVR/releases/tag/v1.0.1",
+      "details_url": "https://github.com/Lilpez/NexoVR/releases/tag/v1.0.2",
       "author": "Lilpez (LPZ)"
     },
     {
