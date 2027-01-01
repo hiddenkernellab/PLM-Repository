@@ -314,20 +314,6 @@
       "description": "Mandos adicionales por USB, receptor 2.4 GHz o adaptador Bluetooth USB separado; conserva la radio interna para DualSense. FW 7.00-13.60 declarado; pruebas principalmente en 13.60. No combinar con LibrePadPS5 ni compartir el adaptador USB Bluetooth con HearBridge. NO AUTOCARGAR. Sin prueba física propia."
     },
     {
-      "id": "fps-global",
-      "icon_key": "fps-global",
-      "name": "FPS Global (GTA VI) v1.0.3 EXPERIMENTAL",
-      "filename": "FPS-Global-v1.0.3-PS5-13.60.elf",
-      "version": "v1.0.3",
-      "category": "TRUCOS / PARTIDAS",
-      "source": "https://github.com/GustaDevPS5/fps-global-releases/releases",
-      "url": "https://github.com/GustaDevPS5/fps-global-releases/releases/download/v1.0.3/FPS-Global-v1.0.3-PS5-13.60.elf",
-      "source_direct": "https://github.com/GustaDevPS5/fps-global-releases/releases/download/v1.0.3/FPS-Global-v1.0.3-PS5-13.60.elf",
-      "checksum": "b1bda8dbae78e9ddc9f59b0206ddddec62d39bf4c581e072425abea821101670",
-      "last_update": "2026-12-08",
-      "description": "Parches de rendimiento de GustaDevPS5 para GTA VI PPSA38500 01.002.001 y 01.002.002: calidad 1260p o rendimiento 1080p con reescalado nominal a 4K, objetivo de 60 FPS (no garantizados), primera persona experimental y Force Close. En v1.0.3 el autor declara FW 11.40+ y pruebas comunitarias en 11.40, 11.60 y 13.60; no compatible con 7.20. No combinar con Leonida, VI-Patch u otros parches de rendimiento equivalentes. Solo modo historia, no usar online. Codigo fuente privado; consultar requisitos de cada release. NO AUTOCARGAR. Sin prueba física propia."
-    },
-    {
       "id": "ps5-fgng",
       "icon_key": "ps5-fgng",
       "name": "FGNG - FrameGen NextGeneration (GTA VI)",
@@ -340,6 +326,20 @@
       "last_update": "2026-12-31",
       "category": "TRUCOS / PARTIDAS",
       "description": "FrameGen NextGeneration de Swordpdf: interpolación de fotogramas (MOTION y FSR3.1), no FPS nativos, para GTA VI PPSA38500/PPSA01547 01.002.001 y 01.003.001 en PS5/PS5 Pro con entorno homebrew previo. El autor declara soporte hasta FW 14.42; la beta recibió informes en 9.60–14.42, pero los ELF finales no se han probado físicamente según la release. Privacidad: envía informes y registros a los desarrolladores por defecto al cerrar el juego; desactivar Send Reports en Tools antes de usar si no se desea compartirlos. No combinar con PS5-MVFG, otros generadores, la variante LSFG4 ni el FrameGen incluido en Todo en Uno GTA6. Puede causar cierres y conflictos de parches. Versión estándar; la alternativa LSFG4 requiere su propio pack legítimo. Solo modo historia. NO AUTOCARGAR. SHA-256 de la release oficial."
+    },
+    {
+      "id": "fps-global",
+      "icon_key": "fps-global",
+      "name": "FPS Global (GTA VI) v1.0.3 EXPERIMENTAL",
+      "filename": "FPS-Global-v1.0.3-PS5-13.60.elf",
+      "version": "v1.0.3",
+      "category": "TRUCOS / PARTIDAS",
+      "source": "https://github.com/GustaDevPS5/fps-global-releases/releases",
+      "url": "https://github.com/GustaDevPS5/fps-global-releases/releases/download/v1.0.3/FPS-Global-v1.0.3-PS5-13.60.elf",
+      "source_direct": "https://github.com/GustaDevPS5/fps-global-releases/releases/download/v1.0.3/FPS-Global-v1.0.3-PS5-13.60.elf",
+      "checksum": "b1bda8dbae78e9ddc9f59b0206ddddec62d39bf4c581e072425abea821101670",
+      "last_update": "2026-12-08",
+      "description": "Parches de rendimiento de GustaDevPS5 para GTA VI PPSA38500 01.002.001 y 01.002.002: calidad 1260p o rendimiento 1080p con reescalado nominal a 4K, objetivo de 60 FPS (no garantizados), primera persona experimental y Force Close. En v1.0.3 el autor declara FW 11.40+ y pruebas comunitarias en 11.40, 11.60 y 13.60; no compatible con 7.20. No combinar con Leonida, VI-Patch u otros parches de rendimiento equivalentes. Solo modo historia, no usar online. Codigo fuente privado; consultar requisitos de cada release. NO AUTOCARGAR. Sin prueba física propia."
     },
     {
       "name": "garlic-savemgr",
