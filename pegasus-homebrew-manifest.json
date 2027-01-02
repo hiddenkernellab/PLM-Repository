@@ -86,10 +86,10 @@
     },
     {
       "titleId": "SLIB00001",
-      "version": "2.0.8",
-      "url": "https://github.com/Phoenixx1202/Spectrum-Library/releases/download/2.0.8/Spectrum_Library_2.0.8.pkg",
-      "sha256": "5d4843319934cbf4204fb79ec1c875fd24ed7e00f84d282043a729ae43475090",
-      "sizeBytes": 126051490,
+      "version": "2.0.9",
+      "url": "https://github.com/Phoenixx1202/Spectrum-Library/releases/download/2.0.9/Spectrum_Library_2.0.9.pkg",
+      "sha256": "e9a1b3086cae448e96e372d9c80dc940f4617c720bbe015d1b173869d8fb4eac",
+      "sizeBytes": 126248334,
       "sourceType": "github-release-official",
       "provenance": "PKG oficial enlazado directamente desde GitHub Releases de Phoenixx1202/Spectrum-Library."
     }
